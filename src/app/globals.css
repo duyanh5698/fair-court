@@ -1,0 +1,462 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "../../node_modules/shadcn/dist/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-sans);
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-heading: var(--font-sans);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-positive: var(--positive);
+  --color-positive-soft: var(--positive-soft);
+  --color-negative: var(--negative);
+  --color-negative-soft: var(--negative-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-panel: var(--panel);
+  --color-brand: var(--brand);
+  --color-brand-soft: var(--brand-soft);
+  --color-brand-deep: var(--brand-deep);
+  --color-brand-mint: var(--brand-mint);
+  --color-orange: var(--orange);
+  --color-inverse: var(--inverse);
+  --color-inverse-foreground: var(--inverse-foreground);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+/*
+ * Accent palettes (src/lib/accents.ts). A trip's default is marked by a hidden
+ * [data-trip-accent] element in its layout; the device's own choice sets
+ * data-accent on <html> and wins through the doubled :root (higher specificity).
+ * Only interface tints follow the accent: money colors (positive/negative) stay fixed.
+ */
+:root {
+  --ac-primary: #0B7F59;
+  --ac-brand: #17C58B;
+  --ac-soft: #E3F8F0;
+  --ac-mint: #B9F4E0;
+  --ac-ink: #0B5C41;
+  --ac-primary-dark: #17C58B;
+  --ac-on-primary-dark: #06291C;
+  --ac-ink-dark: #A7EFD5;
+}
+
+:root:has([data-trip-accent="green"]),
+:root:root[data-accent="green"] {
+  --ac-primary: #0B7F59;
+  --ac-brand: #17C58B;
+  --ac-soft: #E3F8F0;
+  --ac-mint: #B9F4E0;
+  --ac-ink: #0B5C41;
+  --ac-primary-dark: #17C58B;
+  --ac-on-primary-dark: #06291C;
+  --ac-ink-dark: #A7EFD5;
+}
+
+:root:has([data-trip-accent="lime"]),
+:root:root[data-accent="lime"] {
+  --ac-primary: #4D7C0F;
+  --ac-brand: #84CC16;
+  --ac-soft: #ECFCCB;
+  --ac-mint: #D9F99D;
+  --ac-ink: #3F6212;
+  --ac-primary-dark: #A3E635;
+  --ac-on-primary-dark: #1A2E05;
+  --ac-ink-dark: #D9F99D;
+}
+
+:root:has([data-trip-accent="teal"]),
+:root:root[data-accent="teal"] {
+  --ac-primary: #0F766E;
+  --ac-brand: #14B8A6;
+  --ac-soft: #CCFBF1;
+  --ac-mint: #99F6E4;
+  --ac-ink: #115E59;
+  --ac-primary-dark: #2DD4BF;
+  --ac-on-primary-dark: #042F2E;
+  --ac-ink-dark: #99F6E4;
+}
+
+:root:has([data-trip-accent="cyan"]),
+:root:root[data-accent="cyan"] {
+  --ac-primary: #0E7490;
+  --ac-brand: #06B6D4;
+  --ac-soft: #CFFAFE;
+  --ac-mint: #A5F3FC;
+  --ac-ink: #155E75;
+  --ac-primary-dark: #22D3EE;
+  --ac-on-primary-dark: #083344;
+  --ac-ink-dark: #A5F3FC;
+}
+
+:root:has([data-trip-accent="sky"]),
+:root:root[data-accent="sky"] {
+  --ac-primary: #0369A1;
+  --ac-brand: #0EA5E9;
+  --ac-soft: #E0F2FE;
+  --ac-mint: #BAE6FD;
+  --ac-ink: #075985;
+  --ac-primary-dark: #38BDF8;
+  --ac-on-primary-dark: #082F49;
+  --ac-ink-dark: #BAE6FD;
+}
+
+:root:has([data-trip-accent="blue"]),
+:root:root[data-accent="blue"] {
+  --ac-primary: #1D4ED8;
+  --ac-brand: #3B82F6;
+  --ac-soft: #DBEAFE;
+  --ac-mint: #BFDBFE;
+  --ac-ink: #1E40AF;
+  --ac-primary-dark: #60A5FA;
+  --ac-on-primary-dark: #172554;
+  --ac-ink-dark: #BFDBFE;
+}
+
+:root:has([data-trip-accent="indigo"]),
+:root:root[data-accent="indigo"] {
+  --ac-primary: #4338CA;
+  --ac-brand: #6366F1;
+  --ac-soft: #E0E7FF;
+  --ac-mint: #C7D2FE;
+  --ac-ink: #3730A3;
+  --ac-primary-dark: #818CF8;
+  --ac-on-primary-dark: #1E1B4B;
+  --ac-ink-dark: #C7D2FE;
+}
+
+:root:has([data-trip-accent="violet"]),
+:root:root[data-accent="violet"] {
+  --ac-primary: #6D28D9;
+  --ac-brand: #8B5CF6;
+  --ac-soft: #EDE9FE;
+  --ac-mint: #DDD6FE;
+  --ac-ink: #5B21B6;
+  --ac-primary-dark: #A78BFA;
+  --ac-on-primary-dark: #2E1065;
+  --ac-ink-dark: #DDD6FE;
+}
+
+:root:has([data-trip-accent="purple"]),
+:root:root[data-accent="purple"] {
+  --ac-primary: #7E22CE;
+  --ac-brand: #A855F7;
+  --ac-soft: #F3E8FF;
+  --ac-mint: #E9D5FF;
+  --ac-ink: #6B21A8;
+  --ac-primary-dark: #C084FC;
+  --ac-on-primary-dark: #3B0764;
+  --ac-ink-dark: #E9D5FF;
+}
+
+:root:has([data-trip-accent="fuchsia"]),
+:root:root[data-accent="fuchsia"] {
+  --ac-primary: #A21CAF;
+  --ac-brand: #D946EF;
+  --ac-soft: #FAE8FF;
+  --ac-mint: #F5D0FE;
+  --ac-ink: #86198F;
+  --ac-primary-dark: #E879F9;
+  --ac-on-primary-dark: #4A044E;
+  --ac-ink-dark: #F5D0FE;
+}
+
+:root:has([data-trip-accent="pink"]),
+:root:root[data-accent="pink"] {
+  --ac-primary: #BE185D;
+  --ac-brand: #EC4899;
+  --ac-soft: #FCE7F3;
+  --ac-mint: #FBCFE8;
+  --ac-ink: #9D174D;
+  --ac-primary-dark: #F472B6;
+  --ac-on-primary-dark: #500724;
+  --ac-ink-dark: #FBCFE8;
+}
+
+:root:has([data-trip-accent="rose"]),
+:root:root[data-accent="rose"] {
+  --ac-primary: #BE123C;
+  --ac-brand: #F43F5E;
+  --ac-soft: #FFE4E6;
+  --ac-mint: #FECDD3;
+  --ac-ink: #9F1239;
+  --ac-primary-dark: #FB7185;
+  --ac-on-primary-dark: #4C0519;
+  --ac-ink-dark: #FECDD3;
+}
+
+:root:has([data-trip-accent="orange"]),
+:root:root[data-accent="orange"] {
+  --ac-primary: #C2410C;
+  --ac-brand: #F97316;
+  --ac-soft: #FFEDD5;
+  --ac-mint: #FED7AA;
+  --ac-ink: #9A3412;
+  --ac-primary-dark: #FB923C;
+  --ac-on-primary-dark: #431407;
+  --ac-ink-dark: #FED7AA;
+}
+
+:root:has([data-trip-accent="amber"]),
+:root:root[data-accent="amber"] {
+  --ac-primary: #B45309;
+  --ac-brand: #F59E0B;
+  --ac-soft: #FEF3C7;
+  --ac-mint: #FDE68A;
+  --ac-ink: #92400E;
+  --ac-primary-dark: #FBBF24;
+  --ac-on-primary-dark: #451A03;
+  --ac-ink-dark: #FDE68A;
+}
+
+:root:has([data-trip-accent="slate"]),
+:root:root[data-accent="slate"] {
+  --ac-primary: #334155;
+  --ac-brand: #64748B;
+  --ac-soft: #F1F5F9;
+  --ac-mint: #E2E8F0;
+  --ac-ink: #1E293B;
+  --ac-primary-dark: #94A3B8;
+  --ac-on-primary-dark: #020617;
+  --ac-ink-dark: #E2E8F0;
+}
+
+/*
+ * Trip Money — dashboard style from the Figma "Interactive Travel Dashboard":
+ * white page, mint-grey working panel, green brand, orange accent, navy feature card.
+ * See design-system/trip-money/MASTER.md.
+ */
+:root {
+  --radius: 0.75rem;
+  --background: #FFFFFF;
+  --foreground: #111312;
+  /* Rounded working area behind the main column */
+  --panel: #F4F8F7;
+  --card: #FFFFFF;
+  --card-foreground: #111312;
+  --popover: #FFFFFF;
+  --popover-foreground: #111312;
+  /* Figma green #17C58B is too light under white text; buttons use this deeper shade (5:1) */
+  --primary: var(--ac-primary);
+  --primary-foreground: #FFFFFF;
+  --brand: var(--ac-brand);
+  /* The deep accent in both themes, for gradients behind white text */
+  --brand-deep: var(--ac-primary);
+  --brand-soft: var(--ac-soft);
+  --brand-mint: var(--ac-mint);
+  --orange: #FF8142;
+  --inverse: #2C2946;
+  --inverse-foreground: #FFFFFF;
+  --secondary: #F4F8F7;
+  --secondary-foreground: #111312;
+  --muted: #EEF3F1;
+  --muted-foreground: #5E5E5E;
+  --accent: var(--ac-soft);
+  --accent-foreground: var(--ac-ink);
+  --destructive: #C62D22;
+  --border: #E5E5E5;
+  --input: #DCE3E0;
+  --ring: var(--ac-brand);
+  --positive: #0B7F59;
+  --positive-soft: #E3F8F0;
+  --negative: #C62D22;
+  --negative-soft: #FCEBE9;
+  --warning: #9A4A12;
+  --warning-soft: #FFF0E6;
+  --chart-1: var(--ac-brand);
+  --chart-2: #FF8142;
+  --chart-3: #2C2946;
+  --chart-4: var(--ac-primary);
+  --chart-5: #C62D22;
+  --sidebar: #FFFFFF;
+  --sidebar-foreground: #111312;
+  --sidebar-primary: var(--ac-brand);
+  --sidebar-primary-foreground: #FFFFFF;
+  --sidebar-accent: #F4F8F7;
+  --sidebar-accent-foreground: #111312;
+  --sidebar-border: #E5E5E5;
+  --sidebar-ring: var(--ac-brand);
+}
+
+.dark {
+  --background: #0E1412;
+  --foreground: #E8EEEC;
+  --panel: #141C19;
+  --card: #1A2420;
+  --card-foreground: #E8EEEC;
+  --popover: #1A2420;
+  --popover-foreground: #E8EEEC;
+  /* On dark surfaces the Figma green itself is readable, with dark text on it */
+  --primary: var(--ac-primary-dark);
+  --primary-foreground: var(--ac-on-primary-dark);
+  --brand: var(--ac-brand);
+  --brand-soft: color-mix(in oklab, var(--ac-brand) 22%, #0E1412);
+  --brand-mint: color-mix(in oklab, var(--ac-brand) 32%, #0E1412);
+  --orange: #FF8142;
+  --inverse: #2C2946;
+  --inverse-foreground: #FFFFFF;
+  --secondary: #1F2A26;
+  --secondary-foreground: #E8EEEC;
+  --muted: #1F2A26;
+  --muted-foreground: #9AA8A3;
+  --accent: color-mix(in oklab, var(--ac-brand) 22%, #0E1412);
+  --accent-foreground: var(--ac-ink-dark);
+  --destructive: #F08A80;
+  --border: #26322E;
+  --input: #34433E;
+  --ring: var(--ac-brand);
+  --positive: #4FD9A8;
+  --positive-soft: #143A2C;
+  --negative: #F08A80;
+  --negative-soft: #3A1A18;
+  --warning: #FFB07F;
+  --warning-soft: #3A2414;
+  --chart-1: var(--ac-brand);
+  --chart-2: #FF8142;
+  --chart-3: #B9B3E8;
+  --chart-4: var(--ac-primary-dark);
+  --chart-5: #F08A80;
+  --sidebar: #0E1412;
+  --sidebar-foreground: #E8EEEC;
+  --sidebar-primary: var(--ac-primary-dark);
+  --sidebar-primary-foreground: var(--ac-on-primary-dark);
+  --sidebar-accent: #1A2420;
+  --sidebar-accent-foreground: #E8EEEC;
+  --sidebar-border: #26322E;
+  --sidebar-ring: var(--ac-brand);
+}
+
+/* Glow under the active nav item and tab, in the current accent */
+@utility shadow-brand-glow {
+  box-shadow: 0 8px 16px color-mix(in oklab, var(--brand) 40%, transparent);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  html {
+    @apply font-sans;
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+@layer components {
+  /* Ghi chú lịch trình: cùng kiểu chữ khi soạn (Tiptap) và khi xem */
+  .rich-text {
+    @apply text-base leading-relaxed break-words;
+  }
+  .rich-text > * + * {
+    @apply mt-3;
+  }
+  .rich-text h2 {
+    @apply mt-6 text-xl leading-snug font-semibold first:mt-0;
+  }
+  .rich-text h3 {
+    @apply mt-5 text-lg leading-snug font-semibold first:mt-0;
+  }
+  .rich-text ul {
+    @apply list-disc pl-6;
+  }
+  .rich-text ol {
+    @apply list-decimal pl-6;
+  }
+  .rich-text li + li {
+    @apply mt-1;
+  }
+  .rich-text li > p + p {
+    @apply mt-1;
+  }
+  .rich-text a {
+    @apply font-medium text-primary underline underline-offset-4;
+  }
+  .rich-text blockquote {
+    @apply border-l-4 border-primary/40 pl-4 text-muted-foreground;
+  }
+  .rich-text hr {
+    @apply my-5 border-t;
+  }
+  .rich-text strong {
+    @apply font-bold;
+  }
+}
+
+@layer components {
+  /* Bảng ghi chú: tấm gỗ đục lỗ (pegboard) để ghim giấy note */
+  .pegboard {
+    --board: #efe3cc;
+    --hole: rgba(120, 88, 48, 0.2);
+    background-color: var(--board);
+    background-image:
+      radial-gradient(circle, var(--hole) 0 3px, transparent 3.6px),
+      linear-gradient(115deg, rgba(255, 255, 255, 0.14), rgba(0, 0, 0, 0.06));
+    background-size: 30px 30px, 100% 100%;
+    background-position: 15px 15px, 0 0;
+    box-shadow: inset 0 0 0 1px rgba(120, 88, 48, 0.12), inset 0 2px 16px rgba(120, 88, 48, 0.08);
+  }
+  .dark .pegboard {
+    --board: #5b4b39;
+    --hole: rgba(0, 0, 0, 0.35);
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.35), inset 0 2px 18px rgba(0, 0, 0, 0.3);
+  }
+}
+
+@layer utilities {
+  /* Số tiền: chữ số đều chiều rộng để cột thẳng hàng */
+  .tabular {
+    font-variant-numeric: tabular-nums lining-nums;
+  }
+  .pb-safe {
+    padding-bottom: max(1rem, env(safe-area-inset-bottom));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
