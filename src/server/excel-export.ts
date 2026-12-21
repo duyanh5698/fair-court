@@ -3,7 +3,6 @@ import "server-only";
 import ExcelJS from "exceljs";
 
 import { computeMonth } from "@/lib/ledger";
-import { formatVND } from "@/lib/money";
 import type { MonthContext } from "@/server/data";
 
 const MONEY = "#,##0";
@@ -30,7 +29,7 @@ function colName(index: number): string {
 
 /**
  * Workbook in the layout of chi-phi-cau-long-thang7-2026.xlsx: attendance with formulas,
- * purchases, summary. Plus "Theo ngày" (per-day ledger) and "Tất toán" sheets.
+ * purchases, summary. Plus a per-session money sheet.
  */
 export async function buildMonthWorkbook(ctx: MonthContext): Promise<Buffer> {
   const wb = new ExcelJS.Workbook();
@@ -130,7 +129,7 @@ export async function buildMonthWorkbook(ctx: MonthContext): Promise<Buffer> {
   const rows: [string, ExcelJS.CellValue][] = [
     ["Số buổi có mở sân (có người chơi)", { formula: `COUNTIF(D${countRow}:${lastSessionCol}${countRow},">0")` }],
     ["Tổng phí thuê sân (VNĐ)", { formula: `F${summaryTitle + 1}*$F$6` }],
-    ["Tổng tiền mua cầu và chi khác (VNĐ)", { formula: `F${purchaseTotal}` }],
+    ["Tổng chi chung và khác (VNĐ)", { formula: `F${purchaseTotal}` }],
     ["Tổng chi trong tháng (VNĐ)", { formula: `F${summaryTitle + 2}+F${summaryTitle + 3}` }],
     ["Tổng tiền thành viên đóng (VNĐ)", { formula: `${feeCol}${totalRow}` }],
     ["Chênh lệch Thu - Chi (VNĐ)", { formula: `F${summaryTitle + 5}-F${summaryTitle + 4}` }],
@@ -151,9 +150,9 @@ export async function buildMonthWorkbook(ctx: MonthContext): Promise<Buffer> {
   sheet.getRow(headerRow).height = 32;
   sheet.getRow(headerRow).font = { bold: true };
 
-  // ---- Sheet 2: per-day ledger (values, from the same engine as the web app) ----
+  // ---- Sheet 2: money per session (values, from the same engine as the web app) ----
   const days = wb.addWorksheet("Theo ngày");
-  const dayHeader = ["Ngày", "Thứ", "Số người", "Nam", "Nữ", "Sân", "Cầu phân bổ", "Chi ngày", "Chi/người (chia thực tế)", "Phí cố định (thu)", "Thu − Chi (phí cố định)", "Host"];
+  const dayHeader = ["Ngày", "Thứ", "Số người", "Nam", "Nữ", "Sân", "Chi chung phân bổ", "Chi ngày", "Chi mỗi người", "Phí cố định (thu)", "Thu − Chi (phí cố định)", "Host"];
   days.addRow(dayHeader).font = { bold: true };
   for (const d of ledger.days) {
     const s = ctx.sessions.find((x) => x.id === d.sessionId)!;
@@ -193,39 +192,6 @@ export async function buildMonthWorkbook(ctx: MonthContext): Promise<Buffer> {
   days.getColumn(1).width = 12;
   days.getColumn(12).width = 20;
   for (let c = 6; c <= 11; c++) days.getColumn(c).width = 18;
-
-  // ---- Sheet 3: settlement ----
-  const settle = wb.addWorksheet("Tất toán");
-  settle.addRow(["Thành viên", "Phải chịu", "Đã đóng (xác nhận)", "Đã ứng", "Số dư", "Cần trả / nhận"]).font = { bold: true };
-  const mRows = ledger.members.slice().sort((a, b) => (ctx.memberById.get(a.memberId)?.name ?? "").localeCompare(ctx.memberById.get(b.memberId)?.name ?? "", "vi"));
-  for (const m of mRows) {
-    const row = settle.addRow([
-      ctx.memberById.get(m.memberId)?.name ?? "(host quỹ)",
-      m.owed,
-      m.contributed,
-      m.advanced,
-      m.balance,
-      m.due,
-    ]);
-    for (let c = 2; c <= 6; c++) row.getCell(c).numFmt = MONEY;
-  }
-  const checkRow = settle.addRow(["Kiểm tra: tổng số dư (phải = 0)", "", "", "", { formula: `SUM(E2:E${mRows.length + 1})` }]);
-  checkRow.font = { bold: true };
-  checkRow.getCell(5).numFmt = MONEY;
-  settle.addRow([]);
-  settle.addRow(["Lượt chuyển", "Số tiền"]).font = { bold: true };
-  for (const t of ledger.transfers) {
-    const row = settle.addRow([
-      `${ctx.memberById.get(t.fromId)?.name ?? "?"} → ${ctx.memberById.get(t.toId)?.name ?? "?"}`,
-      t.amount,
-    ]);
-    row.getCell(2).numFmt = MONEY;
-  }
-  settle.addRow([]);
-  settle.addRow(["Tổng thu phí (phí cố định)", formatVND(ledger.totals.totalFee)]);
-  settle.addRow(["Tổng chi", formatVND(ledger.totals.totalCost)]);
-  settle.getColumn(1).width = 34;
-  for (let c = 2; c <= 6; c++) settle.getColumn(c).width = 18;
 
   const buffer = await wb.xlsx.writeBuffer();
   return Buffer.from(buffer);

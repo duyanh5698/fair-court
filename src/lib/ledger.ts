@@ -15,6 +15,9 @@ export type SessionStatus = "planned" | "played" | "cancelled";
 export type LedgerMember = { id: string; gender: Gender };
 export type LedgerSession = {
   id: string;
+  /** This session's own fees (set when the session is created). Missing → the month's fees are used. */
+  maleFee?: number;
+  femaleFee?: number;
   courtFee: number;
   hostId: string | null;
   status: SessionStatus;
@@ -84,6 +87,11 @@ export type MonthResult = {
 
 export const CLOSED_SESSION_STATUSES: SessionStatus[] = ["planned", "played"];
 
+/** What one person pays for one session: the session's own fee, else the month's fee. */
+export function sessionFee(s: { maleFee?: number; femaleFee?: number }, gender: Gender, input: Pick<LedgerInput, "maleFee" | "femaleFee">): number {
+  return gender === "nam" ? (s.maleFee ?? input.maleFee) : (s.femaleFee ?? input.femaleFee);
+}
+
 export function feeFor(gender: Gender, input: Pick<LedgerInput, "maleFee" | "femaleFee">): number {
   return gender === "nam" ? input.maleFee : input.femaleFee;
 }
@@ -136,7 +144,7 @@ export function computeMonth(input: LedgerInput): MonthResult {
   const courtCost = costs.reduce((sum, c) => sum + c.courtFee, 0);
   const totalCost = costs.reduce((sum, c) => sum + c.courtFee + c.sessionExpense + c.monthShare, 0);
   const totalFee = active.reduce(
-    (sum, s) => sum + s.attendeeIds.reduce((acc, id) => acc + feeFor(memberGender.get(id) ?? "nu", input), 0),
+    (sum, s) => sum + s.attendeeIds.reduce((acc, id) => acc + sessionFee(s, memberGender.get(id) ?? "nu", input), 0),
     0,
   );
   const shortfall = Math.max(0, totalCost - totalFee);
@@ -173,7 +181,7 @@ export function computeMonth(input: LedgerInput): MonthResult {
       for (const [id, v] of splitEqually(dayCost, attendees)) owedBy.set(id, v);
     } else {
       for (const id of attendees) {
-        owedBy.set(id, feeFor(memberGender.get(id) ?? "nu", input));
+        owedBy.set(id, sessionFee(s, memberGender.get(id) ?? "nu", input));
       }
       const extraTotal = shortfallBySession.get(s.id) ?? 0;
       for (const [id, v] of splitEqually(extraTotal, attendees)) owedBy.set(id, (owedBy.get(id) ?? 0) + v);
@@ -215,7 +223,7 @@ export function computeMonth(input: LedgerInput): MonthResult {
       monthShare: c.monthShare,
       sessionExpense: c.sessionExpense,
       dayCost,
-      feeIncome: attendees.reduce((sum, id) => sum + feeFor(memberGender.get(id) ?? "nu", input), 0),
+      feeIncome: attendees.reduce((sum, id) => sum + sessionFee(s, memberGender.get(id) ?? "nu", input), 0),
       hostId,
       fundBalance,
       members: lines,

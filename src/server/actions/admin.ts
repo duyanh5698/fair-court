@@ -5,7 +5,8 @@ import { redirect } from "next/navigation";
 
 import { getDb, schema } from "@/db";
 import { hashPin, checkAdminCredentials, endAdminSession, requireAdmin, startAdminSession } from "@/server/auth";
-import { findGroupBySlug, findMonth, listMembers } from "@/server/data";
+import { requireManagerOfGroup } from "@/server/access";
+import { findGroupBySlug, findMonth } from "@/server/data";
 import { logActivity } from "@/server/log";
 import { flash } from "@/server/flash";
 import { ACCENTS } from "@/lib/accents";
@@ -14,7 +15,6 @@ import { formInt, formMoney, formStr, isPin, ymLabel } from "@/lib/form";
 import { slugify } from "@/lib/slug";
 import { importLegacyWorkbook } from "@/server/legacy-import";
 
-const GENDERS = ["nam", "nu"] as const;
 
 export async function loginAdmin(_: ActionState, formData: FormData): Promise<ActionState> {
   const email = formStr(formData, "email");
@@ -69,9 +69,13 @@ export async function createGroup(_: ActionState, formData: FormData): Promise<A
 }
 
 export async function updateGroupPins(_: ActionState, formData: FormData): Promise<ActionState> {
-  await requireAdmin();
   const group = await findGroupBySlug(formStr(formData, "slug"));
   if (!group) return { error: "Không tìm thấy nhóm." };
+  try {
+    await requireManagerOfGroup(group.id);
+  } catch (error) {
+    return { error: error instanceof Error ? error.message : "Bạn không có quyền này." };
+  }
   const pin = formStr(formData, "pin");
   const hostPin = formStr(formData, "hostPin");
   const update: Partial<typeof schema.groups.$inferInsert> = {};
@@ -91,63 +95,26 @@ export async function updateGroupPins(_: ActionState, formData: FormData): Promi
   return { success: "Đã đổi mã." };
 }
 
-export async function addMember(_: ActionState, formData: FormData): Promise<ActionState> {
-  await requireAdmin();
-  const group = await findGroupBySlug(formStr(formData, "slug"));
-  if (!group) return { error: "Không tìm thấy nhóm." };
-  const name = formStr(formData, "name");
-  const gender = formStr(formData, "gender");
-  const fieldErrors: Record<string, string> = {};
-  if (name.length < 1) fieldErrors.name = "Nhập họ tên.";
-  if (!GENDERS.includes(gender as (typeof GENDERS)[number])) fieldErrors.gender = "Chọn giới tính.";
-  if (Object.keys(fieldErrors).length) return { fieldErrors };
-  const existing = await listMembers(group.id);
-  if (existing.some((m) => m.name.toLowerCase() === name.toLowerCase())) {
-    return { fieldErrors: { name: "Đã có thành viên trùng tên. Thêm chữ phân biệt." } };
-  }
-  const db = await getDb();
-  await db.insert(schema.members).values({ groupId: group.id, name, gender });
-  await logActivity(group.id, "Admin", "member.add", name);
-  return { success: `Đã thêm ${name}.` };
-}
-
-export async function updateMember(_: ActionState, formData: FormData): Promise<ActionState> {
-  await requireAdmin();
-  const memberId = formStr(formData, "memberId");
-  const slug = formStr(formData, "slug");
-  const group = await findGroupBySlug(slug);
-  if (!group) return { error: "Không tìm thấy nhóm." };
-  const members = await listMembers(group.id);
-  const member = members.find((m) => m.id === memberId);
-  if (!member) return { error: "Không tìm thấy thành viên." };
-  const name = formStr(formData, "name") || member.name;
-  const gender = formStr(formData, "gender") || member.gender;
-  if (!GENDERS.includes(gender as (typeof GENDERS)[number])) return { fieldErrors: { gender: "Chọn giới tính." } };
-  if (members.some((m) => m.id !== memberId && m.name.toLowerCase() === name.toLowerCase())) {
-    return { fieldErrors: { name: "Đã có thành viên trùng tên." } };
-  }
-  const active = formStr(formData, "active") !== "0";
-  const db = await getDb();
-  await db.update(schema.members).set({ name, gender, active }).where(eq(schema.members.id, memberId));
-  await logActivity(group.id, "Admin", "member.update", name);
-  return { success: "Đã lưu thành viên." };
-}
-
 export async function createMonth(_: ActionState, formData: FormData): Promise<ActionState> {
-  await requireAdmin();
   const group = await findGroupBySlug(formStr(formData, "slug"));
   if (!group) return { error: "Không tìm thấy nhóm." };
+  try {
+    await requireManagerOfGroup(group.id);
+  } catch (error) {
+    return { error: error instanceof Error ? error.message : "Bạn không có quyền này." };
+  }
   const year = formInt(formData, "year");
   const month = formInt(formData, "month");
   if (!year || !month || month < 1 || month > 12) return { fieldErrors: { month: "Chọn tháng và năm hợp lệ." } };
   if (await findMonth(group.id, year, month)) return { error: "Tháng này đã có." };
-  const maleFee = formMoney(formData, "maleFee");
-  const femaleFee = formMoney(formData, "femaleFee");
   const courtFee = formMoney(formData, "courtFee");
-  if (maleFee === null || femaleFee === null || courtFee === null) return { error: "Nhập đủ phí và giá sân." };
-  const feeMode = formStr(formData, "feeMode") === "actual" ? "actual" : "fixed";
+  if (courtFee === null || courtFee < 0) return { error: "Nhập giá sân mặc định." };
   const shortfallRaw = formStr(formData, "shortfallMode");
   const shortfallMode = ["host", "split", "none"].includes(shortfallRaw) ? shortfallRaw : "host";
+  // Fees are chosen per session; the month only keeps a default for new sessions
+  const maleFee = 40000;
+  const femaleFee = 30000;
+  const feeMode = "equal";
   const db = await getDb();
   const [row] = await db
     .insert(schema.months)
@@ -158,9 +125,13 @@ export async function createMonth(_: ActionState, formData: FormData): Promise<A
 }
 
 export async function importLegacyMonth(_: ActionState, formData: FormData): Promise<ActionState> {
-  await requireAdmin();
   const group = await findGroupBySlug(formStr(formData, "slug"));
   if (!group) return { error: "Không tìm thấy nhóm." };
+  try {
+    await requireManagerOfGroup(group.id);
+  } catch (error) {
+    return { error: error instanceof Error ? error.message : "Bạn không có quyền này." };
+  }
   const file = formData.get("file");
   if (!(file instanceof File) || file.size === 0) return { error: "Chọn file .xlsx của tháng cần nhập." };
   try {
@@ -173,34 +144,39 @@ export async function importLegacyMonth(_: ActionState, formData: FormData): Pro
 }
 
 export async function setMonthLock(_: ActionState, formData: FormData): Promise<ActionState> {
-  await requireAdmin();
   const monthId = formStr(formData, "monthId");
   const status = formStr(formData, "status") === "open" ? "open" : "settled";
   const db = await getDb();
   const [row] = await db.select().from(schema.months).where(eq(schema.months.id, monthId)).limit(1);
   if (!row) return { error: "Không tìm thấy tháng." };
+  try {
+    await requireManagerOfGroup(row.groupId);
+  } catch (error) {
+    return { error: error instanceof Error ? error.message : "Bạn không có quyền này." };
+  }
   await db.update(schema.months).set({ status }).where(eq(schema.months.id, monthId));
   await logActivity(row.groupId, "Admin", status === "settled" ? "month.lock" : "month.unlock", `${row.month}/${row.year}`);
   return { success: status === "settled" ? "Đã khoá tháng." : "Đã mở khoá tháng." };
 }
 
 export async function updateMonthSettings(_: ActionState, formData: FormData): Promise<ActionState> {
-  await requireAdmin();
   const monthId = formStr(formData, "monthId");
   const db = await getDb();
   const [row] = await db.select().from(schema.months).where(eq(schema.months.id, monthId)).limit(1);
   if (!row) return { error: "Không tìm thấy tháng." };
-  const maleFee = formMoney(formData, "maleFee");
-  const femaleFee = formMoney(formData, "femaleFee");
+  try {
+    await requireManagerOfGroup(row.groupId);
+  } catch (error) {
+    return { error: error instanceof Error ? error.message : "Bạn không có quyền này." };
+  }
   const courtFee = formMoney(formData, "courtFee");
-  if (maleFee === null || femaleFee === null || courtFee === null) return { error: "Nhập đủ phí và giá sân." };
-  const feeMode = formStr(formData, "feeMode") === "actual" ? "actual" : "fixed";
+  if (courtFee === null || courtFee < 0) return { error: "Nhập giá sân mặc định." };
   const shortfallRaw = formStr(formData, "shortfallMode");
   const shortfallMode = ["host", "split", "none"].includes(shortfallRaw) ? shortfallRaw : "host";
   const hostMemberId = formStr(formData, "hostMemberId") || null;
   await db
     .update(schema.months)
-    .set({ maleFee, femaleFee, courtFeeDefault: courtFee, feeMode, shortfallMode, hostMemberId })
+    .set({ courtFeeDefault: courtFee, shortfallMode, hostMemberId })
     .where(eq(schema.months.id, monthId));
   await logActivity(row.groupId, "Admin", "month.settings", `${row.month}/${row.year}`);
   return { success: "Đã lưu cài đặt tháng." };

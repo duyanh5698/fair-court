@@ -7,7 +7,7 @@ import { parseYm } from "@/lib/form";
 
 export const dynamic = "force-dynamic";
 
-/** Monthly Excel download (sheets: the month as in the file, per-day ledger, settlement). */
+/** Monthly Excel download (sheets: the month as in the file, money per session). */
 export async function GET(_request: Request, { params }: { params: Promise<{ slug: string; ym: string }> }) {
   const { slug, ym } = await params;
   await requireGroupAccess(slug);

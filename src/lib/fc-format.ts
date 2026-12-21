@@ -13,19 +13,22 @@ export function dateVN(iso: string): string {
 
 export const STATUS_LABEL: Record<string, string> = {
   planned: "Dự kiến",
-  played: "Đã đá",
+  played: "Đã chơi",
   cancelled: "Đã huỷ",
 };
 
 export const CATEGORY_LABEL: Record<string, string> = {
-  cau: "Cầu",
+  cau: "Dụng cụ",
   san: "Sân",
-  nuoc: "Nước",
+  nuoc: "Đồ uống",
+  doan: "Đồ ăn",
   khac: "Khác",
 };
 
 export const FEE_MODE_LABEL: Record<string, string> = {
-  fixed: "Phí cố định theo giới tính (như file)",
+  equal: "Chia đều",
+  gender: "Chia theo giới tính",
+  fixed: "Chia theo giới tính",
   actual: "Chia theo chi phí thực tế",
 };
 

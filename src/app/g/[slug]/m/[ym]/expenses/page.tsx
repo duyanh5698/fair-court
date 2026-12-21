@@ -1,9 +1,8 @@
 import Link from "next/link";
 
 import { Card, SectionTitle } from "@/components/fc/card";
-import { MonthNav } from "@/components/fc/month-nav";
 import { MoneyAmount } from "@/components/money-amount";
-import { canEditExpense } from "@/server/access";
+import { canWriteMonth } from "@/server/access";
 import { loadMonthPage } from "@/server/month-page";
 import { CATEGORY_LABEL, weekdayDate } from "@/lib/fc-format";
 import { formatVND } from "@/lib/money";
@@ -21,7 +20,7 @@ export default async function ExpensesPage({ params }: { params: Promise<{ slug:
     const key = e.payerMemberId ?? "";
     byPayer.set(key, (byPayer.get(key) ?? 0) + e.amount);
   }
-  const isOpen = ctx.month.status === "open";
+  const isOpen = canWriteMonth(viewer, ctx.month.status);
 
   return (
     <div className="grid gap-6">
@@ -30,7 +29,6 @@ export default async function ExpensesPage({ params }: { params: Promise<{ slug:
         <h1 className="font-heading text-3xl font-bold">Chi phí</h1>
         <p className="text-sm text-muted-foreground">Ai mua gì, ai đã ứng tiền, và khoản đó thuộc buổi nào.</p>
       </div>
-      <MonthNav slug={slug} ym={ym} active="/expenses" />
 
       <div className="grid gap-4 md:grid-cols-[1fr_1fr]">
         <Card>
@@ -61,7 +59,7 @@ export default async function ExpensesPage({ params }: { params: Promise<{ slug:
         ) : (
           <ul className="grid gap-2">
             {ctx.expenses.map((e) => {
-              const editable = canEditExpense(viewer, e, { month: ctx.month, sessions: ctx.sessions });
+              const editable = canWriteMonth(viewer, ctx.month.status);
               const session = e.sessionId ? ctx.sessions.find((s) => s.id === e.sessionId) : null;
               return (
                 <li key={e.id} className="rounded-2xl border bg-background p-4">
@@ -78,7 +76,7 @@ export default async function ExpensesPage({ params }: { params: Promise<{ slug:
                     </div>
                     <div className="flex items-center gap-3">
                       <MoneyAmount amount={e.amount} className="font-bold" />
-                      {editable && isOpen ? (
+                      {editable ? (
                         <Link href={`/g/${slug}/m/${ym}/expenses/${e.id}`} className="text-sm font-semibold text-primary">Sửa</Link>
                       ) : null}
                     </div>

@@ -1,192 +1,179 @@
 # Hướng dẫn sử dụng Fair Court
 
-Fair Court giúp nhóm cầu lông chia tiền sân và tiền cầu theo **từng buổi** và **theo tháng**: ai có mặt, ai đã ứng tiền mua gì, ai cần chuyển cho ai.
+Fair Court giúp nhóm cầu lông biết **mỗi buổi tốn bao nhiêu tiền** và **mỗi người phải đóng bao nhiêu**, và theo dõi ai đã ứng tiền mua gì.
 
 ---
 
-## 1. Các vai trò
+## 1. Hai quyền
 
-| Vai trò | Cách vào | Làm được gì |
+| Quyền | Ai có | Làm được gì |
 |---|---|---|
-| **Admin** | Đăng nhập ở `/admin/login` bằng email và mật khẩu do chủ app cấu hình | Tạo nhóm, thêm thành viên, tạo tháng, nhập file Excel, đổi mã, khoá/mở tháng. Xem và sửa mọi thứ. |
-| **Thành viên** | Nhập **mã nhóm** (6 số) rồi chọn tên mình | Xem tất cả, thêm khoản chi, báo đã đóng phí, đánh dấu đã chuyển tiền. |
-| **Host** | Thành viên đó nhập thêm **mã host** (6 số) trên máy mình | Lập buổi, điểm danh, xác nhận phí đã nhận, quản lý khoản chi, lập và chốt tất toán. |
+| **Xem** | Ai có **mã nhóm** (6 số) | Xem các tháng, buổi chơi, tiền từng buổi, chi phí, thành viên, nhật ký. Không sửa gì. |
+| **Host** | Người được giao **mã host** (6 số), và admin | Làm mọi thứ: tạo tháng, thêm buổi, điểm danh, thêm chi phí, thêm và sửa thành viên, tải QR và tài khoản. |
 
-**Lưu ý quan trọng:**
 - Mã nhóm và mã host là hai mã khác nhau. Mã host chỉ đưa cho người phụ trách.
-- Chế độ host chỉ có hiệu lực **trên máy đã nhập mã host**. Máy khác phải nhập lại.
-- Lựa chọn "Bạn là ai" được nhớ trên máy. Bấm **Đổi người** trên thanh trên để chọn lại.
+- Chế độ host chỉ có trên **máy đã nhập mã host**. Máy khác phải nhập lại.
+- Không cần chọn tên. Ai vào được nhóm đều là người xem.
 
 ---
 
-## 2. Vào nhóm lần đầu
+## 2. Vào nhóm
 
-1. Mở đường dẫn nhóm do admin gửi (ví dụ `…/g/cau-long-thu-2-4-6`).
-2. Nhập **mã nhóm** 6 số. Sai quá nhiều lần sẽ phải chờ một phút.
-3. Chọn tên mình trong danh sách **"Bạn là ai?"**.
-4. Nếu bạn là host, bấm **Vào host** và nhập **mã host**. Phần này có thể làm sau.
+**Xem:** mở đường dẫn nhóm, nhập **mã nhóm**. Vào được là xem được.
 
-Trang chủ của nhóm liệt kê các tháng. Mỗi tháng hiện số buổi, số lượt chơi và Thu − Chi. Có liên kết **Tổng quan các tháng** để xem tất cả tháng cùng lúc.
+**Làm host:**
+1. Ở thanh bên (máy tính) hoặc menu ⋮ (điện thoại), bấm **Vào chế độ host**.
+2. Nhập **mã host** 6 số, bấm **Vào host**.
+3. Trang nhóm hiện thông báo **"Bạn đang ở chế độ host"**.
+
+Thoát: bấm **Thoát chế độ host** ở thanh bên hoặc menu ⋮.
+
+Nếu bạn chỉ xem mà bấm nút ghi, trang sẽ nói "Bạn đang chỉ xem" kèm nút **Vào chế độ host**. Bạn không bị đưa sang trang khác.
 
 ---
 
-## 3. Thanh điều hướng trong tháng
+## 3. Tạo tháng
 
-| Mục | Dùng để |
+Trang nhóm hiện các tháng. Host tạo tháng ngay trên trang này:
+- Nếu chưa có tháng nào, có sẵn form **Tạo tháng này**.
+- Khi đã có tháng, bấm **+ Tạo tháng mới** ở cuối danh sách.
+
+Điền form:
+- **Tháng** và **Năm**: mặc định là tháng hiện tại.
+- **Giá sân mặc định**: mỗi buổi có thể đổi giá sân riêng.
+
+Sửa giá sân mặc định của tháng: trang **Quản lý nhóm** → mục tháng → **Sửa giá sân mặc định**.
+
+Cách chia tiền và số tiền **không đặt ở tháng mà đặt ở từng buổi** (xem mục 5).
+
+---
+
+## 4. Các trang trong một tháng
+
+Đầu mỗi tháng có thanh tab:
+
+| Tab | Xem gì |
 |---|---|
-| **Tổng quan** | Tổng thu, tổng chi, Thu − Chi, số buổi/lượt chơi, số dư từng người. Có cảnh báo nếu còn thiếu host hoặc người chi. |
-| **Buổi** | Danh sách buổi, thêm buổi mới. |
-| **Theo ngày** | Bảng tiền từng ngày: người, sân, cầu phân bổ, chi/người, thu − chi. |
-| **Điểm danh** | Bảng cả tháng, giống bảng x trong Excel. |
-| **Chi phí** | Danh sách khoản chi, ai đã ứng, thêm hoặc sửa khoản. |
-| **Tất toán** | Số dư từng người, danh sách ai chuyển cho ai, chốt tháng. |
+| **Tổng quan** | Tổng thu, tổng chi, thu − chi, số buổi và lượt chơi, và từng người phải đóng bao nhiêu, đã ứng bao nhiêu. |
+| **Buổi chơi** | Danh sách các buổi. Host thêm buổi mới ở cuối trang. |
+| **Tiền từng buổi** | Mỗi dòng một buổi: có bao nhiêu người, tổng chi buổi, mỗi người phải đóng bao nhiêu, và buổi đó thu được bao nhiêu. |
+| **Chi phí** | Danh sách khoản chi (ai mua gì, ai ứng tiền). |
 
 ---
 
-## 4. Buổi chơi
+## 5. Buổi chơi
 
-### Thêm buổi (host hoặc admin)
-Vào **Buổi** → **Thêm buổi**, điền:
+### Thêm buổi (host)
+Vào tab **Buổi chơi**, ở cuối trang điền:
 - **Ngày chơi**: chọn trên lịch.
-- **Sân**: tên sân, không bắt buộc.
-- **Giá sân**: để trống sẽ dùng giá mặc định của tháng.
-- **Host buổi này**: người phụ trách buổi.
+- **Tên sân**: không bắt buộc.
+- **Giá sân buổi này**: để trống sẽ dùng giá mặc định của tháng.
+- **Host buổi này**: người phụ trách buổi, bắt buộc.
+- **Cách chia tiền của buổi**, chọn một trong hai:
+  - **Chia đều**: một ô **Tiền mỗi người mỗi buổi**. Ai cũng đóng cùng một số tiền.
+  - **Chia theo giới tính**: hai ô **Tiền mỗi bạn nam** và **Tiền mỗi bạn nữ**.
+  - Form mặc định lấy cách chia của buổi gần nhất trong tháng.
 
-Buổi được tạo với trạng thái **Dự kiến**. Đổi thành **Đã đá** khi chơi xong, hoặc **Đã huỷ** nếu không chơi.
+Buổi mới có trạng thái **Dự kiến**. Sau khi chơi, host đổi thành **Đã chơi**. Nếu hủy, đổi thành **Đã huỷ**.
 
-### Điểm danh
-Mở chi tiết buổi, tick những người có mặt, rồi bấm **Lưu điểm danh**. Chỉ host của buổi đó (trên máy đã nhập mã host) mới sửa được. Muốn điểm danh nhiều buổi cùng lúc, dùng tab **Điểm danh**.
+Muốn đổi cách chia hoặc số tiền của một buổi: mở buổi, phần **Sửa buổi**, chỉnh rồi bấm **Lưu buổi**.
 
-Buổi không có ai thì không tính tiền sân.
+### Điểm danh (host)
+Mở buổi, tick những người có mặt, bấm **Lưu điểm danh**. Buổi không có ai thì không tính tiền sân.
 
-### Đọc chi tiết buổi
+### Xem một buổi
 Trang chi tiết buổi cho biết:
-- **Ai có mặt** và số nam/nữ.
-- **Tiền của buổi**: tiền sân, phần cầu chia cho buổi, khoản gắn buổi, tổng chi ngày, chi/người theo chi phí thực tế, thu − chi theo phí cố định.
-- **Bảng từng người**: phải chịu, đã đóng, đã ứng, số dư ngày và trạng thái phí.
-- **Host buổi** và QR nhận phí (xem mục 7).
+- **Ai có mặt**, số nam và số nữ.
+- **Tiền của buổi**: tiền sân, phần chi cả tháng chia cho buổi, khoản gắn buổi, tổng chi, mỗi người bao nhiêu.
+- **Bảng từng người**: phải chịu, đã ứng, số dư. Số dư dương nghĩa là nhóm còn nợ người đó; âm nghĩa là người đó còn nợ nhóm.
+- **Khoản chi của buổi**, và **host** cùng QR để mọi người chuyển tiền.
+
+### Thêm chi phí ngay trong buổi (host)
+Trong trang buổi, bấm **Thêm chi** ở khung **Khoản chi của buổi**. Form hiện lên ngay trên trang, không chuyển sang trang khác. Điền xong bấm lưu, popup tự đóng.
 
 ---
 
-## 5. Chi phí (ai mua gì, ai ứng tiền)
+## 6. Chi phí
 
-Vào **Chi phí** → **Thêm khoản chi**:
+Trong tab **Chi phí** (hoặc popup **Thêm chi** ở buổi):
 
 | Ô | Ghi chú |
 |---|---|
 | Ngày mua | Chọn trên lịch. |
-| Mua gì | Ví dụ: "Cầu Yonex". |
-| Loại | Cầu, Sân, Nước hoặc Khác. |
-| Gắn với | Một buổi cụ thể, hoặc **Cả tháng** (chia theo số lượt điểm danh của từng buổi). |
-| Số lượng, Đơn giá | Thành tiền = số lượng × đơn giá. Có thể gõ `210k`, `1tr2`. |
-| Người chi | Người đã ứng tiền. |
+| Khoản chi | Ví dụ: "Cầu Yonex", "Nước suối". |
+| Loại | Dụng cụ (cầu, bóng…), Sân, Đồ uống, Đồ ăn hoặc Khác. |
+| Gắn với | Một buổi cụ thể, hoặc **Cả tháng**. Khoản cả tháng được chia vào các buổi theo số người có mặt. |
+| Số lượng, Đơn giá | Thành tiền = số lượng × đơn giá. Có thể gõ `210k`. |
+| Người ứng tiền | Người đã bỏ tiền ra mua. Bắt buộc. |
 
-**Ai được sửa khoản chi:**
-- Người chi, tự sửa khoản của mình.
-- Host của buổi gắn với khoản đó.
-- Host tháng, với khoản cả tháng.
-- Admin.
-
-Khi tháng đã khoá, không ai sửa được (trừ admin mở khoá).
+Host sửa hoặc xoá bằng nút **Sửa** trong danh sách. Khi tháng đã khoá, không ai sửa được.
 
 ---
 
-## 6. Phí và xác nhận
+## 7. Tiền từng buổi
 
-Khi một thành viên đã đóng phí buổi:
-1. Mở chi tiết buổi, mục **Báo đã đóng phí**, nhập số tiền đã chuyển rồi bấm **Báo đã chuyển**.
-2. Host mở mục **Xác nhận phí đã nhận**, kiểm tra số tiền rồi bấm **Xác nhận**. Nhập **0** để bỏ khoản đó.
-
-Chỉ tiền đã được host xác nhận mới được tính vào "Đã đóng" trong sổ tiền.
+Mỗi dòng là một buổi. Nếu cột **Thu được** thấp hơn **Tổng chi buổi**, dòng đó ghi **thiếu** số tiền, nghĩa là buổi đó chưa đủ tiền trả sân và cầu.
 
 ---
 
-## 7. Mã QR
+## 8. Thành viên, tài khoản và QR
 
-Có hai loại QR, và **mỗi loại chỉ người được phép mới thấy**:
+Trang **Thành viên** ai cũng xem được. Host bấm **Sửa** ở từng dòng để:
+- Đổi tên, giới tính, hoặc đánh dấu **đã nghỉ** (người đã nghỉ không hiện ở buổi mới, dữ liệu cũ vẫn giữ).
+- Điền **tài khoản ngân hàng** để mọi người chuyển tiền bằng mã VietQR.
+- Tải **QR nhận phí** và **QR hoàn trả**. Ảnh được thu nhỏ tự động trên máy.
 
-| Loại | Ai tải lên | Ai thấy |
-|---|---|---|
-| **QR nhận phí** | Host của một buổi (trên máy đã nhập mã host) | Những người có mặt buổi đó, và admin |
-| **QR hoàn trả** | Người đã ứng tiền mua gì | Chỉ host đúng buổi (hoặc host tháng nếu là khoản cả tháng), và admin |
+Host thêm thành viên mới bằng form ở đầu trang: nhập họ tên, chọn giới tính, bấm **Thêm vào nhóm**.
 
-Tải QR ở trang **Thành viên**, mục "Của bạn". Ảnh được thu nhỏ tự động trên máy trước khi lưu.
-
-**Tài khoản ngân hàng:** cũng ở trang **Thành viên**, mục "Của bạn". Điền ngân hàng, số tài khoản và tên chủ tài khoản. Người khác sẽ thấy mã VietQR đã điền sẵn số tiền.
-
-> Chưa có ô chọn nguồn QR (ảnh hay tài khoản). Khi cả hai đều có, hệ thống đang ưu tiên ảnh.
-
----
-
-## 8. Tất toán cuối tháng
-
-Trang **Tất toán** có hai phần.
-
-**Số dư từng người:** dương là được nhận lại, âm là cần chuyển thêm. Số đã làm tròn đến 1.000 đ, phần lẻ do host gánh. Tổng luôn bằng 0.
-
-**Danh sách chuyển:** ai chuyển cho ai, bao nhiêu, kèm QR nếu có.
-
-Quy trình:
-1. **Host tháng** bấm **Lập / cập nhật danh sách chuyển**. Làm lại được bất cứ lúc nào trước khi chốt.
-2. Người cần chuyển chuyển tiền, rồi bấm **Đánh dấu đã chuyển**.
-3. Người nhận hoặc host tháng bấm **Xác nhận đã nhận**.
-4. Khi xong hết, host tháng bấm **Chốt tháng**.
-
-**Chốt tháng sẽ bị từ chối** nếu:
-- Còn khoản chi chưa có người chi.
-- Còn khoản cả tháng nhưng không có buổi nào để chia.
-- Còn buổi chưa có host.
-- Chưa lập danh sách chuyển.
-
-Sau khi chốt, buổi, điểm danh và chi phí bị khoá. Admin có thể mở khoá từ trang quản trị.
+| Loại QR | Ai thấy |
+|---|---|
+| QR nhận phí | Mọi người có mã nhóm |
+| QR hoàn trả | Chỉ host |
 
 ---
 
 ## 9. Tổng quan các tháng
 
-Từ trang chủ nhóm, bấm **Tổng quan các tháng**. Bảng cho thấy từng tháng (số buổi, lượt chơi, thu, chi, thu − chi, trạng thái) và tổng cộng. Phía dưới có số dư cộng dồn của từng người qua các tháng. Trang này chỉ đọc.
+Từ trang nhóm, bấm **So sánh các tháng**. Bảng cho thấy từng tháng (buổi, lượt chơi, thu, chi, thu − chi) và tổng cộng, kèm số dư cộng dồn của từng người. Trang này chỉ đọc.
 
 ---
 
-## 10. Nhật ký
+## 10. Quản lý nhóm (host)
 
-Trang **Nhật ký** (`/g/<tên-nhóm>/log`) ghi lại 200 thao tác gần nhất: ai làm gì, lúc nào. Ảnh QR không được ghi vào nhật ký.
-
----
-
-## 11. Dành cho admin
-
-### Đăng nhập và tạo nhóm
-1. Vào `/admin/login` và đăng nhập.
-2. Ở trang **Quản trị**, điền **Tạo nhóm mới**: tên nhóm, phí nam, phí nữ, giá sân mặc định, **mã nhóm**, **mã host**, màu nhóm.
-
-### Quản lý nhóm
-Mở nhóm trong trang Quản trị để:
-- **Tạo tháng mới**: năm, tháng, phí, giá sân, cách tính (như file hoặc chia thực tế), phần thiếu của quỹ, host tháng.
-- **Sửa cài đặt tháng** và **khoá / mở khoá tháng**.
-- **Nhập file Excel** của một tháng theo mẫu `chi-phi-cau-long-thang7-2026.xlsx` (sheet "Thang 7-2026"). File không có host và người chi, nên cần điền sau.
+Host bấm **Quản lý nhóm** ở thanh bên. Tại đây host làm được:
+- **Tạo tháng mới** và sửa cách chia tiền của từng tháng.
+- **Khoá** và **mở khoá** tháng. Tháng đã khoá không sửa buổi, điểm danh hay chi phí được.
+- **Nhập file Excel** của một tháng theo mẫu `chi-phi-cau-long-thang7-2026.xlsx`.
 - **Đổi mã nhóm và mã host**.
 
-### Thành viên
-Trang **Thành viên** cho phép admin thêm người mới, sửa tên, giới tính, và đánh dấu đã nghỉ. Người đã nghỉ không xuất hiện ở buổi mới, nhưng vẫn giữ dữ liệu cũ.
+Chỉ admin mới tạo nhóm mới và xoá được nhóm.
 
-### Xuất Excel
-Admin có thể tải file Excel của tháng theo đường dẫn `/g/<tên-nhóm>/m/<năm-tháng>/export`, ví dụ `/g/cau-long-thu-2-4-6/m/2026-07/export`. File gồm ba sheet: bảng tháng theo mẫu gốc (có công thức), "Theo ngày" và "Tất toán".
+---
+
+## 11. Nhật ký
+
+Trang **Nhật ký** ghi lại 200 thao tác gần nhất: ai làm gì, lúc nào. Ảnh QR không được ghi vào nhật ký.
+
+---
+
+## 12. Dành cho admin
+
+1. Vào `/admin/login` và đăng nhập.
+2. Ở trang **Quản trị**, bấm **Tạo nhóm mới**: tên nhóm, mã nhóm, mã host, màu nhóm.
+3. Admin làm được mọi việc như host ở mọi nhóm, không cần nhập mã host.
+
+Xuất Excel một tháng: đường dẫn `/g/<tên-nhóm>/m/<năm-tháng>/export`, ví dụ `/g/cau-long-thu-2-4-6/m/2026-07/export`. File gồm bảng tháng theo mẫu gốc (có công thức) và sheet "Theo ngày".
 
 > Chưa có nút xuất Excel trên giao diện, nên phải dùng đường dẫn trực tiếp.
 
 ---
 
-## 12. Câu hỏi thường gặp
+## 13. Câu hỏi thường gặp
 
-**Quên mã nhóm hoặc mã host?** Hỏi admin. Admin đổi được mã trong trang Quản trị.
+**Bấm nút mà chỉ thấy "Bạn đang chỉ xem"?** Bấm **Vào chế độ host** và nhập mã host.
 
-**Sao tôi không sửa được buổi?** Bạn không phải host của buổi đó, hoặc máy chưa nhập mã host, hoặc tháng đã khoá.
+**Đã nhập mã host, sao vẫn thấy thông báo?** Kiểm tra banner "Bạn đang ở chế độ host" ở đầu trang nhóm. Nếu tháng đã khoá, không ai sửa được, kể cả host.
 
-**Sao tôi không thấy QR của người khác?** QR hoàn trả chỉ hiện cho host đúng buổi (hoặc host tháng). QR nhận phí chỉ hiện cho người đã có mặt buổi đó.
+**Quên mã nhóm hoặc mã host?** Hỏi admin. Admin đổi được mã trong Quản trị.
 
-**Sao tổng "Đã đóng" chưa tăng?** Host chưa xác nhận. Người đã báo chuyển sẽ thấy "Chờ host xác nhận".
-
-**Số dư không bằng 0?** Không thể xảy ra trong tính toán chuẩn. Nếu thấy, báo admin kèm tên tháng.
-
-**Máy đổi, mất lựa chọn tên?** Vào lại nhóm, chọn tên và nhập mã host (nếu là host).
+**Đổi máy có phải nhập lại mã host không?** Có. Chế độ host chỉ lưu trên máy đã nhập mã.

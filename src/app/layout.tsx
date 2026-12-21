@@ -8,7 +8,7 @@ import { bodyFont, headingFont } from "@/lib/fonts";
 
 export const metadata: Metadata = {
   title: { default: "Fair Court", template: "%s · Fair Court" },
-  description: "Chia tiền cầu lông theo ngày và theo tháng",
+  description: "Chia tiền chơi chung theo từng buổi và theo tháng",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

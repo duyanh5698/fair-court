@@ -1,6 +1,7 @@
 import { Card, SectionTitle } from "@/components/fc/card";
+import { HostNotice } from "@/components/fc/host-notice";
+import { canWriteMonth } from "@/lib/rules";
 import { ExpenseForm } from "@/components/fc/expense-form";
-import { MonthNav } from "@/components/fc/month-nav";
 import { loadMonthPage } from "@/server/month-page";
 
 export const metadata = { title: "Thêm khoản chi" };
@@ -15,6 +16,7 @@ export default async function NewExpensePage({
   const { slug, ym } = await params;
   const { session } = await searchParams;
   const { members, viewer, ctx } = await loadMonthPage(slug, ym);
+  const canWrite = canWriteMonth(viewer, ctx.month.status);
   const sessionId = ctx.sessions.some((s) => s.id === session) ? session! : "";
   return (
     <div className="grid gap-6">
@@ -22,7 +24,7 @@ export default async function NewExpensePage({
         <p className="text-sm text-muted-foreground">{ctx.group.name}</p>
         <h1 className="font-heading text-3xl font-bold">Thêm khoản chi</h1>
       </div>
-      <MonthNav slug={slug} ym={ym} active="/expenses" />
+      {!canWrite ? <HostNotice slug={slug} what="Ghi khoản chi" closed={ctx.month.status !== "open"} /> : (
       <Card>
         <SectionTitle>Khoản mới</SectionTitle>
         <ExpenseForm
@@ -37,11 +39,12 @@ export default async function NewExpensePage({
             category: "cau",
             quantity: 1,
             unitPrice: 0,
-            payerMemberId: viewer.memberId ?? "",
+            payerMemberId: "",
             sessionId,
           }}
         />
       </Card>
+      )}
     </div>
   );
 }

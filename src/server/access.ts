@@ -1,61 +1,61 @@
 import "server-only";
 
-import { getChosenMemberId, hasGroupPass, hasHostPass, isAdmin } from "@/server/auth";
-import {
-  findGroupBySlug,
-  type GroupRow,
-  type MemberRow,
-} from "@/server/data";
-import { getDb, schema } from "@/db";
-import { eq } from "drizzle-orm";
 import { redirect } from "next/navigation";
+
+import { hasGroupPass, hasHostPass, isAdmin } from "@/server/auth";
+import { findGroupBySlug, listMembers, type GroupRow, type MemberRow } from "@/server/data";
 
 export * from "@/lib/rules";
 
 export type Viewer = {
   admin: boolean;
-  /** Entered the group PIN (or is admin) */
+  /** Entered the group code on this device (or is admin) */
   groupPass: boolean;
-  /** Entered the host PIN on this device (or is admin) */
+  /** Entered the host code on this device (or is admin) */
   hostPass: boolean;
-  /** The member this device says it is ("Tôi là ai"), if still active in the group */
-  memberId: string | null;
-  memberName: string | null;
 };
 
-export async function getViewer(group: GroupRow, members: MemberRow[]): Promise<Viewer> {
+export async function getViewer(group: GroupRow): Promise<Viewer> {
   const admin = await isAdmin();
   const groupPass = admin || (await hasGroupPass(group.id, group.pinHash));
   const hostPass = admin || (await hasHostPass(group.id, group.hostPinHash));
-  const chosen = await getChosenMemberId(group.id);
-  const member = chosen ? members.find((m) => m.id === chosen && m.active) : undefined;
-  return { admin, groupPass, hostPass, memberId: member?.id ?? null, memberName: member?.name ?? null };
+  return { admin, groupPass, hostPass };
 }
 
-/** Page guard: PIN first, then "Tôi là ai". Admin passes both. */
-export async function requireGroupAccess(slug: string, options: { needIdentity?: boolean } = {}) {
+/** Page guard for reading a group: no group code, go to the code page. */
+export async function requireGroupAccess(slug: string): Promise<{ group: GroupRow; members: MemberRow[]; viewer: Viewer }> {
   const group = await findGroupBySlug(slug);
   if (!group) redirect("/");
-  const members = await listMembersOf(group.id);
-  const viewer = await getViewer(group, members);
+  const viewer = await getViewer(group);
   if (!viewer.groupPass) redirect(`/g/${slug}/pin`);
-  if (options.needIdentity !== false && !viewer.admin && !viewer.memberId) redirect(`/g/${slug}/choose`);
-  return { group, members, viewer };
+  return { group, members: await listMembers(group.id), viewer };
 }
 
-/** Action guard: throws a readable error instead of redirecting. */
+/** Page guard for host-only pages: show the host code page instead of an error. */
+export async function requireHostAccess(slug: string) {
+  const access = await requireGroupAccess(slug);
+  if (!access.viewer.hostPass) redirect(`/g/${slug}/host`);
+  return access;
+}
+
+/** Action guard: throws a readable message (shown as a toast) when the caller is not a host. */
 export async function requireGroupWrite(slug: string) {
   const group = await findGroupBySlug(slug);
   if (!group) throw new Error("Không tìm thấy nhóm.");
-  const members = await listMembersOf(group.id);
-  const viewer = await getViewer(group, members);
+  const viewer = await getViewer(group);
   if (!viewer.groupPass) throw new Error("Hãy nhập mã nhóm trước.");
-  if (!viewer.admin && !viewer.memberId) throw new Error("Hãy chọn bạn là ai trước.");
-  return { group, members, viewer };
+  if (!viewer.hostPass) throw new Error("Chỉ host mới làm được việc này. Vào chế độ host bằng mã host.");
+  return { group, members: await listMembers(group.id), viewer };
 }
 
-async function listMembersOf(groupId: string): Promise<MemberRow[]> {
+/** For group-level admin actions (create month, pins, import): host or admin of that group. */
+export async function requireManagerOfGroup(groupId: string) {
+  const { getDb, schema } = await import("@/db");
+  const { eq } = await import("drizzle-orm");
   const db = await getDb();
-  return db.select().from(schema.members).where(eq(schema.members.groupId, groupId));
+  const [group] = await db.select().from(schema.groups).where(eq(schema.groups.id, groupId)).limit(1);
+  if (!group) throw new Error("Không tìm thấy nhóm.");
+  const viewer = await getViewer(group);
+  if (!viewer.hostPass) throw new Error("Chỉ host mới làm được việc này. Vào chế độ host bằng mã host.");
+  return { group, viewer };
 }
-

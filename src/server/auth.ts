@@ -6,7 +6,6 @@ import { jwtVerify, SignJWT } from "jose";
 
 export const DEVICE_COOKIE = "fc_device";
 const ADMIN_COOKIE = "fc_admin";
-const memberCookie = (groupId: string) => `fc_member_${groupId}`;
 const pinCookie = (groupId: string) => `fc_pin_${groupId}`;
 const hostCookie = (groupId: string) => `fc_host_${groupId}`;
 
@@ -82,23 +81,9 @@ export async function requireAdmin() {
   if (!(await isAdmin())) throw new Error("Bạn cần đăng nhập admin để làm việc này.");
 }
 
-// ---------- Guests ----------
-
-/** Set by src/proxy.ts on every request. */
+/** Set by src/proxy.ts on every request: a stable id per browser, used to rate-limit code attempts. */
 export async function getDeviceId(): Promise<string | null> {
   return (await cookies()).get(DEVICE_COOKIE)?.value ?? null;
-}
-
-export async function getChosenMemberId(groupId: string): Promise<string | null> {
-  return (await cookies()).get(memberCookie(groupId))?.value ?? null;
-}
-
-export async function setChosenMemberId(groupId: string, memberId: string) {
-  (await cookies()).set(memberCookie(groupId), memberId, { ...cookieBase, maxAge: ONE_YEAR });
-}
-
-export async function clearChosenMemberId(groupId: string) {
-  (await cookies()).delete(memberCookie(groupId));
 }
 
 // ---------- PIN (group access code and host code) ----------

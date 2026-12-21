@@ -1,9 +1,9 @@
 import { notFound } from "next/navigation";
 
 import { Card, SectionTitle } from "@/components/fc/card";
+import { HostNotice } from "@/components/fc/host-notice";
 import { ExpenseForm } from "@/components/fc/expense-form";
-import { MonthNav } from "@/components/fc/month-nav";
-import { canEditExpense } from "@/server/access";
+import { canWriteMonth } from "@/server/access";
 import { loadMonthPage } from "@/server/month-page";
 
 export const metadata = { title: "Sửa khoản chi" };
@@ -13,14 +13,13 @@ export default async function EditExpensePage({ params }: { params: Promise<{ sl
   const { members, viewer, ctx } = await loadMonthPage(slug, ym);
   const expense = ctx.expenses.find((e) => e.id === id);
   if (!expense) notFound();
-  const editable = canEditExpense(viewer, expense, { month: ctx.month, sessions: ctx.sessions });
+  const editable = canWriteMonth(viewer, ctx.month.status);
   return (
     <div className="grid gap-6">
       <div>
         <p className="text-sm text-muted-foreground">{ctx.group.name}</p>
         <h1 className="font-heading text-3xl font-bold">Sửa khoản chi</h1>
       </div>
-      <MonthNav slug={slug} ym={ym} active="/expenses" />
       <Card>
         <SectionTitle>{expense.title}</SectionTitle>
         {editable ? (
@@ -42,7 +41,7 @@ export default async function EditExpensePage({ params }: { params: Promise<{ sl
             }}
           />
         ) : (
-          <p className="text-muted-foreground">Bạn không có quyền sửa khoản này. Chỉ người chi, host của buổi hoặc host tháng sửa được.</p>
+          <HostNotice slug={slug} what="Sửa khoản chi" closed={ctx.month.status !== "open"} />
         )}
       </Card>
     </div>

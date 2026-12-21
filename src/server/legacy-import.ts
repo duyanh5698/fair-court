@@ -58,6 +58,9 @@ export async function importLegacyWorkbook(groupId: string, buffer: Buffer) {
         monthId: monthRow.id,
         playDate: data.sessionDates[i],
         courtFee: data.courtFee,
+        splitMode: data.maleFee === data.femaleFee ? "equal" : "gender",
+        maleFee: data.maleFee,
+        femaleFee: data.femaleFee,
         status: attendees.length > 0 ? "played" : "planned",
       })
       .returning();

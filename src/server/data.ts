@@ -130,11 +130,13 @@ export async function loadMonth(group: GroupRow, month: MonthRow): Promise<Month
   const qr = qrRows.map((r) => ({ ...r, kind: r.kind as "host" | "payer" }));
 
   const ledgerInput: LedgerInput = {
-    feeMode: month.feeMode as LedgerInput["feeMode"],
+    // "equal" and "gender" are both fixed fees; only "actual" changes how the ledger splits costs
+    feeMode: month.feeMode === "actual" ? "actual" : "fixed",
     shortfallMode: month.shortfallMode as LedgerInput["shortfallMode"],
     maleFee: month.maleFee,
     femaleFee: month.femaleFee,
-    monthHostId: month.hostMemberId,
+    // The month's "rounding host" (takes the leftover cents) is the host who hosts most sessions
+    monthHostId: month.hostMemberId ?? mostFrequentHost(sessions),
     members: members.map((m) => ({ id: m.id, gender: m.gender as "nam" | "nu" })),
     sessions: sessions.map((s) => ({
       id: s.id,
@@ -142,6 +144,8 @@ export async function loadMonth(group: GroupRow, month: MonthRow): Promise<Month
       hostId: s.hostMemberId,
       status: s.status as LedgerInput["sessions"][number]["status"],
       attendeeIds: s.attendeeIds,
+      maleFee: s.maleFee,
+      femaleFee: s.femaleFee,
     })),
     expenses: expenses.map((e) => ({ id: e.id, amount: e.amount, payerId: e.payerMemberId, sessionId: e.sessionId })),
     payments: payments
@@ -238,4 +242,60 @@ export async function loadGroupQrScope(groupId: string): Promise<GroupQrScope> {
     expenses: expenseRows.map((e) => ({ monthId: e.monthId, sessionId: e.sessionId, payerMemberId: e.payerMemberId })),
     qr: qrRows.map((r) => ({ ...r, kind: r.kind as "host" | "payer" })),
   };
+}
+
+export type GroupSummary = {
+  group: GroupRow;
+  memberCount: number;
+  monthCount: number;
+  openMonths: number;
+  /** Total cost over every month of the group (shown on the home cards) */
+  totalCost: number;
+  totalFee: number;
+  /** Most recent month, for the "đang mở" line on the card */
+  latest: { year: number; month: number; status: string } | null;
+};
+
+/** Per-group totals for the home page. Small app: one pass per month is fine. */
+export async function summarizeGroups(groups: GroupRow[]): Promise<Map<string, GroupSummary>> {
+  const result = new Map<string, GroupSummary>();
+  for (const group of groups) {
+    const members = await listMembers(group.id);
+    const months = await listMonths(group.id);
+    let totalCost = 0;
+    let totalFee = 0;
+    let openMonths = 0;
+    for (const m of months) {
+      const ctx = await loadMonth(group, m);
+      totalCost += ctx.ledger.totals.totalCost;
+      totalFee += ctx.ledger.totals.totalFee;
+      if (m.status === "open") openMonths++;
+    }
+    const last = months[months.length - 1];
+    result.set(group.id, {
+      group,
+      memberCount: members.filter((m) => m.active).length,
+      monthCount: months.length,
+      openMonths,
+      totalCost,
+      totalFee,
+      latest: last ? { year: last.year, month: last.month, status: last.status } : null,
+    });
+  }
+  return result;
+}
+
+/** Host with the most sessions in the month; null when no session has a host. */
+export function mostFrequentHost(sessions: { hostMemberId: string | null }[]): string | null {
+  const counts = new Map<string, number>();
+  for (const s of sessions) if (s.hostMemberId) counts.set(s.hostMemberId, (counts.get(s.hostMemberId) ?? 0) + 1);
+  let best: string | null = null;
+  let bestCount = 0;
+  for (const [id, n] of counts) {
+    if (n > bestCount) {
+      best = id;
+      bestCount = n;
+    }
+  }
+  return best;
 }

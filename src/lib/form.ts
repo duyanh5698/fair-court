@@ -45,3 +45,25 @@ export function ymLabel(year: number, month: number): string {
 export function monthTitle(year: number, month: number): string {
   return `Tháng ${month}/${year}`;
 }
+
+export type SplitMode = "equal" | "gender";
+
+/**
+ * Reads the fee split chosen on a month form.
+ * - "equal": one price for everyone (field `price`), stored as the same amount for men and women;
+ * - "gender": a price for men and one for women (fields `maleFee`, `femaleFee`).
+ */
+export function readSplit(formData: FormData): { ok: true; mode: SplitMode; maleFee: number; femaleFee: number } | { ok: false; error: string } {
+  const mode = formStr(formData, "split") === "gender" ? "gender" : "equal";
+  if (mode === "equal") {
+    const price = formMoney(formData, "price");
+    if (price === null || price < 0) return { ok: false, error: "Nhập tiền mỗi người mỗi buổi." };
+    return { ok: true, mode, maleFee: price, femaleFee: price };
+  }
+  const maleFee = formMoney(formData, "maleFee");
+  const femaleFee = formMoney(formData, "femaleFee");
+  if (maleFee === null || maleFee < 0 || femaleFee === null || femaleFee < 0) {
+    return { ok: false, error: "Nhập tiền cho nam và tiền cho nữ." };
+  }
+  return { ok: true, mode, maleFee, femaleFee };
+}

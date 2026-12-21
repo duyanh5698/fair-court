@@ -91,6 +91,11 @@ export const sessions = pgTable(
     timeLabel: text("time_label"),
     courtName: text("court_name"),
     courtFee: integer("court_fee").notNull(),
+    /** How this session is shared: "equal" (one price) or "gender" (one price for men, one for women) */
+    splitMode: text("split_mode").notNull().default("equal"),
+    /** What a man / a woman pays for this session (equal: both are the same price) */
+    maleFee: integer("male_fee").notNull().default(40000),
+    femaleFee: integer("female_fee").notNull().default(30000),
     hostMemberId: uuid("host_member_id").references(() => members.id, { onDelete: "set null" }),
     /** "planned" | "played" | "cancelled" */
     status: text("status").notNull().default("planned"),

@@ -1,50 +1,52 @@
 import Link from "next/link";
 
-import { Card, SectionTitle } from "@/components/fc/card";
-import { MonthNav } from "@/components/fc/month-nav";
+import { Card } from "@/components/fc/card";
 import { MoneyAmount } from "@/components/money-amount";
-import { loadMonthPage } from "@/server/month-page";
-import { weekdayDate } from "@/lib/fc-format";
 import { formatVND } from "@/lib/money";
+import { weekdayDate } from "@/lib/fc-format";
+import { loadMonthPage } from "@/server/month-page";
 
-export const metadata = { title: "Sổ theo ngày" };
+export const metadata = { title: "Tiền từng buổi" };
 
-export default async function DaysPage({ params }: { params: Promise<{ slug: string; ym: string }> }) {
+/** How much each person pays for one session, and how much the session costs. */
+export default async function SessionMoneyPage({ params }: { params: Promise<{ slug: string; ym: string }> }) {
   const { slug, ym } = await params;
   const { ctx } = await loadMonthPage(slug, ym);
   const { days, totals } = ctx.ledger;
   const sessionById = new Map(ctx.sessions.map((s) => [s.id, s]));
-  const sum = (fn: (d: (typeof days)[number]) => number) => days.reduce((s, d) => s + fn(d), 0);
+  // Fixed fees (equal or by gender) vs. the actual-cost split
+  /** What one person pays for this session, in words (each session has its own split) */
+  const perPerson = (d: (typeof days)[number]) => {
+    const s = sessionById.get(d.sessionId)!;
+    if (s.splitMode !== "gender") return `${formatVND(s.maleFee)} mỗi người`;
+    return `Nam ${formatVND(s.maleFee)} · Nữ ${formatVND(s.femaleFee)}`;
+  };
 
   return (
     <div className="grid gap-6">
-      <div>
-        <p className="text-sm text-muted-foreground">{ctx.group.name}</p>
-        <h1 className="font-heading text-3xl font-bold">Sổ tiền theo ngày</h1>
+      <header className="space-y-1">
+        <p className="text-sm text-muted-foreground">{ctx.group.name} · tháng {ctx.month.month}/{ctx.month.year}</p>
+        <h1 className="font-heading text-3xl font-bold">Tiền từng buổi</h1>
         <p className="text-sm text-muted-foreground">
-          Mỗi buổi là một sổ khép kín. Cộng các ngày bằng tổng tháng. Bấm một ngày để xem từng người.
+          Mỗi dòng là một buổi: buổi tốn bao nhiêu tiền, có bao nhiêu người, và mỗi người phải đóng bao nhiêu.
         </p>
-      </div>
-      <MonthNav slug={slug} ym={ym} active="/days" />
+      </header>
 
       {days.length === 0 ? (
         <Card>
-          <p className="text-muted-foreground">Chưa có buổi nào có người chơi.</p>
+          <p className="text-muted-foreground">Chưa có buổi nào có người chơi. Điểm danh ở trang chi tiết buổi để có số liệu.</p>
         </Card>
       ) : (
         <Card className="p-0">
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[860px] text-sm">
-              <thead className="bg-background text-left text-muted-foreground">
+            <table className="w-full min-w-[640px] text-sm">
+              <thead className="text-left text-muted-foreground">
                 <tr>
-                  <th className="px-4 py-3 font-semibold">Ngày</th>
-                  <th className="px-3 py-3 text-right font-semibold">Người</th>
-                  <th className="px-3 py-3 text-right font-semibold">Sân</th>
-                  <th className="px-3 py-3 text-right font-semibold">Cầu phân bổ</th>
-                  <th className="px-3 py-3 text-right font-semibold">Chi ngày</th>
-                  <th className="px-3 py-3 text-right font-semibold">Chi/người</th>
-                  <th className="px-3 py-3 text-right font-semibold">Phí cố định</th>
-                  <th className="px-3 py-3 text-right font-semibold">Thu − Chi</th>
+                  <th className="px-5 py-3 font-semibold">Buổi</th>
+                  <th className="px-3 py-3 text-right font-semibold">Số người</th>
+                  <th className="px-3 py-3 text-right font-semibold">Tổng chi buổi</th>
+                  <th className="px-3 py-3 text-right font-semibold">Mỗi người phải đóng</th>
+                  <th className="px-3 py-3 text-right font-semibold">Thu được</th>
                 </tr>
               </thead>
               <tbody>
@@ -52,32 +54,33 @@ export default async function DaysPage({ params }: { params: Promise<{ slug: str
                   const s = sessionById.get(d.sessionId)!;
                   return (
                     <tr key={d.sessionId} className="border-t hover:bg-brand-soft">
-                      <td className="px-4 py-3">
+                      <td className="px-5 py-4">
                         <Link href={`/g/${slug}/s/${d.sessionId}`} className="font-semibold underline-offset-4 hover:underline">
                           {weekdayDate(s.playDate)}
                         </Link>
+                        {s.courtName ? <span className="block text-xs text-muted-foreground">{s.courtName}</span> : null}
                       </td>
-                      <td className="px-3 py-3 text-right">{d.attendeeCount} ({d.males}/{d.females})</td>
-                      <td className="px-3 py-3 text-right">{formatVND(d.courtFee)}</td>
-                      <td className="px-3 py-3 text-right">{formatVND(d.monthShare)}</td>
-                      <td className="px-3 py-3 text-right font-semibold">{formatVND(d.dayCost)}</td>
-                      <td className="px-3 py-3 text-right">{formatVND(Math.round(d.dayCost / d.attendeeCount))}</td>
-                      <td className="px-3 py-3 text-right">{formatVND(d.feeIncome)}</td>
-                      <td className="px-3 py-3 text-right"><MoneyAmount amount={d.feeIncome - d.dayCost} signed /></td>
+                      <td className="px-3 py-4 text-right">{d.attendeeCount} <span className="text-xs text-muted-foreground">({d.males} nam · {d.females} nữ)</span></td>
+                      <td className="px-3 py-4 text-right font-semibold">{formatVND(d.dayCost)}</td>
+                      <td className="px-3 py-4 text-right">{perPerson(d)}</td>
+                      <td className="px-3 py-4 text-right">
+                        {formatVND(d.feeIncome)}
+                        {d.feeIncome < d.dayCost ? <span className="block text-xs text-negative">thiếu {formatVND(d.dayCost - d.feeIncome)}</span> : null}
+                      </td>
                     </tr>
                   );
                 })}
               </tbody>
               <tfoot className="border-t-2 font-semibold">
                 <tr>
-                  <td className="px-4 py-3">Tổng {totals.sessionsWithPlayers} buổi</td>
-                  <td className="px-3 py-3 text-right">{totals.lessons}</td>
-                  <td className="px-3 py-3 text-right">{formatVND(totals.courtCost)}</td>
-                  <td className="px-3 py-3 text-right">{formatVND(sum((d) => d.monthShare))}</td>
-                  <td className="px-3 py-3 text-right">{formatVND(totals.totalCost)}</td>
-                  <td className="px-3 py-3" />
-                  <td className="px-3 py-3 text-right">{formatVND(totals.totalFee)}</td>
-                  <td className="px-3 py-3 text-right"><MoneyAmount amount={totals.net} signed /></td>
+                  <td className="px-5 py-4">Cả tháng ({totals.sessionsWithPlayers} buổi)</td>
+                  <td className="px-3 py-4 text-right">{totals.lessons}</td>
+                  <td className="px-3 py-4 text-right">{formatVND(totals.totalCost)}</td>
+                  <td />
+                  <td className="px-3 py-4 text-right">
+                    {formatVND(totals.totalFee)}
+                    <span className="block text-xs"><MoneyAmount amount={totals.net} signed /></span>
+                  </td>
                 </tr>
               </tfoot>
             </table>
@@ -85,14 +88,10 @@ export default async function DaysPage({ params }: { params: Promise<{ slug: str
         </Card>
       )}
 
-      <Card>
-        <SectionTitle>Đọc bảng này</SectionTitle>
-        <ul className="list-disc gap-1 pl-5 text-sm text-muted-foreground">
-          <li>Chi/người là chi phí thực tế của ngày chia cho người có mặt (sân + phần cầu của ngày).</li>
-          <li>Thu − Chi dùng phí cố định theo giới tính, như file Excel. Âm nghĩa là ngày đó thu chưa đủ chi.</li>
-          <li>Cột “Cầu phân bổ” chia khoản cả tháng theo số lượt điểm danh của từng buổi.</li>
-        </ul>
-      </Card>
+      <p className="text-sm text-muted-foreground">
+        <span className="font-semibold">Tổng chi buổi</span>: tiền sân và các khoản chi gắn với buổi (cộng cả phần khoản chi cả tháng). {" "}
+        <span className="font-semibold">Thu được</span>: tổng tiền phí của những người có mặt. Nếu thu được ít hơn tổng chi, buổi đó đang thiếu tiền.
+      </p>
     </div>
   );
 }

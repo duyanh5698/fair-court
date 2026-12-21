@@ -132,3 +132,14 @@ test("month-wide expense with no attendance is reported as unallocated", () => {
   const r = computeMonth(base({ sessions }));
   assert.equal(r.unallocated, 635000);
 });
+
+test("each session can have its own fees: equal in one, by gender in another", () => {
+  const sessions = [
+    { id: "a", courtFee: 120000, hostId: "minh", status: "played" as const, attendeeIds: ["minh", "lan"], maleFee: 50000, femaleFee: 50000 },
+    { id: "b", courtFee: 120000, hostId: "minh", status: "played" as const, attendeeIds: ["minh", "lan"], maleFee: 40000, femaleFee: 25000 },
+  ];
+  const r = computeMonth({ ...base(), sessions, expenses: [], feeMode: "fixed" as const });
+  assert.equal(byId(r.members, "minh").owed, 90000, "nam: 50k in buổi A, 40k in buổi B");
+  assert.equal(byId(r.members, "lan").owed, 75000, "nữ: 50k in buổi A, 25k in buổi B");
+  assert.equal(r.totals.totalFee, 165000);
+});
