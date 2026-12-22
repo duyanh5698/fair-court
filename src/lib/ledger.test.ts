@@ -143,3 +143,21 @@ test("each session can have its own fees: equal in one, by gender in another", (
   assert.equal(byId(r.members, "lan").owed, 75000, "nữ: 50k in buổi A, 25k in buổi B");
   assert.equal(r.totals.totalFee, 165000);
 });
+
+test("total split: court + the session's own expenses, shared equally by attendees; month-wide items not charged here", () => {
+  const sessions = [
+    { id: "t", courtFee: 120000, hostId: "minh", status: "played" as const, attendeeIds: ["minh", "hung", "lan"], mode: "total" as const },
+  ];
+  const expenses = [
+    { id: "n", amount: 60000, payerId: "hung", sessionId: "t" },
+    { id: "cau", amount: 420000, payerId: "lan", sessionId: null },
+  ];
+  const r = computeMonth({ ...base(), sessions, expenses, feeMode: "fixed" as const });
+  assert.equal(byId(r.members, "minh").owed, 60000);
+  assert.equal(byId(r.members, "hung").owed, 60000);
+  assert.equal(byId(r.members, "lan").owed, 60000);
+  assert.equal(byId(r.members, "hung").advanced, 60000, "Hùng paid the session drink");
+  assert.equal(byId(r.members, "minh").advanced, 120000, "host paid the court");
+  assert.equal(byId(r.members, "lan").advanced, 0, "month-wide purchase is not part of this session");
+  for (const d of r.days) assert.equal(d.members.reduce((s, l) => s + l.balance, 0), 0);
+});

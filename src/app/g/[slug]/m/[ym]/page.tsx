@@ -100,9 +100,6 @@ export default async function MonthOverview({ params }: { params: Promise<{ slug
 
       <Card className="min-w-0">
         <SectionTitle>Bảng thống kê buổi chơi</SectionTitle>
-        <p className="mb-4 text-sm text-muted-foreground">
-          Mỗi cột là một buổi, x là người có tham gia. Tiền phải đóng chỉ tính tiền chia cho các buổi, không tính tiền ứng mua gì.
-        </p>
         {attendanceDays.length === 0 ? (
           <p className="text-sm text-muted-foreground">Chưa có buổi nào có người chơi.</p>
         ) : (

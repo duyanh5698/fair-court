@@ -33,7 +33,6 @@ export default async function SessionsPage({ params }: { params: Promise<{ slug:
       <header className="space-y-1">
         <p className="text-sm text-muted-foreground">{ctx.group.name} · tháng {ctx.month.month}/{ctx.month.year}</p>
         <h1 className="font-heading text-3xl font-bold">Buổi chơi</h1>
-        <p className="text-sm text-muted-foreground">Mỗi dòng là một buổi. Bấm vào để xem ai có mặt và ai ứng tiền.</p>
       </header>
 
       <Card>
@@ -42,7 +41,7 @@ export default async function SessionsPage({ params }: { params: Promise<{ slug:
           <p className="text-muted-foreground">Chưa có buổi nào.</p>
         ) : (
           <ul className="grid gap-3">
-            {ctx.sessions.map((s) => {
+            {[...ctx.sessions].reverse().map((s) => {
               const day = perSession.get(s.id);
               const host = s.hostMemberId ? ctx.memberById.get(s.hostMemberId)?.name : null;
               return (

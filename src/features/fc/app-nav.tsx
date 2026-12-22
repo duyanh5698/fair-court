@@ -135,12 +135,6 @@ export function ShellFooter({ slug, viewer, className }: { slug: string; viewer:
           Vào chế độ host
         </Link>
       )}
-      {viewer.admin ? (
-        <Link href={`/admin/g/${slug}`} className={footerItem}>
-          <ShieldCheck className="size-6 shrink-0" aria-hidden />
-          Trang quản trị
-        </Link>
-      ) : null}
     </div>
   );
 }

@@ -6,16 +6,36 @@ import { formatVND } from "@/lib/money";
 import { monthTitle } from "@/lib/form";
 import type { GroupSummary } from "@/server/data";
 
-/** Group tile in the design's card style: the group's accent as the cover, white text on it. */
-export function GroupCard({ summary }: { summary: GroupSummary }) {
+const cardClass =
+  "group relative flex min-h-72 flex-col justify-between overflow-hidden rounded-[26px] p-6 text-white focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none";
+
+/**
+ * Group tile in the design's card style: the group's accent as the cover, white text on it.
+ * Without `actions` the whole tile opens the group; with `actions` (admin) the buttons sit at the bottom instead.
+ */
+export function GroupCard({ summary, actions }: { summary: GroupSummary; actions?: React.ReactNode }) {
   const accent = ACCENTS.find((a) => a.id === summary.group.accent) ?? ACCENTS[0];
+  const { group } = summary;
+  const style = { background: `linear-gradient(145deg, ${accent.swatch}, ${accent.deep})` };
+  if (actions) {
+    return (
+      <div className={cardClass} style={style}>
+        <CardBody summary={summary} />
+        <div className="relative mt-4 flex flex-wrap gap-2">{actions}</div>
+      </div>
+    );
+  }
+  return (
+    <Link href={`/g/${group.slug}`} className={cardClass} style={style}>
+      <CardBody summary={summary} arrow />
+    </Link>
+  );
+}
+
+function CardBody({ summary, arrow = false }: { summary: GroupSummary; arrow?: boolean }) {
   const { group, memberCount, openMonths, latest, totalCost } = summary;
   return (
-    <Link
-      href={`/g/${group.slug}`}
-      className="group relative flex min-h-72 flex-col justify-between overflow-hidden rounded-[26px] p-6 text-white focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none"
-      style={{ background: `linear-gradient(145deg, ${accent.swatch}, ${accent.deep})` }}
-    >
+    <>
       <span aria-hidden className="absolute -top-16 -right-10 size-56 rounded-full bg-white/15" />
       <span aria-hidden className="absolute top-24 -left-12 size-40 rounded-full bg-white/10" />
       <span className="relative inline-flex w-fit items-center gap-2 rounded-full bg-white/90 px-3 py-1 text-xs font-semibold text-[#0B5C41]">
@@ -35,10 +55,10 @@ export function GroupCard({ summary }: { summary: GroupSummary }) {
           <span className="text-white/80">Tổng chi các tháng</span>
           <span className="flex items-center gap-2 font-bold">
             {formatVND(totalCost)}
-            <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" aria-hidden />
+            {arrow ? <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" aria-hidden /> : null}
           </span>
         </div>
       </div>
-    </Link>
+    </>
   );
 }

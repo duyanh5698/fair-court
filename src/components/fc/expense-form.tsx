@@ -4,7 +4,6 @@ import { FormSelect } from "@/components/form-select";
 import { ConfirmSubmitButton } from "@/components/form-parts";
 import { deleteExpense, saveExpense } from "@/server/actions/money";
 import { CATEGORY_LABEL, weekdayDate } from "@/lib/fc-format";
-import { formatVND } from "@/lib/money";
 
 type Props = {
   /** Called after a successful save (the add-expense popup closes itself with it) */
@@ -12,7 +11,7 @@ type Props = {
   slug: string;
   ym: string;
   members: { id: string; name: string; active: boolean }[];
-  sessions: { id: string; playDate: string; status: string }[];
+  sessions: { id: string; playDate: string; courtName: string | null; status: string }[];
   defaults: {
     id?: string;
     purchasedOn: string;
@@ -38,10 +37,9 @@ export function ExpenseForm({ slug, ym, members, sessions, defaults, canDelete, 
     : bound;
   const memberOptions = members.filter((m) => m.active || m.id === defaults.payerMemberId).map((m) => ({ value: m.id, label: m.name }));
   const sessionOptions = [
-    { value: "", label: "Cả tháng (chia theo lượt điểm danh)" },
     ...sessions
       .filter((s) => s.status !== "cancelled" || s.id === defaults.sessionId)
-      .map((s) => ({ value: s.id, label: weekdayDate(s.playDate) })),
+      .map((s) => ({ value: s.id, label: s.courtName ? `${weekdayDate(s.playDate)} · ${s.courtName}` : weekdayDate(s.playDate) })),
   ];
   return (
     <div className="grid gap-6">
@@ -58,8 +56,8 @@ export function ExpenseForm({ slug, ym, members, sessions, defaults, canDelete, 
             <FormSelect id="category" name="category" defaultValue={defaults.category} options={Object.entries(CATEGORY_LABEL).map(([value, label]) => ({ value, label }))} />
           </div>
           <div className="grid gap-1.5">
-            <span className="text-sm font-semibold">Gắn với</span>
-            <FormSelect id="sessionId" name="sessionId" defaultValue={defaults.sessionId} options={sessionOptions} />
+            <span className="text-sm font-semibold">Buổi chơi</span>
+            <FormSelect id="sessionId" name="sessionId" defaultValue={defaults.sessionId} options={sessionOptions} placeholder="Chọn buổi" />
           </div>
           <TextField name="quantity" label="Số lượng" defaultValue={String(defaults.quantity)} inputMode="numeric" />
           <TextField name="unitPrice" label="Đơn giá" defaultValue={defaults.unitPrice ? String(defaults.unitPrice) : ""} placeholder="Ví dụ: 210k" />
@@ -76,9 +74,6 @@ export function ExpenseForm({ slug, ym, members, sessions, defaults, canDelete, 
           </div>
         </FcForm>
       ) : null}
-      <p className="text-xs text-muted-foreground">
-        Thành tiền = số lượng × đơn giá. Ví dụ: {formatVND(2 * 210000)} cho 2 ống giá 210k.
-      </p>
     </div>
   );
 }

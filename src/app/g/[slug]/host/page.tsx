@@ -51,9 +51,6 @@ export default async function HostPage({ params }: { params: Promise<{ slug: str
       <Card>
         <p className="text-sm text-muted-foreground">{group.name}</p>
         <h1 className="font-heading text-2xl font-bold">Vào chế độ host</h1>
-        <p className="mt-2 text-sm text-muted-foreground">
-          Host được ghi buổi, điểm danh, khoản chi, phí và tất toán. Mọi người khác chỉ xem. Nhập mã host (6 số) để vào; trên máy này sẽ nhớ cho đến khi bạn thoát.
-        </p>
         {viewer.admin ? (
           <p className="mt-4 rounded-[14px] bg-brand-soft px-4 py-3 text-sm font-semibold text-primary">Bạn đăng nhập admin nên đã có quyền host.</p>
         ) : (

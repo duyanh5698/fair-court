@@ -15,6 +15,8 @@ export type SessionStatus = "planned" | "played" | "cancelled";
 export type LedgerMember = { id: string; gender: Gender };
 export type LedgerSession = {
   id: string;
+  /** equal / gender: fixed fees. total: the session's court + its expenses, split equally among attendees. */
+  mode?: "equal" | "gender" | "total";
   /** This session's own fees (set when the session is created). Missing → the month's fees are used. */
   maleFee?: number;
   femaleFee?: number;
@@ -143,10 +145,12 @@ export function computeMonth(input: LedgerInput): MonthResult {
   const costs = active.map((s) => ({ session: s, ...sessionCost(s) }));
   const courtCost = costs.reduce((sum, c) => sum + c.courtFee, 0);
   const totalCost = costs.reduce((sum, c) => sum + c.courtFee + c.sessionExpense + c.monthShare, 0);
-  const totalFee = active.reduce(
-    (sum, s) => sum + s.attendeeIds.reduce((acc, id) => acc + sessionFee(s, memberGender.get(id) ?? "nu", input), 0),
-    0,
-  );
+  const sessionExpenseOf = (sid: string) => input.expenses.filter((e) => e.sessionId === sid).reduce((sum, e) => sum + e.amount, 0);
+  const isTotal = (s: LedgerSession) => s.mode === "total";
+  const totalFee = active.reduce((sum, s) => {
+    if (isTotal(s)) return sum + s.courtFee + sessionExpenseOf(s.id);
+    return sum + s.attendeeIds.reduce((acc, id) => acc + sessionFee(s, memberGender.get(id) ?? "nu", input), 0);
+  }, 0);
   const shortfall = Math.max(0, totalCost - totalFee);
   const shortfallShare = input.feeMode === "fixed" && input.shortfallMode === "split" ? shortfall : 0;
   const shortfallBySession = allocateByAttendance(shortfallShare, attendanceWeights);
@@ -173,11 +177,14 @@ export function computeMonth(input: LedgerInput): MonthResult {
     const addAdvance = (id: string, amount: number) => advanced.set(id, (advanced.get(id) ?? 0) + amount);
     if (s.hostId && c.courtFee > 0) addAdvance(s.hostId, c.courtFee);
     for (const e of c.attached) if (e.payerId) addAdvance(e.payerId, e.amount);
-    for (const p of monthShareBySession.get(s.id) ?? []) if (p.payerId) addAdvance(p.payerId, p.amount);
+    // Month-wide expenses are only charged to fixed-fee sessions; a "total" session is paid for by its own items
+    if (!isTotal(s)) for (const p of monthShareBySession.get(s.id) ?? []) if (p.payerId) addAdvance(p.payerId, p.amount);
 
     const attendees = s.attendeeIds;
     const owedBy = new Map<string, number>();
-    if (input.feeMode === "actual") {
+    if (isTotal(s)) {
+      for (const [id, v] of splitEqually(c.courtFee + c.sessionExpense, attendees)) owedBy.set(id, v);
+    } else if (input.feeMode === "actual") {
       for (const [id, v] of splitEqually(dayCost, attendees)) owedBy.set(id, v);
     } else {
       for (const id of attendees) {
@@ -223,7 +230,9 @@ export function computeMonth(input: LedgerInput): MonthResult {
       monthShare: c.monthShare,
       sessionExpense: c.sessionExpense,
       dayCost,
-      feeIncome: attendees.reduce((sum, id) => sum + sessionFee(s, memberGender.get(id) ?? "nu", input), 0),
+      feeIncome: isTotal(s)
+        ? c.courtFee + c.sessionExpense
+        : attendees.reduce((sum, id) => sum + sessionFee(s, memberGender.get(id) ?? "nu", input), 0),
       hostId,
       fundBalance,
       members: lines,

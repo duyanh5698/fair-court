@@ -18,6 +18,7 @@ export default async function SessionMoneyPage({ params }: { params: Promise<{ s
   /** What one person pays for this session, in words (each session has its own split) */
   const perPerson = (d: (typeof days)[number]) => {
     const s = sessionById.get(d.sessionId)!;
+    if (s.splitMode === "total") return d.attendeeCount ? `${formatVND(Math.round(d.dayCost / d.attendeeCount))} mỗi người (chia tổng chi)` : "—";
     if (s.splitMode !== "gender") return `${formatVND(s.maleFee)} mỗi người`;
     return `Nam ${formatVND(s.maleFee)} · Nữ ${formatVND(s.femaleFee)}`;
   };
@@ -27,9 +28,6 @@ export default async function SessionMoneyPage({ params }: { params: Promise<{ s
       <header className="space-y-1">
         <p className="text-sm text-muted-foreground">{ctx.group.name} · tháng {ctx.month.month}/{ctx.month.year}</p>
         <h1 className="font-heading text-3xl font-bold">Tiền từng buổi</h1>
-        <p className="text-sm text-muted-foreground">
-          Mỗi dòng là một buổi: buổi tốn bao nhiêu tiền, có bao nhiêu người, và mỗi người phải đóng bao nhiêu.
-        </p>
       </header>
 
       {days.length === 0 ? (
@@ -50,7 +48,7 @@ export default async function SessionMoneyPage({ params }: { params: Promise<{ s
                 </tr>
               </thead>
               <tbody>
-                {days.map((d) => {
+                {[...days].reverse().map((d) => {
                   const s = sessionById.get(d.sessionId)!;
                   return (
                     <tr key={d.sessionId} className="border-t hover:bg-brand-soft">
@@ -87,11 +85,6 @@ export default async function SessionMoneyPage({ params }: { params: Promise<{ s
           </div>
         </Card>
       )}
-
-      <p className="text-sm text-muted-foreground">
-        <span className="font-semibold">Tổng chi buổi</span>: tiền sân và các khoản chi gắn với buổi (cộng cả phần khoản chi cả tháng). {" "}
-        <span className="font-semibold">Thu được</span>: tổng tiền phí của những người có mặt. Nếu thu được ít hơn tổng chi, buổi đó đang thiếu tiền.
-      </p>
     </div>
   );
 }

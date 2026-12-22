@@ -26,7 +26,6 @@ export default async function PinPage({ params }: { params: Promise<{ slug: stri
             <PinCodeInput name="pin" label="Mã nhóm" autoFocus />
           </FcForm>
         </div>
-        <p className="mt-5 text-sm text-muted-foreground">Bạn là host? Vào nhóm xong, bấm “Vào chế độ host” ở thanh bên và nhập mã host.</p>
       </Card>
     </div>
   );

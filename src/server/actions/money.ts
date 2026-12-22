@@ -1,13 +1,15 @@
 "use server";
 
 import { and, eq } from "drizzle-orm";
+import { redirect } from "next/navigation";
 
 import { getDb, schema } from "@/db";
 import { canWriteMonth } from "@/server/access";
 import { requireMonthWrite } from "@/server/guard";
 import { logActivity } from "@/server/log";
+import { flash } from "@/server/flash";
 import type { ActionState } from "@/lib/action-state";
-import { formInt, formMoney, formStr, isIsoDate, readSplit } from "@/lib/form";
+import { formInt, formMoney, formStr, isIsoDate, readSplit, ymLabel } from "@/lib/form";
 
 const SESSION_STATUSES = ["planned", "played", "cancelled"] as const;
 const EXPENSE_CATEGORIES = ["cau", "san", "nuoc", "doan", "khac"] as const;
@@ -116,7 +118,9 @@ export async function deleteSession(slug: string, sessionId: string, _: ActionSt
   const db = await getDb();
   await db.delete(schema.sessions).where(eq(schema.sessions.id, sessionId));
   await logActivity(ctx.group.id, actorName(viewer), "session.delete", session.playDate);
-  return { success: "Đã xoá buổi." };
+  // The session's own page is gone now: go back to the list
+  await flash("Đã xoá buổi.");
+  redirect(`/g/${slug}/m/${ymLabel(ctx.month.year, ctx.month.month)}/sessions`);
 }
 
 // ---------- Attendance ----------
@@ -164,7 +168,8 @@ export async function saveExpense(slug: string, ym: string, _: ActionState, form
   if (quantity < 1) fieldErrors.quantity = "Số lượng ít nhất là 1.";
   if (unitPrice === null || unitPrice < 0) fieldErrors.unitPrice = "Nhập đơn giá hợp lệ.";
   if (!payer || !ctx.members.some((m) => m.id === payer)) fieldErrors.payerMemberId = "Chọn người đã ứng tiền.";
-  if (sessionId && !ctx.sessions.some((s) => s.id === sessionId)) fieldErrors.sessionId = "Buổi không thuộc tháng này.";
+  if (!sessionId) fieldErrors.sessionId = "Chọn buổi mà khoản chi này thuộc về.";
+  else if (!ctx.sessions.some((s) => s.id === sessionId)) fieldErrors.sessionId = "Buổi không thuộc tháng này.";
   if (Object.keys(fieldErrors).length) return { fieldErrors };
   if (sessionId && ctx.sessions.find((s) => s.id === sessionId)?.status === "cancelled") {
     return { fieldErrors: { sessionId: "Buổi đã huỷ, không ghi chi vào buổi này." } };
@@ -189,7 +194,8 @@ export async function deleteExpense(slug: string, ym: string, expenseId: string,
   const db = await getDb();
   await db.delete(schema.expenses).where(eq(schema.expenses.id, expenseId));
   await logActivity(ctx.group.id, actorName(viewer), "expense.delete", `${existing.title} · ${existing.amount}`);
-  return { success: "Đã xoá khoản chi." };
+  await flash("Đã xoá khoản chi.");
+  redirect(existing.sessionId ? `/g/${slug}/s/${existing.sessionId}` : `/g/${slug}/m/${ym}/sessions`);
 }
 
 // ---------- Fees ----------

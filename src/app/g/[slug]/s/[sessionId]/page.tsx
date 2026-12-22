@@ -9,6 +9,7 @@ import { AddExpenseDialog } from "@/features/fc/add-expense-dialog";
 import { QrTile } from "@/components/fc/qr-tile";
 import { ConfirmSubmitButton } from "@/components/form-parts";
 import { FormSelect } from "@/components/form-select";
+import { Button } from "@/components/ui/button";
 import { SplitFields } from "@/components/fc/split-fields";
 import { MoneyAmount } from "@/components/money-amount";
 import { GENDER_LABEL, CATEGORY_LABEL, STATUS_LABEL, weekdayDate } from "@/lib/fc-format";
@@ -35,7 +36,9 @@ export default async function SessionDetail({ params }: { params: Promise<{ slug
   const ym = ymLabel(ctx.month.year, ctx.month.month);
   const splitText = s.splitMode === "gender"
     ? `nam ${formatVND(s.maleFee)} · nữ ${formatVND(s.femaleFee)}`
-    : `chia đều ${formatVND(s.maleFee)} mỗi người`;
+    : s.splitMode === "total"
+      ? "chia đều tổng chi của buổi"
+      : `chia đều ${formatVND(s.maleFee)} mỗi người`;
   const day = ctx.ledger.days.find((d) => d.sessionId === sessionId);
   const canWrite = canWriteMonth(viewer, ctx.month.status);
   const nameOf = (id: string | null) => (id ? (ctx.memberById.get(id)?.name ?? "") : "");
@@ -85,15 +88,16 @@ export default async function SessionDetail({ params }: { params: Promise<{ slug
 
       {!canWrite ? <HostNotice slug={slug} what="Điểm danh, ghi chi và xác nhận phí" closed={ctx.month.status !== "open"} /> : null}
 
-      <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr]">
-        <div className="grid content-start gap-6">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1.4fr_1fr]">
+        <div className="grid min-w-0 grid-cols-1 content-start gap-6">
           <Card>
             <SectionTitle>Ai có mặt</SectionTitle>
             {canWrite ? (
               <FcForm action={saveAttendance.bind(null, slug, sessionId)} submitLabel="Lưu điểm danh" pendingLabel="Đang lưu…">
                 <input type="hidden" name="ym" value={ym} />
                 <ul className="grid gap-2 sm:grid-cols-2">
-                  {members.filter((m) => m.active).map((m) => (
+                  {/* Members who left the group stay listed on sessions they played, so saving keeps them */}
+                  {members.filter((m) => m.active || s.attendeeIds.includes(m.id)).map((m) => (
                     <li key={m.id}>
                       <label className="flex cursor-pointer items-center gap-3 rounded-[14px] border bg-background px-3 py-3">
                         <input type="checkbox" name={`m_${m.id}`} value="1" defaultChecked={s.attendeeIds.includes(m.id)} className="size-5 accent-primary" />
@@ -122,7 +126,11 @@ export default async function SessionDetail({ params }: { params: Promise<{ slug
             <SectionTitle>Tiền của buổi này</SectionTitle>
             <p className="mb-4 text-sm">
               <span className="font-semibold">Cách chia: </span>
-              {s.splitMode === "gender" ? `nam ${formatVND(s.maleFee)} · nữ ${formatVND(s.femaleFee)}` : `chia đều, mỗi người ${formatVND(s.maleFee)}`}
+              {s.splitMode === "gender"
+                ? `nam ${formatVND(s.maleFee)} · nữ ${formatVND(s.femaleFee)}`
+                : s.splitMode === "total"
+                  ? "chia đều tổng chi của buổi (tiền sân + các khoản chi của buổi), chia cho người có mặt"
+                  : `chia đều, mỗi người ${formatVND(s.maleFee)}`}
             </p>
 
             <div className="mb-2 flex items-center justify-between gap-3">
@@ -181,9 +189,6 @@ export default async function SessionDetail({ params }: { params: Promise<{ slug
                     </tbody>
                   </table>
                 </div>
-                <p className="mt-3 text-xs text-muted-foreground">
-                  Chênh lệch = đã ứng − phải đóng. Dương: nhóm còn nợ người đó. Âm: người đó còn phải trả thêm. Khoản chi chung cả tháng không tính ở đây.
-                </p>
               </>
             ) : (
               <p className="text-sm text-muted-foreground">Chưa có ai điểm danh nên chưa tính tiền từng người.</p>
@@ -192,7 +197,7 @@ export default async function SessionDetail({ params }: { params: Promise<{ slug
 
         </div>
 
-        <div className="grid content-start gap-6">
+        <div className="grid min-w-0 grid-cols-1 content-start gap-6">
           <Card>
             <SectionTitle>Host buổi</SectionTitle>
             <p className="text-sm font-semibold">{host?.name ?? "Chưa có host"}</p>
@@ -232,21 +237,22 @@ export default async function SessionDetail({ params }: { params: Promise<{ slug
           {canWrite ? (
             <Card>
               <SectionTitle>Sửa buổi</SectionTitle>
-              <FcForm action={updateSession.bind(null, slug, sessionId)} submitLabel="Lưu buổi">
+              <FcForm id="session-edit" action={updateSession.bind(null, slug, sessionId)} noSubmit>
                 <input type="hidden" name="ym" value={ym} />
                 <TextField name="courtFee" label="Giá sân" defaultValue={String(s.courtFee)} />
                 <TextField name="courtName" label="Tên sân" defaultValue={s.courtName ?? ""} />
-                <SplitFields defaultMode={s.splitMode as "equal" | "gender"} defaultPrice={s.maleFee} defaultMale={s.maleFee} defaultFemale={s.femaleFee} />
+                <SplitFields defaultMode={s.splitMode as "equal" | "gender" | "total"} defaultPrice={s.maleFee} defaultMale={s.maleFee} defaultFemale={s.femaleFee} />
                 <div className="grid gap-1.5">
                   <span className="text-sm font-semibold">Host</span>
                   <FormSelect id="hostMemberId" name="hostMemberId" options={memberOptions} defaultValue={s.hostMemberId ?? ""} placeholder="Chưa có host" />
                 </div>
                 <div className="grid gap-1.5">
                   <span className="text-sm font-semibold">Trạng thái</span>
-                  <FormSelect id="status" name="status" options={[{ value: "planned", label: "Dự kiến" }, { value: "played", label: "Đã đá" }, { value: "cancelled", label: "Đã huỷ" }]} defaultValue={s.status} />
+                  <FormSelect id="status" name="status" options={[{ value: "planned", label: STATUS_LABEL.planned }, { value: "played", label: STATUS_LABEL.played }, { value: "cancelled", label: STATUS_LABEL.cancelled }]} defaultValue={s.status} />
                 </div>
               </FcForm>
-              <div className="mt-4 border-t pt-4">
+              <div className="mt-4 flex flex-wrap items-center gap-3 border-t pt-4">
+                <Button type="submit" form="session-edit">Lưu buổi</Button>
                 <FcForm action={deleteSession.bind(null, slug, sessionId)} noSubmit>
                   <input type="hidden" name="ym" value={ym} />
                   <div><ConfirmSubmitButton>Xoá buổi</ConfirmSubmitButton></div>

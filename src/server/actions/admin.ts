@@ -13,7 +13,6 @@ import { ACCENTS } from "@/lib/accents";
 import type { ActionState } from "@/lib/action-state";
 import { formInt, formMoney, formStr, isPin, ymLabel } from "@/lib/form";
 import { slugify } from "@/lib/slug";
-import { importLegacyWorkbook } from "@/server/legacy-import";
 
 
 export async function loginAdmin(_: ActionState, formData: FormData): Promise<ActionState> {
@@ -36,12 +35,6 @@ export async function createGroup(_: ActionState, formData: FormData): Promise<A
   if (name.length < 2) fieldErrors.name = "Nhập tên nhóm (ít nhất 2 ký tự).";
   const slugBase = slugify(formStr(formData, "slug") || name);
   if (!slugBase) fieldErrors.slug = "Đường dẫn chỉ gồm chữ không dấu, số và dấu gạch ngang.";
-  const maleFee = formMoney(formData, "maleFee");
-  const femaleFee = formMoney(formData, "femaleFee");
-  const courtFee = formMoney(formData, "courtFee");
-  if (maleFee === null || maleFee < 0) fieldErrors.maleFee = "Nhập phí nam hợp lệ.";
-  if (femaleFee === null || femaleFee < 0) fieldErrors.femaleFee = "Nhập phí nữ hợp lệ.";
-  if (courtFee === null || courtFee < 0) fieldErrors.courtFee = "Nhập giá sân hợp lệ.";
   const pin = formStr(formData, "pin");
   const hostPin = formStr(formData, "hostPin");
   if (!isPin(pin)) fieldErrors.pin = "Mã nhóm gồm đúng 6 số.";
@@ -65,7 +58,7 @@ export async function createGroup(_: ActionState, formData: FormData): Promise<A
   const group = await findGroupBySlug(slug);
   if (group) await logActivity(group.id, "Admin", "group.create", name);
   await flash("Đã tạo nhóm.");
-  redirect(`/admin/g/${slug}`);
+  redirect("/admin");
 }
 
 export async function updateGroupPins(_: ActionState, formData: FormData): Promise<ActionState> {
@@ -122,25 +115,6 @@ export async function createMonth(_: ActionState, formData: FormData): Promise<A
     .returning({ id: schema.months.id });
   await logActivity(group.id, "Admin", "month.create", ymLabel(year, month));
   return { success: row ? `Đã tạo tháng ${month}/${year}.` : undefined };
-}
-
-export async function importLegacyMonth(_: ActionState, formData: FormData): Promise<ActionState> {
-  const group = await findGroupBySlug(formStr(formData, "slug"));
-  if (!group) return { error: "Không tìm thấy nhóm." };
-  try {
-    await requireManagerOfGroup(group.id);
-  } catch (error) {
-    return { error: error instanceof Error ? error.message : "Bạn không có quyền này." };
-  }
-  const file = formData.get("file");
-  if (!(file instanceof File) || file.size === 0) return { error: "Chọn file .xlsx của tháng cần nhập." };
-  try {
-    const result = await importLegacyWorkbook(group.id, Buffer.from(await file.arrayBuffer()));
-    await logActivity(group.id, "Admin", "import.legacy", `${result.label}: ${result.sessions} buổi, ${result.members} người`);
-    return { success: `Đã nhập ${result.label}: ${result.members} người, ${result.sessions} buổi, ${result.expenses} khoản chi.` };
-  } catch (error) {
-    return { error: error instanceof Error ? error.message : "Không đọc được file." };
-  }
 }
 
 export async function setMonthLock(_: ActionState, formData: FormData): Promise<ActionState> {

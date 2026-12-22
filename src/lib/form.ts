@@ -46,7 +46,7 @@ export function monthTitle(year: number, month: number): string {
   return `Tháng ${month}/${year}`;
 }
 
-export type SplitMode = "equal" | "gender";
+export type SplitMode = "equal" | "gender" | "total";
 
 /**
  * Reads the fee split chosen on a month form.
@@ -54,7 +54,10 @@ export type SplitMode = "equal" | "gender";
  * - "gender": a price for men and one for women (fields `maleFee`, `femaleFee`).
  */
 export function readSplit(formData: FormData): { ok: true; mode: SplitMode; maleFee: number; femaleFee: number } | { ok: false; error: string } {
-  const mode = formStr(formData, "split") === "gender" ? "gender" : "equal";
+  const raw = formStr(formData, "split");
+  const mode: SplitMode = raw === "gender" ? "gender" : raw === "total" ? "total" : "equal";
+  // Total split: the session's own spending decides the amounts, no prices to type
+  if (mode === "total") return { ok: true, mode, maleFee: 0, femaleFee: 0 };
   if (mode === "equal") {
     const price = formMoney(formData, "price");
     if (price === null || price < 0) return { ok: false, error: "Nhập tiền mỗi người mỗi buổi." };

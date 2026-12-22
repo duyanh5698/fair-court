@@ -4,22 +4,21 @@ import { Card, SectionTitle } from "@/components/fc/card";
 import { FcForm, TextField } from "@/components/fc/form";
 import { MonthCreateForm } from "@/components/fc/month-create-form";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { importLegacyMonth, setMonthLock, updateGroupPins, updateMonthSettings } from "@/server/actions/admin";
+import { setMonthLock, updateGroupPins, updateMonthSettings } from "@/server/actions/admin";
+import { CreateMonthDialog } from "@/features/fc/create-month-dialog";
 import type { MemberRow, MonthRow } from "@/server/data";
 import { SHORTFALL_LABEL } from "@/lib/fc-format";
 import { monthTitle } from "@/lib/form";
 import { formatVND } from "@/lib/money";
 
-const now = new Date();
-
-/** Group management shared by admin (/admin/g/[slug]) and host (/g/[slug]/manage). */
+/** Group management for hosts (and admin) at /g/[slug]/manage. */
 export function GroupManage({
   slug,
   groupName,
   months,
   backHref,
   backLabel = "Quay lại",
+  bare = false,
 }: {
   slug: string;
   groupName: string;
@@ -27,10 +26,13 @@ export function GroupManage({
   months: MonthRow[];
   backHref?: string;
   backLabel?: string;
+  /** Inside a popup: no page heading, no outer width limit */
+  bare?: boolean;
 }) {
+  const now = new Date();
   return (
-    <div className="mx-auto grid max-w-4xl gap-6 px-1 py-2">
-      <div>
+    <div className={bare ? "grid gap-6" : "mx-auto grid max-w-4xl gap-6 px-1 py-2"}>
+      {bare ? null : <div>
         {backHref ? (
           <Link href={backHref} className="text-sm text-muted-foreground underline-offset-4 hover:underline">
             ← {backLabel}
@@ -40,11 +42,17 @@ export function GroupManage({
         <p className="text-sm text-muted-foreground">
           <Link href={`/g/${slug}`} className="underline underline-offset-4">Về trang nhóm</Link> · {months.length} tháng
         </p>
+      </div>}
+
+      <div className="flex justify-end">
+        <CreateMonthDialog key={months.length}>
+          <MonthCreateForm slug={slug} year={now.getFullYear()} month={now.getMonth() + 1} />
+        </CreateMonthDialog>
       </div>
 
       <Card>
         <SectionTitle>Các tháng</SectionTitle>
-        {months.length === 0 ? <p className="text-muted-foreground">Chưa có tháng nào. Tạo tháng ngay ở trang nhóm hoặc dưới đây.</p> : null}
+        {months.length === 0 ? <p className="text-muted-foreground">Chưa có tháng nào. Bấm “Tạo tháng mới” ở trên cùng.</p> : null}
         <ul className="grid gap-4">
           {months.map((m) => (
             <li key={m.id} className="rounded-[20px] border bg-background p-4">
@@ -78,25 +86,6 @@ export function GroupManage({
             </li>
           ))}
         </ul>
-      </Card>
-
-      <Card>
-        <SectionTitle>Tạo tháng mới</SectionTitle>
-        <MonthCreateForm slug={slug} year={now.getFullYear()} month={now.getMonth() + 1} />
-      </Card>
-
-      <Card>
-        <SectionTitle>Nhập file Excel của một tháng</SectionTitle>
-        <p className="mb-4 text-sm text-muted-foreground">
-          Dùng file theo mẫu chi-phi-cau-long (sheet “Thang 7-2026”). File không có host và người ứng tiền: điền sau trong từng buổi và khoản chi.
-        </p>
-        <FcForm action={importLegacyMonth} submitLabel="Nhập file">
-          <input type="hidden" name="slug" value={slug} />
-          <div className="grid gap-1.5">
-            <label htmlFor="file" className="text-sm font-semibold">File .xlsx</label>
-            <Input id="file" name="file" type="file" accept=".xlsx" />
-          </div>
-        </FcForm>
       </Card>
 
       <Card>

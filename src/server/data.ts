@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, asc, eq, sql } from "drizzle-orm";
+import { and, asc, desc, eq, sql } from "drizzle-orm";
 
 import { getDb, schema } from "@/db";
 import { computeMonth, type LedgerInput, type MonthResult } from "@/lib/ledger";
@@ -58,7 +58,8 @@ export async function listMonths(groupId: string): Promise<MonthRow[]> {
     .select()
     .from(schema.months)
     .where(eq(schema.months.groupId, groupId))
-    .orderBy(asc(schema.months.year), asc(schema.months.month));
+    // Newest month first
+    .orderBy(desc(schema.months.year), desc(schema.months.month));
 }
 
 export async function findMonth(groupId: string, year: number, month: number): Promise<MonthRow | null> {
@@ -146,6 +147,7 @@ export async function loadMonth(group: GroupRow, month: MonthRow): Promise<Month
       attendeeIds: s.attendeeIds,
       maleFee: s.maleFee,
       femaleFee: s.femaleFee,
+      mode: s.splitMode as "equal" | "gender" | "total",
     })),
     expenses: expenses.map((e) => ({ id: e.id, amount: e.amount, payerId: e.payerMemberId, sessionId: e.sessionId })),
     payments: payments
@@ -271,7 +273,7 @@ export async function summarizeGroups(groups: GroupRow[]): Promise<Map<string, G
       totalFee += ctx.ledger.totals.totalFee;
       if (m.status === "open") openMonths++;
     }
-    const last = months[months.length - 1];
+    const last = months[0];
     result.set(group.id, {
       group,
       memberCount: members.filter((m) => m.active).length,

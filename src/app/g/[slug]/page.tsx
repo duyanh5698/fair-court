@@ -7,9 +7,8 @@ import { MoneyAmount } from "@/components/money-amount";
 import { requireGroupAccess } from "@/server/access";
 import { listMonths, loadMonth } from "@/server/data";
 import { monthTitle, ymLabel } from "@/lib/form";
+import { CreateMonthDialog } from "@/features/fc/create-month-dialog";
 import { MonthCreateForm } from "@/components/fc/month-create-form";
-
-const now = new Date();
 
 export const metadata = { title: "Các tháng" };
 
@@ -17,6 +16,13 @@ export default async function GroupHome({ params }: { params: Promise<{ slug: st
   const { slug } = await params;
   const { group, viewer } = await requireGroupAccess(slug);
   const months = await listMonths(group.id);
+  const now = new Date();
+  const createMonth = viewer.hostPass ? (
+    // Keyed by the month count: after a month is created the popup remounts closed
+    <CreateMonthDialog key={months.length}>
+      <MonthCreateForm slug={slug} year={now.getFullYear()} month={now.getMonth() + 1} />
+    </CreateMonthDialog>
+  ) : null;
   const rows = await Promise.all(months.map(async (m) => ({ m, ledger: (await loadMonth(group, m)).ledger })));
 
   return (
@@ -47,23 +53,13 @@ export default async function GroupHome({ params }: { params: Promise<{ slug: st
       )}
 
       <section className="space-y-4">
-        <SectionTitle
-          aside={
-            rows.length > 1 ? (
-              <Link href={`/g/${slug}/tong-quan`} className="text-sm font-semibold text-primary underline-offset-4 hover:underline">
-                So sánh các tháng
-              </Link>
-            ) : null
-          }
-        >
-          Các tháng
-        </SectionTitle>
+        <SectionTitle aside={rows.length > 0 ? createMonth : null}>Các tháng</SectionTitle>
         {rows.length === 0 ? (
           viewer.hostPass ? (
             <Card>
               <p className="font-heading text-xl font-bold">Chưa có tháng nào</p>
               <p className="mt-1 mb-5 text-sm text-muted-foreground">Tạo tháng đầu tiên để bắt đầu ghi buổi chơi và khoản chi.</p>
-              <MonthCreateForm slug={slug} year={now.getFullYear()} month={now.getMonth() + 1} submitLabel="Tạo tháng này" />
+              {createMonth}
             </Card>
           ) : (
             <Card>
@@ -99,14 +95,6 @@ export default async function GroupHome({ params }: { params: Promise<{ slug: st
             ))}
           </ul>
         )}
-        {viewer.hostPass && rows.length > 0 ? (
-          <details className="rounded-[26px] border bg-card p-5 md:p-6">
-            <summary className="cursor-pointer font-heading text-lg font-bold">+ Tạo tháng mới</summary>
-            <div className="mt-5">
-              <MonthCreateForm slug={slug} year={now.getFullYear()} month={now.getMonth() + 1} />
-            </div>
-          </details>
-        ) : null}
       </section>
     </div>
   );

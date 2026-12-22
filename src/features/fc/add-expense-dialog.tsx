@@ -11,7 +11,7 @@ type Props = {
   slug: string;
   ym: string;
   members: { id: string; name: string; active: boolean }[];
-  sessions: { id: string; playDate: string; status: string }[];
+  sessions: { id: string; playDate: string; courtName: string | null; status: string }[];
   /** The session this expense belongs to (preselected) */
   sessionId: string;
   purchasedOn: string;

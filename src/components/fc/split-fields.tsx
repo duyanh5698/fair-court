@@ -4,22 +4,26 @@ import { useState } from "react";
 
 import { TextField } from "@/components/fc/form";
 
-type Props = { defaultMode?: "equal" | "gender"; defaultPrice?: number; defaultMale?: number; defaultFemale?: number };
+type Props = { defaultMode?: "equal" | "gender" | "total"; defaultPrice?: number; defaultMale?: number; defaultFemale?: number };
 
 /**
- * How the month's costs are shared: one price for everyone, or one price for men and one for women.
+ * How a session's costs are shared: one price for everyone, one price for men and one for women,
+ * or the session's total spending divided equally.
  * Only the fields for the chosen way are shown.
  */
 export function SplitFields({ defaultMode = "equal", defaultPrice, defaultMale, defaultFemale }: Props) {
-  const [mode, setMode] = useState<"equal" | "gender">(defaultMode);
+  const [mode, setMode] = useState<"equal" | "gender" | "total">(defaultMode);
+  // A "total" session stores 0 as its fees: leave the price fields empty instead of offering 0 đ
+  const priceText = (fee?: number) => (fee === undefined || defaultMode === "total" ? "" : String(fee));
   return (
     <div className="grid gap-4">
       <fieldset className="grid gap-1.5">
         <legend className="text-sm font-semibold">Cách chia tiền</legend>
-        <div className="grid gap-2 sm:grid-cols-2">
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,11rem),1fr))] gap-2">
           {[
             { value: "equal", label: "Chia đều", hint: "Mọi người đóng cùng một số tiền mỗi buổi" },
             { value: "gender", label: "Chia theo giới tính", hint: "Nam và nữ đóng số tiền khác nhau" },
+            { value: "total", label: "Chia đều tổng chi", hint: "Tiền sân và các khoản chi của buổi, chia đều cho người có mặt" },
           ].map((opt) => (
             <label key={opt.value} className="cursor-pointer">
               <input
@@ -27,7 +31,7 @@ export function SplitFields({ defaultMode = "equal", defaultPrice, defaultMale, 
                 name="split"
                 value={opt.value}
                 checked={mode === opt.value}
-                onChange={() => setMode(opt.value as "equal" | "gender")}
+                onChange={() => setMode(opt.value as "equal" | "gender" | "total")}
                 className="peer sr-only"
               />
               <span className="flex h-full flex-col gap-0.5 rounded-[16px] border bg-background px-4 py-3 transition-colors peer-checked:border-primary peer-checked:bg-brand-soft peer-focus-visible:ring-2 peer-focus-visible:ring-ring">
@@ -38,12 +42,12 @@ export function SplitFields({ defaultMode = "equal", defaultPrice, defaultMale, 
           ))}
         </div>
       </fieldset>
-      {mode === "equal" ? (
-        <TextField name="price" label="Tiền mỗi người mỗi buổi" defaultValue={defaultPrice !== undefined ? String(defaultPrice) : ""} placeholder="Ví dụ: 40k" />
+      {mode === "total" ? null : mode === "equal" ? (
+        <TextField name="price" label="Tiền mỗi người mỗi buổi" defaultValue={priceText(defaultPrice)} placeholder="Ví dụ: 40k" />
       ) : (
         <div className="grid gap-4 sm:grid-cols-2">
-          <TextField name="maleFee" label="Tiền mỗi bạn nam mỗi buổi" defaultValue={defaultMale !== undefined ? String(defaultMale) : ""} placeholder="Ví dụ: 40k" />
-          <TextField name="femaleFee" label="Tiền mỗi bạn nữ mỗi buổi" defaultValue={defaultFemale !== undefined ? String(defaultFemale) : ""} placeholder="Ví dụ: 30k" />
+          <TextField name="maleFee" label="Tiền mỗi bạn nam mỗi buổi" defaultValue={priceText(defaultMale)} placeholder="Ví dụ: 40k" />
+          <TextField name="femaleFee" label="Tiền mỗi bạn nữ mỗi buổi" defaultValue={priceText(defaultFemale)} placeholder="Ví dụ: 30k" />
         </div>
       )}
     </div>

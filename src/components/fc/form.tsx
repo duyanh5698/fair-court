@@ -12,6 +12,7 @@ type Errors = Record<string, string>;
 const ErrorsContext = createContext<{ errors: Errors; error?: string }>({ errors: {} });
 
 type FcFormProps = {
+  id?: string;
   /** A server action bound on the server (e.g. createSession.bind(null, slug, ym)) */
   action: (state: ActionState, formData: FormData) => Promise<ActionState>;
   className?: string;
@@ -23,11 +24,11 @@ type FcFormProps = {
 };
 
 /** Form bound to a server action: toasts the result, shows field errors next to each field. */
-export function FcForm({ action, className, children, submitLabel = "Lưu", pendingLabel, noSubmit }: FcFormProps) {
+export function FcForm({ id, action, className, children, submitLabel = "Lưu", pendingLabel, noSubmit }: FcFormProps) {
   const [state, formAction] = useToastActionState(action);
   return (
     <ErrorsContext.Provider value={{ errors: state?.fieldErrors ?? {}, error: state?.error }}>
-      <form action={formAction} className={cn("grid gap-4", className)}>
+      <form id={id} action={formAction} className={cn("grid gap-4", className)}>
         {state?.error ? (
           <p role="alert" className="rounded-xl border border-destructive/30 bg-negative-soft px-4 py-3 text-sm text-destructive">
             {state.error}
