@@ -5,6 +5,7 @@ import { Effect } from "@/components/animate-ui/primitives/effects/effect";
 import { AnimatedMoney } from "@/components/animated-money";
 import { Card, SectionTitle } from "@/components/fc/card";
 import { ExpandableTable } from "@/features/fc/expandable-table";
+import { MonthTabs } from "@/features/fc/month-tabs";
 import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
 import { MoneyAmount } from "@/components/money-amount";
@@ -38,7 +39,7 @@ export default async function MonthOverview({ params }: { params: Promise<{ slug
   // Sessions that have players, in date order (same set the money is calculated on)
   const attendanceDays = ctx.ledger.days.map((d) => {
     const s = ctx.sessions.find((x) => x.id === d.sessionId)!;
-    return { sessionId: d.sessionId, playDate: s.playDate, courtName: s.courtName, attendeeCount: d.attendeeCount, attendees: new Set(s.attendeeIds) };
+    return { sessionId: d.sessionId, playDate: s.playDate, timeLabel: s.timeLabel, courtName: s.courtName, attendeeCount: d.attendeeCount, attendees: new Set(s.attendeeIds) };
   });
   const statRows = members
     .filter((m) => attendanceDays.some((d) => d.attendees.has(m.memberId)))
@@ -72,6 +73,7 @@ export default async function MonthOverview({ params }: { params: Promise<{ slug
             {ctx.month.status === "settled" ? "Đã khoá" : "Đang mở"}
           </span>
         }
+        tabs={<MonthTabs />}
       />
 
       {warnings.length ? (
@@ -119,6 +121,7 @@ export default async function MonthOverview({ params }: { params: Promise<{ slug
                   {attendanceDays.map((d) => (
                     <th key={d.sessionId} className="sticky top-0 z-10 bg-inverse px-3 py-3 text-center font-semibold whitespace-nowrap">
                       {weekdayDate(d.playDate)}
+                      {d.timeLabel ? <span className="tabular block text-xs font-normal text-white/70">{d.timeLabel}</span> : null}
                       {d.courtName ? <span className="block text-xs font-normal text-white/70">{d.courtName}</span> : null}
                     </th>
                   ))}

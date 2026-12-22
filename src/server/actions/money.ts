@@ -10,6 +10,7 @@ import { logActivity } from "@/server/log";
 import { flash } from "@/server/flash";
 import type { ActionState } from "@/lib/action-state";
 import { formInt, formMoney, formStr, isIsoDate, readSplit, ymLabel } from "@/lib/form";
+import { readPlayTime } from "@/lib/play-time";
 
 const SESSION_STATUSES = ["planned", "played", "cancelled"] as const;
 const EXPENSE_CATEGORIES = ["cau", "san", "nuoc", "doan", "khac"] as const;
@@ -46,6 +47,8 @@ export async function createSession(slug: string, ym: string, _: ActionState, fo
   if (d.getUTCFullYear() !== ctx.month.year || d.getUTCMonth() + 1 !== ctx.month.month) {
     return { fieldErrors: { playDate: `Ngày phải thuộc tháng ${ctx.month.month}/${ctx.month.year}.` } };
   }
+  const time = readPlayTime(formStr(formData, "startTime"), formStr(formData, "endTime"), true);
+  if (!time.ok) return { fieldErrors: { [time.field]: time.error } };
   const courtName = formStr(formData, "courtName") || null;
   // Blank means the month's price; anything else must be a readable amount
   const courtFee = formStr(formData, "courtFee") ? formMoney(formData, "courtFee") : ctx.month.courtFeeDefault;
@@ -54,18 +57,21 @@ export async function createSession(slug: string, ym: string, _: ActionState, fo
   if (!split.ok) return { error: split.error };
   const hostRaw = formStr(formData, "hostMemberId");
   const hostMemberId = hostRaw || ctx.month.hostMemberId || null;
+  const joining = ctx.members.filter((m) => m.active && formData.get(`m_${m.id}`) === "1").map((m) => m.id);
   const db = await getDb();
   // Locking the month row makes two tabs adding the same session take turns, so the second one sees the first
   const added = await db.transaction(async (tx) => {
     await tx.select({ id: schema.months.id }).from(schema.months).where(eq(schema.months.id, ctx.month.id)).for("update");
     const sameDay = await tx
-      .select({ courtName: schema.sessions.courtName, status: schema.sessions.status })
+      .select({ courtName: schema.sessions.courtName, timeLabel: schema.sessions.timeLabel, status: schema.sessions.status })
       .from(schema.sessions)
       .where(and(eq(schema.sessions.monthId, ctx.month.id), eq(schema.sessions.playDate, playDate)));
-    if (sameDay.some((s) => (s.courtName ?? "") === (courtName ?? "") && s.status !== "cancelled")) return false;
-    await tx.insert(schema.sessions).values({
+    // The same court can be played twice in a day, at another time
+    if (sameDay.some((s) => (s.courtName ?? "") === (courtName ?? "") && s.status !== "cancelled" && (!s.timeLabel || s.timeLabel === time.label))) return false;
+    const [session] = await tx.insert(schema.sessions).values({
       monthId: ctx.month.id,
       playDate,
+      timeLabel: time.label,
       courtName,
       courtFee,
       hostMemberId,
@@ -73,12 +79,13 @@ export async function createSession(slug: string, ym: string, _: ActionState, fo
       splitMode: split.mode,
       maleFee: split.maleFee,
       femaleFee: split.femaleFee,
-    });
+    }).returning({ id: schema.sessions.id });
+    if (joining.length) await tx.insert(schema.attendances).values(joining.map((memberId) => ({ sessionId: session.id, memberId })));
     return true;
   });
-  if (!added) return { error: "Đã có buổi cùng ngày và cùng sân. Đổi tên sân hoặc chọn ngày khác." };
-  await logActivity(ctx.group.id, actorName(viewer), "session.create", playDate);
-  return { success: "Đã thêm buổi chơi." };
+  if (!added) return { error: "Đã có buổi cùng ngày, giờ và sân. Đổi giờ, tên sân hoặc chọn ngày khác." };
+  await logActivity(ctx.group.id, actorName(viewer), "session.create", joining.length ? `${playDate}: ${joining.length} người` : playDate);
+  return { success: joining.length ? `Đã thêm buổi chơi với ${joining.length} người.` : "Đã thêm buổi chơi." };
 }
 
 export async function updateSession(slug: string, sessionId: string, _: ActionState, formData: FormData): Promise<ActionState> {
@@ -87,6 +94,9 @@ export async function updateSession(slug: string, sessionId: string, _: ActionSt
   const { ctx, viewer } = access;
   const session = ctx.sessions.find((s) => s.id === sessionId);
   if (!session) return { error: "Không tìm thấy buổi." };
+  // Sessions from before times were recorded may stay without one
+  const time = readPlayTime(formStr(formData, "startTime"), formStr(formData, "endTime"), false);
+  if (!time.ok) return { fieldErrors: { [time.field]: time.error } };
   const courtFee = formMoney(formData, "courtFee");
   if (courtFee === null || courtFee < 0) return { fieldErrors: { courtFee: "Nhập giá sân hợp lệ." } };
   const split = readSplit(formData);
@@ -109,7 +119,7 @@ export async function updateSession(slug: string, sessionId: string, _: ActionSt
       status: statusRaw as (typeof SESSION_STATUSES)[number],
       hostMemberId,
       courtName: formStr(formData, "courtName") || null,
-      timeLabel: formStr(formData, "timeLabel") || null,
+      timeLabel: time.label,
       note: formStr(formData, "note") || null,
     })
     .where(eq(schema.sessions.id, sessionId));

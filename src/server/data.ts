@@ -93,7 +93,7 @@ export async function loadMonth(group: GroupRow, month: MonthRow): Promise<Month
     .select()
     .from(schema.sessions)
     .where(eq(schema.sessions.monthId, month.id))
-    .orderBy(asc(schema.sessions.playDate), asc(schema.sessions.createdAt));
+    .orderBy(asc(schema.sessions.playDate), asc(schema.sessions.timeLabel), asc(schema.sessions.createdAt));
   const sessionIds = sessionRows.map((s) => s.id);
   const attendanceRows = sessionIds.length
     ? await db.select().from(schema.attendances).where(sql`${schema.attendances.sessionId} in ${sessionIds}`)

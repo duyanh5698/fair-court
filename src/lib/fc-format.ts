@@ -8,6 +8,12 @@ export function weekdayDate(iso: string): string {
   return `${WEEKDAY_SHORT[d.getUTCDay()]} ${iso.slice(8, 10)}/${iso.slice(5, 7)}`;
 }
 
+/** "T2 13/07, 19:00–21:00", or just the day when no time was entered */
+export function sessionWhen(session: { playDate: string; timeLabel: string | null }): string {
+  const day = weekdayDate(session.playDate);
+  return session.timeLabel ? `${day}, ${session.timeLabel}` : day;
+}
+
 /** What one person pays for a session, in words (each session has its own split) */
 export function perPersonLabel(
   session: { splitMode: string; maleFee: number; femaleFee: number },

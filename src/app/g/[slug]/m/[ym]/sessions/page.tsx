@@ -2,17 +2,20 @@ import Link from "next/link";
 import { Plus } from "lucide-react";
 
 import { Card } from "@/components/fc/card";
-import { DateField, FcForm, SelectField, TextField } from "@/components/fc/form";
+import { DateField, FcForm, SelectField, TextField, TimeFields } from "@/components/fc/form";
 import { HostNotice } from "@/components/fc/host-notice";
 import { PopupDialog } from "@/components/fc/popup-dialog";
 import { SplitFields } from "@/components/fc/split-fields";
 import { MoneyAmount } from "@/components/money-amount";
 import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
+import { MemberPickerField } from "@/features/fc/member-picker";
+import { MonthTabs } from "@/features/fc/month-tabs";
 import { todayInVietnam } from "@/lib/dates";
-import { perPersonLabel, STATUS_LABEL, weekdayDate } from "@/lib/fc-format";
+import { perPersonLabel, sessionWhen, STATUS_LABEL } from "@/lib/fc-format";
 import { monthTitle, type SplitMode } from "@/lib/form";
 import { formatVND } from "@/lib/money";
+import { splitPlayTime } from "@/lib/play-time";
 import { canWriteMonth } from "@/lib/rules";
 import { createSession } from "@/server/actions/money";
 import { loadMonthPage } from "@/server/month-page";
@@ -24,6 +27,7 @@ export default async function SessionsPage({ params }: { params: Promise<{ slug:
   const { members, viewer, ctx } = await loadMonthPage(slug, ym);
   const perSession = new Map(ctx.ledger.days.map((d) => [d.sessionId, d]));
   const memberOptions = members.filter((m) => m.active).map((m) => ({ value: m.id, label: m.name }));
+  const pickable = members.filter((m) => m.active).map((m) => ({ id: m.id, name: m.name, gender: m.gender }));
   const canWrite = canWriteMonth(viewer, ctx.month.status);
   // Sessions are mostly added on the day itself; for another month, start at its first day
   const today = todayInVietnam();
@@ -33,6 +37,8 @@ export default async function SessionsPage({ params }: { params: Promise<{ slug:
   const prefill = latest
     ? { mode: latest.splitMode as SplitMode, male: latest.maleFee, female: latest.femaleFee }
     : { mode: "equal" as const, male: 40000, female: 30000 };
+  // Groups usually play at the same hours
+  const usualTime = splitPlayTime([...ctx.sessions].reverse().find((s) => s.timeLabel)?.timeLabel);
 
   const addSession = canWrite ? (
     <PopupDialog
@@ -48,11 +54,13 @@ export default async function SessionsPage({ params }: { params: Promise<{ slug:
       <FcForm action={createSession.bind(null, slug, ym)} closePopup submitLabel="Thêm buổi" pendingLabel="Đang thêm…">
         <div className="grid gap-4 sm:grid-cols-2">
           <DateField name="playDate" label="Ngày chơi" defaultValue={defaultDay} />
-          <SelectField name="hostMemberId" label="Host buổi này" options={memberOptions} defaultValue={ctx.month.hostMemberId ?? ""} placeholder="Chọn host" />
+          <TimeFields {...usualTime} />
           <TextField name="courtFee" label="Giá sân" placeholder={`Để trống: ${formatVND(ctx.month.courtFeeDefault)}`} />
           <TextField name="courtName" label="Tên sân (không bắt buộc)" placeholder="Ví dụ: Sân A" />
-          <div className="sm:col-span-2">
+          <div className="grid gap-4 sm:col-span-2">
+            <SelectField name="hostMemberId" label="Host buổi này" options={memberOptions} defaultValue={ctx.month.hostMemberId ?? ""} placeholder="Chọn host" />
             <SplitFields defaultMode={prefill.mode} defaultPrice={prefill.male} defaultMale={prefill.male} defaultFemale={prefill.female} />
+            <MemberPickerField label="Ai tham gia" members={pickable} />
           </div>
         </div>
       </FcForm>
@@ -61,7 +69,7 @@ export default async function SessionsPage({ params }: { params: Promise<{ slug:
 
   return (
     <div className="grid gap-6">
-      <PageHeader context={`${ctx.group.name} · ${monthTitle(ctx.month.year, ctx.month.month)}`} title="Buổi chơi" actions={ctx.sessions.length ? addSession : null} />
+      <PageHeader context={`${ctx.group.name} · ${monthTitle(ctx.month.year, ctx.month.month)}`} title="Buổi chơi" actions={ctx.sessions.length ? addSession : null} tabs={<MonthTabs />} />
 
       {canWrite ? null : <HostNotice slug={slug} what="Thêm buổi" closed={ctx.month.status !== "open"} />}
 
@@ -83,7 +91,7 @@ export default async function SessionsPage({ params }: { params: Promise<{ slug:
                 >
                   <div className="min-w-0">
                     <p className="font-heading text-lg font-bold">
-                      {weekdayDate(s.playDate)}
+                      {sessionWhen(s)}
                       {s.courtName ? <span className="font-normal text-muted-foreground"> · {s.courtName}</span> : null}
                     </p>
                     <p className="tabular text-sm text-muted-foreground">

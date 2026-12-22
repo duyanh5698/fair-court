@@ -5,6 +5,7 @@ import { HostNotice } from "@/components/fc/host-notice";
 import { ExpenseForm } from "@/components/fc/expense-form";
 import { canWriteMonth } from "@/server/access";
 import { PageHeader } from "@/components/page-header";
+import { MonthTabs } from "@/features/fc/month-tabs";
 import { loadMonthPage } from "@/server/month-page";
 
 export const metadata = { title: "Sửa khoản chi" };
@@ -21,6 +22,7 @@ export default async function EditExpensePage({ params }: { params: Promise<{ sl
         backHref={expense.sessionId ? `/g/${slug}/s/${expense.sessionId}` : `/g/${slug}/m/${ym}/sessions`}
         backLabel="Về buổi chơi"
         title="Sửa khoản chi"
+        tabs={<MonthTabs />}
       />
       <Card>
         <SectionTitle>{expense.title}</SectionTitle>

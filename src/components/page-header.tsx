@@ -12,10 +12,12 @@ type PageHeaderProps = {
   backHref?: string;
   backLabel?: string;
   actions?: React.ReactNode;
+  /** Tab bar right under the title */
+  tabs?: React.ReactNode;
 };
 
 /** The one page heading: optional way back, context, title, and the page's main actions. */
-export function PageHeader({ title, context, description, backHref, backLabel = "Quay lại", actions }: PageHeaderProps) {
+export function PageHeader({ title, context, description, backHref, backLabel = "Quay lại", actions, tabs }: PageHeaderProps) {
   return (
     <header className="space-y-1">
       {backHref ? (
@@ -35,6 +37,7 @@ export function PageHeader({ title, context, description, backHref, backLabel = 
         </div>
         {actions ? <div className="flex flex-wrap items-center gap-2">{actions}</div> : null}
       </div>
+      {tabs ? <div className="pt-4">{tabs}</div> : null}
     </header>
   );
 }

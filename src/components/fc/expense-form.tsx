@@ -1,14 +1,14 @@
 import { DateField, FcForm, SelectField, TextField } from "@/components/fc/form";
 import { ConfirmSubmitButton } from "@/components/form-parts";
 import { deleteExpense, saveExpense } from "@/server/actions/money";
-import { CATEGORY_LABEL, weekdayDate } from "@/lib/fc-format";
+import { CATEGORY_LABEL, sessionWhen } from "@/lib/fc-format";
 import { formatVND } from "@/lib/money";
 
 type Props = {
   slug: string;
   ym: string;
   members: { id: string; name: string; active: boolean }[];
-  sessions: { id: string; playDate: string; courtName: string | null; status: string }[];
+  sessions: { id: string; playDate: string; timeLabel: string | null; courtName: string | null; status: string }[];
   defaults: {
     id?: string;
     purchasedOn: string;
@@ -27,7 +27,7 @@ export function ExpenseForm({ slug, ym, members, sessions, defaults, canDelete }
   const memberOptions = members.filter((m) => m.active || m.id === defaults.payerMemberId).map((m) => ({ value: m.id, label: m.name }));
   const sessionOptions = sessions
     .filter((s) => s.status !== "cancelled" || s.id === defaults.sessionId)
-    .map((s) => ({ value: s.id, label: s.courtName ? `${weekdayDate(s.playDate)} · ${s.courtName}` : weekdayDate(s.playDate) }));
+    .map((s) => ({ value: s.id, label: s.courtName ? `${sessionWhen(s)} · ${s.courtName}` : sessionWhen(s) }));
   return (
     <div className="grid gap-6">
       <FcForm action={saveExpense.bind(null, slug, ym)} closePopup submitLabel={defaults.id ? "Lưu khoản chi" : "Thêm khoản chi"} pendingLabel="Đang lưu…">

@@ -136,6 +136,16 @@ export function DateField({ name, label, defaultValue }: { name: string; label: 
   );
 }
 
+/** Start and end of play, side by side */
+export function TimeFields({ start, end }: { start: string; end: string }) {
+  return (
+    <div className="grid grid-cols-2 gap-4">
+      <TextField type="time" name="startTime" label="Giờ bắt đầu" defaultValue={start} />
+      <TextField type="time" name="endTime" label="Giờ kết thúc" defaultValue={end} />
+    </div>
+  );
+}
+
 /** Six-digit code that submits its form once complete; a wrong code clears the boxes for another try. */
 export function PinField({ name, label }: { name: string; label: string }) {
   const errors = useFieldErrors();
@@ -148,7 +158,7 @@ export function PinField({ name, label }: { name: string; label: string }) {
     if (errors[name]) setRound(round + 1);
   }
   return (
-    <div ref={box} className="grid gap-2">
+    <div ref={box} className="grid min-w-0 grid-cols-1 gap-2">
       <p aria-hidden className="text-sm font-semibold">{label}</p>
       <PinCodeInput
         key={round}

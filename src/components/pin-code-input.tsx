@@ -64,7 +64,7 @@ export function PinCodeInput({ name, label, autoFocus, invalid, describedBy, onC
   }
 
   return (
-    <div role="group" aria-label={label} aria-describedby={describedBy} className={cn("flex gap-2 sm:gap-3", className)}>
+    <div role="group" aria-label={label} aria-describedby={describedBy} className={cn("flex w-full min-w-0 gap-2 sm:gap-3", className)}>
       <input type="hidden" name={name} value={code} />
       {digits.map((digit, index) => (
         <input

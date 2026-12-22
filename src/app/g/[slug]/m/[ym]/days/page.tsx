@@ -4,9 +4,10 @@ import { Card } from "@/components/fc/card";
 import { MoneyAmount } from "@/components/money-amount";
 import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
+import { MonthTabs } from "@/features/fc/month-tabs";
 import { monthTitle } from "@/lib/form";
 import { formatVND } from "@/lib/money";
-import { perPersonLabel, weekdayDate } from "@/lib/fc-format";
+import { perPersonLabel, sessionWhen } from "@/lib/fc-format";
 import { loadMonthPage } from "@/server/month-page";
 
 export const metadata = { title: "Tiền từng buổi" };
@@ -19,7 +20,7 @@ export default async function SessionMoneyPage({ params }: { params: Promise<{ s
   const sessionById = new Map(ctx.sessions.map((s) => [s.id, s]));
   return (
     <div className="grid gap-6">
-      <PageHeader context={`${ctx.group.name} · ${monthTitle(ctx.month.year, ctx.month.month)}`} title="Tiền từng buổi" />
+      <PageHeader context={`${ctx.group.name} · ${monthTitle(ctx.month.year, ctx.month.month)}`} title="Tiền từng buổi" tabs={<MonthTabs />} />
 
       {days.length === 0 ? (
         <Card className="grid justify-items-start gap-4">
@@ -37,7 +38,7 @@ export default async function SessionMoneyPage({ params }: { params: Promise<{ s
                 <Link href={`/g/${slug}/s/${d.sessionId}`} className="tabular grid gap-3 rounded-2xl bg-card p-4 text-sm transition-colors hover:bg-brand-soft focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none dark:border">
                   <div>
                     <p className="text-lg font-bold">
-                      {weekdayDate(s.playDate)}
+                      {sessionWhen(s)}
                       {s.courtName ? <span className="font-normal text-muted-foreground"> · {s.courtName}</span> : null}
                     </p>
                     <p className="font-semibold">{perPersonLabel(s, d)}</p>
@@ -79,7 +80,7 @@ export default async function SessionMoneyPage({ params }: { params: Promise<{ s
                     <tr key={d.sessionId} className="border-t hover:bg-brand-soft">
                       <td className="px-5 py-4">
                         <Link href={`/g/${slug}/s/${d.sessionId}`} className="font-semibold underline-offset-4 hover:underline">
-                          {weekdayDate(s.playDate)}
+                          {sessionWhen(s)}
                         </Link>
                         {s.courtName ? <span className="block text-xs text-muted-foreground">{s.courtName}</span> : null}
                       </td>

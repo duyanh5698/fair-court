@@ -1,14 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { useParams, usePathname } from "next/navigation";
 
 import { cn } from "@/lib/utils";
 
 import { monthNav } from "./nav";
 
-/** Tabs for the pages inside one month. Same place and look on every month page and every screen size. */
-export function MonthTabs({ slug, ym }: { slug: string; ym: string }) {
+/** Tabs for the pages inside one month, shown under the page title. Reads the month from the URL so the loading screen can show it too. */
+export function MonthTabs() {
+  const { slug, ym } = useParams<{ slug: string; ym: string }>();
   const pathname = usePathname();
   const items = monthNav(slug, ym);
   return (

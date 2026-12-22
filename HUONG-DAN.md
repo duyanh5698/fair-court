@@ -49,7 +49,7 @@ Cách chia tiền và số tiền **không đặt ở tháng mà đặt ở từ
 
 ## 4. Các trang trong một tháng
 
-Đầu mỗi tháng có thanh tab:
+Dưới tiêu đề của mỗi tháng có thanh tab:
 
 | Tab | Xem gì |
 |---|---|
@@ -64,6 +64,7 @@ Cách chia tiền và số tiền **không đặt ở tháng mà đặt ở từ
 ### Thêm buổi (host)
 Vào tab **Buổi chơi**, bấm **+ Thêm buổi**, rồi điền trong popup:
 - **Ngày chơi**: mặc định là hôm nay nếu đang ở tháng này.
+- **Giờ bắt đầu**: bắt buộc. **Giờ kết thúc**: không bắt buộc. Form điền sẵn giờ của buổi gần nhất.
 - **Tên sân**: không bắt buộc.
 - **Giá sân buổi này**: để trống sẽ dùng giá mặc định của tháng.
 - **Host buổi này**: người phụ trách buổi.
@@ -72,6 +73,7 @@ Vào tab **Buổi chơi**, bấm **+ Thêm buổi**, rồi điền trong popup:
   - **Chia theo giới tính**: hai ô **Tiền mỗi bạn nam** và **Tiền mỗi bạn nữ**.
   - **Chia đều tổng chi**: tiền sân cộng các khoản chi của buổi, chia đều cho người có mặt.
   - Form mặc định lấy cách chia của buổi gần nhất trong tháng.
+- **Ai tham gia**: tick sẵn những người sẽ chơi, hoặc để trống rồi điểm danh sau. Người được tick được tính tiền ngay; ai không đến thì bỏ tick ở phần điểm danh.
 
 Buổi mới có trạng thái **Dự kiến**. Sau khi chơi, host đổi thành **Đã chơi**. Nếu hủy, đổi thành **Đã huỷ**.
 

@@ -3,7 +3,7 @@ import { Pencil } from "lucide-react";
 import { notFound } from "next/navigation";
 
 import { Card, SectionTitle } from "@/components/fc/card";
-import { FcForm, SelectField, TextField } from "@/components/fc/form";
+import { FcForm, SelectField, TextField, TimeFields } from "@/components/fc/form";
 import { HostNotice } from "@/components/fc/host-notice";
 import { PopupDialog } from "@/components/fc/popup-dialog";
 import { PageHeader } from "@/components/page-header";
@@ -14,8 +14,9 @@ import { ConfirmSubmitButton, SubmitButton } from "@/components/form-parts";
 import { Button } from "@/components/ui/button";
 import { SplitFields } from "@/components/fc/split-fields";
 import { MoneyAmount } from "@/components/money-amount";
-import { GENDER_LABEL, CATEGORY_LABEL, STATUS_LABEL, weekdayDate } from "@/lib/fc-format";
+import { GENDER_LABEL, CATEGORY_LABEL, sessionWhen, STATUS_LABEL } from "@/lib/fc-format";
 import { formatVND } from "@/lib/money";
+import { splitPlayTime } from "@/lib/play-time";
 import { canWriteMonth } from "@/lib/rules";
 import { monthTitle, ymLabel, type SplitMode } from "@/lib/form";
 import { deleteSession, saveAttendance, updateSession } from "@/server/actions/money";
@@ -80,10 +81,13 @@ export default async function SessionDetail({ params }: { params: Promise<{ slug
       <FcForm action={updateSession.bind(null, slug, sessionId)} noSubmit closePopup>
         <input type="hidden" name="ym" value={ym} />
         <div className="grid gap-4 sm:grid-cols-2">
+          <TimeFields {...splitPlayTime(s.timeLabel)} />
+          <SelectField name="status" label="Trạng thái" options={["planned", "played", "cancelled"].map((value) => ({ value, label: STATUS_LABEL[value] }))} defaultValue={s.status} />
           <TextField name="courtFee" label="Giá sân" defaultValue={String(s.courtFee)} />
           <TextField name="courtName" label="Tên sân" defaultValue={s.courtName ?? ""} />
-          <SelectField name="hostMemberId" label="Host" options={memberOptions} defaultValue={s.hostMemberId ?? ""} placeholder="Chưa có host" />
-          <SelectField name="status" label="Trạng thái" options={["planned", "played", "cancelled"].map((value) => ({ value, label: STATUS_LABEL[value] }))} defaultValue={s.status} />
+          <div className="sm:col-span-2">
+            <SelectField name="hostMemberId" label="Host" options={memberOptions} defaultValue={s.hostMemberId ?? ""} placeholder="Chưa có host" />
+          </div>
         </div>
         <SplitFields defaultMode={s.splitMode as SplitMode} defaultPrice={s.maleFee} defaultMale={s.maleFee} defaultFemale={s.femaleFee} />
         <div className="flex flex-wrap items-center gap-3 border-t pt-4">
@@ -106,7 +110,7 @@ export default async function SessionDetail({ params }: { params: Promise<{ slug
         backLabel={`Các buổi ${monthTitle(ctx.month.year, ctx.month.month).toLowerCase()}`}
         title={
           <>
-            {weekdayDate(s.playDate)}
+            {sessionWhen(s)}
             {s.courtName ? <span className="text-muted-foreground"> · {s.courtName}</span> : null}
           </>
         }

@@ -2,6 +2,8 @@ import { Card, SectionTitle } from "@/components/fc/card";
 import { HostNotice } from "@/components/fc/host-notice";
 import { canWriteMonth } from "@/lib/rules";
 import { ExpenseForm } from "@/components/fc/expense-form";
+import { PageHeader } from "@/components/page-header";
+import { MonthTabs } from "@/features/fc/month-tabs";
 import { loadMonthPage } from "@/server/month-page";
 
 export const metadata = { title: "Thêm khoản chi" };
@@ -20,10 +22,7 @@ export default async function NewExpensePage({
   const sessionId = ctx.sessions.some((s) => s.id === session) ? session! : "";
   return (
     <div className="grid gap-6">
-      <div>
-        <p className="text-sm text-muted-foreground">{ctx.group.name}</p>
-        <h1 className="font-heading text-3xl font-bold">Thêm khoản chi</h1>
-      </div>
+      <PageHeader context={ctx.group.name} title="Thêm khoản chi" tabs={<MonthTabs />} />
       {!canWrite ? <HostNotice slug={slug} what="Ghi khoản chi" closed={ctx.month.status !== "open"} /> : (
       <Card>
         <SectionTitle>Khoản mới</SectionTitle>

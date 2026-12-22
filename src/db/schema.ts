@@ -88,6 +88,7 @@ export const sessions = pgTable(
     id: id(),
     monthId: uuid("month_id").notNull().references(() => months.id, { onDelete: "cascade" }),
     playDate: date("play_date").notNull(),
+    /** When they play: "19:00–21:00", or "19:00" (see lib/play-time.ts) */
     timeLabel: text("time_label"),
     courtName: text("court_name"),
     courtFee: integer("court_fee").notNull(),
