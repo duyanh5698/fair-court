@@ -276,14 +276,15 @@
   --muted-foreground: #5E5E5E;
   --accent: var(--ac-soft);
   --accent-foreground: var(--ac-ink);
-  --destructive: #C62D22;
+  --destructive: #C02A20;
   --border: #E5E5E5;
   /* 3.6:1 on white: the edge of a field must be visible (WCAG 1.4.11) */
   --input: #7D8A85;
   --ring: var(--ac-primary);
-  --positive: #0B7F59;
+  /* Readable (4.5:1) on every accent's soft tint */
+  --positive: #0A7450;
   --positive-soft: #E3F8F0;
-  --negative: #C62D22;
+  --negative: #C02A20;
   --negative-soft: #FCEBE9;
   --warning: #9A4A12;
   --warning-soft: #FFF0E6;

@@ -88,6 +88,9 @@ export function PinCodeInput({ name, label, autoFocus, invalid, describedBy, onC
               const next = [...digits];
               next[index] = "";
               setDigits(next);
+            } else if (digit && value.length === 2) {
+              // Typed next to the digit already there: the new one replaces it
+              fill(index, value.replace(digit, ""));
             } else {
               // A longer value means paste or one-time-code autofill: spread it over the boxes
               fill(index, value.length > 1 ? value : value.slice(-1));

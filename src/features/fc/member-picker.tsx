@@ -49,7 +49,7 @@ export function MemberPickerField({ label, members }: { label: string; members: 
   const [chosen, setChosen] = useState<ReadonlySet<string>>(new Set());
   if (members.length === 0) return null;
   return (
-    <fieldset className="grid min-w-0 gap-2">
+    <fieldset className="grid grid-cols-1 min-w-0 gap-2">
       <legend className="mb-1.5 text-sm font-semibold">{label}</legend>
       <MemberPicker members={members} chosen={chosen} onChange={setChosen} />
     </fieldset>

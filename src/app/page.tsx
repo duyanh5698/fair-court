@@ -9,7 +9,7 @@ import { pageTitleFont } from "@/lib/fonts";
 import { cn } from "@/lib/utils";
 import { HomeNav } from "@/features/home/home-nav";
 import { GroupCard } from "@/features/home/group-card";
-import { isAdmin } from "@/server/auth";
+import { hasGroupPass, isAdmin } from "@/server/auth";
 import { listGroups, summarizeGroups } from "@/server/data";
 
 export const metadata = { title: "Fair Court" };
@@ -17,9 +17,9 @@ export const metadata = { title: "Fair Court" };
 export default async function HomePage() {
   const admin = await isAdmin();
   const groups = await listGroups();
-  const summaries = await summarizeGroups(groups);
+  const summaries = await summarizeGroups(groups, (group) => admin || hasGroupPass(group.id, group.pinHash));
   const list = groups.map((g) => summaries.get(g.id)!);
-  const recordedTotal = list.reduce((sum, s) => sum + s.totalCost, 0);
+  const recordedTotal = list.reduce((sum, s) => sum + (s.totalCost ?? 0), 0);
 
 
   return (
@@ -99,7 +99,7 @@ export default async function HomePage() {
               <ul className="grid grid-cols-1 gap-6 @2xl:grid-cols-2 @5xl:grid-cols-3">
                 {list.map((summary, index) => (
                   <li key={summary.group.id}>
-                    <Effect inView fade slide={{ offset: 32 }} delay={(index % 3) * 90} className="h-full">
+                    <Effect inView slide={{ offset: 32 }} delay={(index % 3) * 90} className="h-full">
                       <GroupCard summary={summary} />
                     </Effect>
                   </li>

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 
+import { usePopupDirty } from "@/components/fc/popup-dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
 
@@ -23,11 +24,18 @@ type FormSelectProps = {
 /** App-styled replacement for <select>: opens as a rounded list below the field instead of the browser's menu. */
 export function FormSelect({ id, name, options, defaultValue = "", invalid, describedBy, placeholder, className }: FormSelectProps) {
   const [value, setValue] = useState(defaultValue);
+  const markDirty = usePopupDirty();
   const hasEmptyOption = options.some((o) => o.value === "");
   return (
     <>
       <input type="hidden" name={name} value={value} />
-      <Select value={value === "" && hasEmptyOption ? EMPTY : value} onValueChange={(v) => setValue(v === EMPTY ? "" : v)}>
+      <Select
+        value={value === "" && hasEmptyOption ? EMPTY : value}
+        onValueChange={(v) => {
+          setValue(v === EMPTY ? "" : v);
+          markDirty();
+        }}
+      >
         <SelectTrigger
           id={id}
           aria-invalid={invalid || undefined}

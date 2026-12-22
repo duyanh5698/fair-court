@@ -13,11 +13,6 @@ export function canWriteMonth(viewer: RulesViewer, monthStatus: string): boolean
   return viewer.hostPass && monthStatus === "open";
 }
 
-/** Host-only actions that do not depend on the month (group members, month creation). */
-export function canManageGroup(viewer: RulesViewer): boolean {
-  return viewer.hostPass;
-}
-
 export type QrKind = "host" | "payer";
 
 /**

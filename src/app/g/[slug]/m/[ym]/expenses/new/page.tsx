@@ -21,7 +21,7 @@ export default async function NewExpensePage({
   const canWrite = canWriteMonth(viewer, ctx.month.status);
   const sessionId = ctx.sessions.some((s) => s.id === session) ? session! : "";
   return (
-    <div className="grid gap-6">
+    <div className="grid grid-cols-1 gap-6">
       <PageHeader context={ctx.group.name} title="Thêm khoản chi" tabs={<MonthTabs />} />
       {!canWrite ? <HostNotice slug={slug} what="Ghi khoản chi" closed={ctx.month.status !== "open"} /> : (
       <Card>

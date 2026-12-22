@@ -20,14 +20,14 @@ export default async function LogPage({ params }: { params: Promise<{ slug: stri
     .orderBy(desc(schema.activityLogs.createdAt))
     .limit(200);
   return (
-    <div className="grid gap-6">
+    <div className="grid grid-cols-1 gap-6">
       <PageHeader context={group.name} title="Nhật ký" />
       <Card>
         <SectionTitle>200 thao tác gần nhất</SectionTitle>
         {rows.length === 0 ? (
           <p className="text-muted-foreground">Chưa có thao tác nào.</p>
         ) : (
-          <ul className="grid gap-2 text-sm">
+          <ul className="grid grid-cols-1 gap-2 text-sm">
             {rows.map((r) => (
               <li key={r.id} className="flex flex-col gap-x-4 gap-y-0.5 sm:flex-row sm:justify-between border-b pb-2 last:border-0">
                 <span>

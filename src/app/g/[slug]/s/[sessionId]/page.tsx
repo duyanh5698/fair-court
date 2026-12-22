@@ -17,6 +17,7 @@ import { MoneyAmount } from "@/components/money-amount";
 import { GENDER_LABEL, CATEGORY_LABEL, sessionWhen, STATUS_LABEL } from "@/lib/fc-format";
 import { formatVND } from "@/lib/money";
 import { splitPlayTime } from "@/lib/play-time";
+import { sessionStamp } from "@/lib/session-stamp";
 import { canWriteMonth } from "@/lib/rules";
 import { monthTitle, ymLabel, type SplitMode } from "@/lib/form";
 import { deleteSession, saveAttendance, updateSession } from "@/server/actions/money";
@@ -57,7 +58,7 @@ export default async function SessionDetail({ params }: { params: Promise<{ slug
   const totalOwed = spendRows.reduce((sum, r) => sum + r.owed, 0);
   const totalSpent = spendRows.reduce((sum, r) => sum + r.spent, 0);
   const scope = await loadGroupQrScope(ctx.group.id);
-  const memberOptions = members.filter((m) => m.active).map((m) => ({ value: m.id, label: m.name }));
+  const memberOptions = members.filter((m) => m.active || m.id === s.hostMemberId).map((m) => ({ value: m.id, label: m.active ? m.name : `${m.name} (đã nghỉ)` }));
   const attended = s.attendeeIds.map((id) => ctx.memberById.get(id)).filter(Boolean) as typeof members;
   const hostQr = s.hostMemberId ? scope.qr.find((q) => q.memberId === s.hostMemberId && q.kind === "host") : undefined;
   const host = s.hostMemberId ? ctx.memberById.get(s.hostMemberId) : undefined;
@@ -80,6 +81,7 @@ export default async function SessionDetail({ params }: { params: Promise<{ slug
     >
       <FcForm action={updateSession.bind(null, slug, sessionId)} noSubmit closePopup>
         <input type="hidden" name="ym" value={ym} />
+        <input type="hidden" name="seen" value={sessionStamp(s)} />
         <div className="grid gap-4 sm:grid-cols-2">
           <TimeFields {...splitPlayTime(s.timeLabel)} />
           <SelectField name="status" label="Trạng thái" options={["planned", "played", "cancelled"].map((value) => ({ value, label: STATUS_LABEL[value] }))} defaultValue={s.status} />
@@ -104,7 +106,7 @@ export default async function SessionDetail({ params }: { params: Promise<{ slug
   ) : null;
 
   return (
-    <div className="grid gap-6">
+    <div className="grid grid-cols-1 gap-6">
       <PageHeader
         backHref={`/g/${slug}/m/${ym}/sessions`}
         backLabel={`Các buổi ${monthTitle(ctx.month.year, ctx.month.month).toLowerCase()}`}
@@ -118,7 +120,7 @@ export default async function SessionDetail({ params }: { params: Promise<{ slug
         actions={editSession}
       />
 
-      {!canWrite ? <HostNotice slug={slug} what="Điểm danh, ghi chi và xác nhận phí" closed={ctx.month.status !== "open"} /> : null}
+      {!canWrite ? <HostNotice slug={slug} what="Điểm danh và ghi chi" closed={ctx.month.status !== "open"} /> : null}
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1.6fr_1fr]">
         <div className="grid min-w-0 grid-cols-1 content-start gap-6">
@@ -156,7 +158,7 @@ export default async function SessionDetail({ params }: { params: Promise<{ slug
                 <AddExpenseDialog slug={slug} ym={ym} members={members.filter((m) => m.active)} sessions={ctx.sessions} sessionId={sessionId} purchasedOn={s.playDate} />
               ) : null}
             </div>
-            <ul className="mb-5 grid gap-2 text-sm">
+            <ul className="mb-5 grid grid-cols-1 gap-2 text-sm">
               <li className="flex items-center justify-between gap-3 rounded-lg border bg-background px-4 py-3">
                 <span>
                   <span className="font-semibold">Tiền sân</span>
@@ -178,7 +180,7 @@ export default async function SessionDetail({ params }: { params: Promise<{ slug
             <h3 className="mb-2 text-sm font-semibold text-muted-foreground">Mỗi người</h3>
             {day && day.attendeeCount ? (
               <>
-                <div className="overflow-x-auto rounded-lg border">
+                <div tabIndex={0} role="region" aria-label="Tiền của từng người" className="overflow-x-auto rounded-lg border focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
                   <table className="w-full text-sm sm:min-w-[420px]">
                     <thead className="bg-background text-left text-muted-foreground">
                       <tr>
@@ -191,7 +193,7 @@ export default async function SessionDetail({ params }: { params: Promise<{ slug
                     <tbody>
                       {spendRows.map((r) => (
                         <tr key={r.id} className="border-t">
-                          <td className="px-2.5 sm:px-4 py-3 font-semibold">{nameOf(r.id)}{r.id === s.hostMemberId ? " (host)" : ""}</td>
+                          <td className="px-2.5 sm:px-4 py-3 font-semibold"><span className="block min-w-20 wrap-anywhere">{nameOf(r.id)}{r.id === s.hostMemberId ? " (host)" : ""}</span></td>
                           <td className="px-1.5 sm:px-3 py-3 text-right">{r.owed ? formatVND(r.owed) : "—"}</td>
                           <td className="px-1.5 sm:px-3 py-3 text-right">{r.spent ? formatVND(r.spent) : "—"}</td>
                           <td className="px-2.5 sm:px-4 py-3 text-right"><MoneyAmount amount={r.diff} signed /></td>
@@ -238,15 +240,16 @@ export default async function SessionDetail({ params }: { params: Promise<{ slug
           {canSeePayerQr && payerIds.length ? (
             <Card>
               <SectionTitle>Hoàn tiền cho người đã ứng</SectionTitle>
-              <div className="grid gap-3">
+              <div className="grid grid-cols-1 gap-3">
                 {payerIds.map((id) => {
                   const m = ctx.memberById.get(id);
                   const row = scope.qr.find((q) => q.memberId === id && q.kind === "payer");
                   if (!m) return null;
-                  return row?.hasImage ? (
-                    <QrTile key={id} slug={slug} memberId={id} kind="payer" title={`Hoàn trả: ${m.name}`} version={row.version} hasImage={row.hasImage} bank={m.bankCode && m.bankAccount ? { code: m.bankCode, account: m.bankAccount, holder: m.bankHolder } : null} />
+                  const bank = m.bankCode && m.bankAccount ? { code: m.bankCode, account: m.bankAccount, holder: m.bankHolder } : null;
+                  return row?.hasImage || bank ? (
+                    <QrTile key={id} slug={slug} memberId={id} kind="payer" title={`Hoàn trả: ${m.name}`} version={row?.version ?? 0} hasImage={!!row?.hasImage} bank={bank} />
                   ) : (
-                    <p key={id} className="text-sm text-muted-foreground">{m.name}: chưa có QR. Vào Thành viên để thêm.</p>
+                    <p key={id} className="text-sm text-muted-foreground">{m.name}: chưa có QR hoặc tài khoản. Vào Thành viên để thêm.</p>
                   );
                 })}
               </div>

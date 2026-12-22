@@ -6,7 +6,7 @@ export const metadata = { title: "Không tìm thấy trang" };
 
 export default function NotFound() {
   return (
-    <main className="mx-auto grid max-w-lg justify-items-start gap-3 px-4 py-16">
+    <main className="mx-auto grid grid-cols-1 max-w-lg justify-items-start gap-3 px-4 py-16">
       <h1 className="text-3xl font-bold">Không tìm thấy trang</h1>
       <p className="text-muted-foreground">Đường dẫn sai, hoặc nhóm này đã bị xoá.</p>
       <Button asChild size="touch" className="mt-2">

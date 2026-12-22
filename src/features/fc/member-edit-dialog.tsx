@@ -32,8 +32,8 @@ export function MemberEditDialog({ slug, member, qr, bankOptions }: Props) {
         </Button>
       }
     >
-      <div className="grid gap-6">
-        <section className="grid gap-3">
+      <div className="grid grid-cols-1 gap-6">
+        <section className="grid grid-cols-1 gap-3">
           <h3 className="font-semibold">Thông tin</h3>
           <FcForm action={updateMember} submitLabel="Lưu thông tin" keepValues>
             <input type="hidden" name="slug" value={slug} />
@@ -44,7 +44,7 @@ export function MemberEditDialog({ slug, member, qr, bankOptions }: Props) {
           </FcForm>
         </section>
 
-        <section className="grid gap-3 border-t pt-6">
+        <section className="grid grid-cols-1 gap-3 border-t pt-6">
           <h3 className="font-semibold">Tài khoản nhận tiền (VietQR)</h3>
           <FcForm action={saveBankAccount.bind(null, slug)} submitLabel="Lưu tài khoản" keepValues>
             <input type="hidden" name="memberId" value={member.id} />
@@ -54,7 +54,7 @@ export function MemberEditDialog({ slug, member, qr, bankOptions }: Props) {
           </FcForm>
         </section>
 
-        <section className="grid gap-3 border-t pt-6">
+        <section className="grid grid-cols-1 gap-3 border-t pt-6">
           <h3 className="font-semibold">Mã QR</h3>
           <QrUploader title="QR nhận phí (host)" memberId={member.id} kind="host" action={uploadQr.bind(null, slug)} removeAction={removeQr.bind(null, slug, member.id, "host")} hasImage={qr.host} />
           <QrUploader title="QR hoàn trả (người đã ứng tiền)" memberId={member.id} kind="payer" action={uploadQr.bind(null, slug)} removeAction={removeQr.bind(null, slug, member.id, "payer")} hasImage={qr.payer} />

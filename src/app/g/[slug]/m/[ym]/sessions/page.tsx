@@ -57,7 +57,7 @@ export default async function SessionsPage({ params }: { params: Promise<{ slug:
           <TimeFields {...usualTime} />
           <TextField name="courtFee" label="Giá sân" placeholder={`Để trống: ${formatVND(ctx.month.courtFeeDefault)}`} />
           <TextField name="courtName" label="Tên sân (không bắt buộc)" placeholder="Ví dụ: Sân A" />
-          <div className="grid gap-4 sm:col-span-2">
+          <div className="grid grid-cols-1 gap-4 sm:col-span-2">
             <SelectField name="hostMemberId" label="Host buổi này" options={memberOptions} defaultValue={ctx.month.hostMemberId ?? ""} placeholder="Chọn host" />
             <SplitFields defaultMode={prefill.mode} defaultPrice={prefill.male} defaultMale={prefill.male} defaultFemale={prefill.female} />
             <MemberPickerField label="Ai tham gia" members={pickable} />
@@ -68,7 +68,7 @@ export default async function SessionsPage({ params }: { params: Promise<{ slug:
   ) : null;
 
   return (
-    <div className="grid gap-6">
+    <div className="grid grid-cols-1 gap-6">
       <PageHeader context={`${ctx.group.name} · ${monthTitle(ctx.month.year, ctx.month.month)}`} title="Buổi chơi" actions={ctx.sessions.length ? addSession : null} tabs={<MonthTabs />} />
 
       {canWrite ? null : <HostNotice slug={slug} what="Thêm buổi" closed={ctx.month.status !== "open"} />}
@@ -79,7 +79,7 @@ export default async function SessionsPage({ params }: { params: Promise<{ slug:
           {addSession}
         </Card>
       ) : (
-        <ul className="grid gap-3">
+        <ul className="grid grid-cols-1 gap-3">
           {[...ctx.sessions].reverse().map((s) => {
             const day = perSession.get(s.id);
             const host = s.hostMemberId ? ctx.memberById.get(s.hostMemberId)?.name : null;
@@ -90,7 +90,7 @@ export default async function SessionsPage({ params }: { params: Promise<{ slug:
                   className="grid gap-2 rounded-2xl bg-card p-4 transition-colors hover:bg-brand-soft focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:grid-cols-[1fr_auto] sm:items-center sm:px-5 dark:border"
                 >
                   <div className="min-w-0">
-                    <p className="font-heading text-lg font-bold">
+                    <p className="font-heading text-lg font-bold wrap-anywhere">
                       {sessionWhen(s)}
                       {s.courtName ? <span className="font-normal text-muted-foreground"> · {s.courtName}</span> : null}
                     </p>

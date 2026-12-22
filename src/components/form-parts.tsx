@@ -1,24 +1,13 @@
 "use client";
 
-import { useActionState, useEffect, useRef, useState, type FormEvent } from "react";
+import { useActionState, useState, type FormEvent } from "react";
 import { useFormStatus } from "react-dom";
-import { useRouter } from "next/navigation";
+import { unstable_rethrow, useRouter } from "next/navigation";
 
 import { Button } from "@/components/ui/button";
 import type { ActionState } from "@/lib/action-state";
 import { notifyError, notifySuccess } from "@/lib/notify";
 import { cn } from "@/lib/utils";
-
-/** In a route modal, a successful save shows a toast and closes the modal (history back). */
-export function useCloseModalOnSuccess(state: ActionState, inModal: boolean) {
-  const router = useRouter();
-  useEffect(() => {
-    if (inModal && state?.success) {
-      notifySuccess(state.success);
-      router.back();
-    }
-  }, [state, inModal, router]);
-}
 
 /**
  * Pass to a form's onReset. React resets a form after its action runs, which
@@ -29,15 +18,6 @@ export function useCloseModalOnSuccess(state: ActionState, inModal: boolean) {
  */
 export function keepValuesAfterSubmit(event: FormEvent<HTMLFormElement>) {
   event.preventDefault();
-}
-
-export function FieldError({ id, message }: { id: string; message?: string }) {
-  if (!message) return null;
-  return (
-    <p id={id} className="text-sm text-destructive">
-      {message}
-    </p>
-  );
 }
 
 export function FormMessage({ error, success }: { error?: string; success?: string }) {
@@ -113,44 +93,17 @@ type FormAction = (state: ActionState, formData: FormData) => Promise<ActionStat
 export function useToastActionState(action: FormAction, { toastError = true }: { toastError?: boolean } = {}) {
   const router = useRouter();
   return useActionState(async (state: ActionState, formData: FormData) => {
-    const result = await action(state, formData);
+    let result: ActionState;
+    try {
+      result = await action(state, formData);
+    } catch (error) {
+      unstable_rethrow(error); // redirects travel as errors
+      console.error(error);
+      result = { error: "Chưa nhận được phản hồi nên có thể chưa lưu. Kiểm tra mạng và danh sách, rồi thử lại." };
+    }
     if (toastError || !result?.error) toastActionResult(result);
     // Server actions that succeed without redirecting must refresh the page data, or the list stays stale
     if (result?.success) router.refresh();
     return result;
   }, undefined);
-}
-
-type ActionFormProps = Omit<React.ComponentProps<"form">, "action"> & {
-  action: FormAction;
-};
-
-/**
- * Form for one-tap server actions (confirm, restore, undo…). The toast is raised
- * from the action callback rather than an effect, because the row holding the
- * form usually disappears in the same render that delivers the result.
- */
-export function ActionForm({ action, ...props }: ActionFormProps) {
-  return (
-    <form
-      {...props}
-      action={async (formData) => {
-        toastActionResult(await action(undefined, formData));
-      }}
-    />
-  );
-}
-
-/** Rendered when a modal's record no longer exists (e.g. just deleted): close the modal quietly. */
-export function CloseModal({ message }: { message?: string }) {
-  const router = useRouter();
-  // Dev Strict Mode runs this effect twice on mount; a second back() would leave the page under the modal
-  const closed = useRef(false);
-  useEffect(() => {
-    if (closed.current) return;
-    closed.current = true;
-    if (message) notifySuccess(message);
-    router.back();
-  }, [message, router]);
-  return null;
 }

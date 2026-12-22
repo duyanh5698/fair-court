@@ -25,7 +25,7 @@ export default async function MembersPage({ params }: { params: Promise<{ slug: 
   const retired = members.filter((m) => !m.active);
 
   return (
-    <div className="grid gap-8">
+    <div className="grid grid-cols-1 gap-8">
       <PageHeader context={group.name} title="Thành viên" description={`${active.length} người đang chơi${retired.length ? ` · ${retired.length} đã nghỉ` : ""}`} />
 
       {viewer.hostPass ? (
@@ -52,7 +52,7 @@ export default async function MembersPage({ params }: { params: Promise<{ slug: 
 
       <Card>
         <SectionTitle>Danh sách</SectionTitle>
-        <ul className="grid gap-3">
+        <ul className="grid grid-cols-1 gap-3">
           {members.map((m) => (
             <li key={m.id} className="rounded-2xl border bg-background p-4">
               <div className="flex items-center gap-3">

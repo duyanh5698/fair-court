@@ -7,6 +7,7 @@ import { MoneyAmount } from "@/components/money-amount";
 import { PageHeader } from "@/components/page-header";
 import { requireGroupAccess } from "@/server/access";
 import { listMonths, loadMonth } from "@/server/data";
+import { todayInVietnam } from "@/lib/dates";
 import { monthTitle, ymLabel } from "@/lib/form";
 import { CreateMonthDialog } from "@/features/fc/create-month-dialog";
 import { MonthCreateForm } from "@/components/fc/month-create-form";
@@ -17,16 +18,16 @@ export default async function GroupHome({ params }: { params: Promise<{ slug: st
   const { slug } = await params;
   const { group, viewer } = await requireGroupAccess(slug);
   const months = await listMonths(group.id);
-  const now = new Date();
+  const [thisYear, thisMonth] = todayInVietnam().split("-").map(Number);
   const createMonth = viewer.hostPass ? (
     <CreateMonthDialog>
-      <MonthCreateForm slug={slug} year={now.getFullYear()} month={now.getMonth() + 1} />
+      <MonthCreateForm slug={slug} year={thisYear} month={thisMonth} />
     </CreateMonthDialog>
   ) : null;
   const rows = await Promise.all(months.map(async (m) => ({ m, ledger: (await loadMonth(group, m)).ledger })));
 
   return (
-    <div className="grid gap-8">
+    <div className="grid grid-cols-1 gap-8">
       <PageHeader title={group.name} />
 
       {viewer.hostPass ? (
@@ -40,7 +41,7 @@ export default async function GroupHome({ params }: { params: Promise<{ slug: st
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border bg-card px-5 py-4">
           <div className="flex items-center gap-3">
             <Eye className="size-6 shrink-0 text-muted-foreground" aria-hidden />
-            <p className="font-semibold">Bạn đang chỉ xem. Host mới được ghi buổi, khoản chi và tất toán.</p>
+            <p className="font-semibold">Bạn đang chỉ xem. Host mới được ghi buổi và khoản chi.</p>
           </div>
           <Link href={`/g/${slug}/host`} className="inline-flex min-h-11 items-center gap-2 rounded-full bg-primary px-5 font-semibold text-primary-foreground">
             Vào chế độ host
@@ -68,7 +69,7 @@ export default async function GroupHome({ params }: { params: Promise<{ slug: st
           <ul className="grid grid-cols-1 gap-4 @2xl:grid-cols-2">
             {rows.map(({ m, ledger }, index) => (
               <li key={m.id}>
-                <Effect inView fade slide={{ offset: 24 }} delay={(index % 2) * 90} className="h-full">
+                <Effect inView slide={{ offset: 24 }} delay={(index % 2) * 90} className="h-full">
                   <Link
                     href={`/g/${slug}/m/${ymLabel(m.year, m.month)}`}
                     className="flex h-full flex-col gap-4 rounded-3xl border bg-card p-5 transition-colors hover:bg-brand-soft md:p-6"

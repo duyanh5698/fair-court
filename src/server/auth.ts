@@ -1,10 +1,9 @@
 import "server-only";
 
 import { createHmac, randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { jwtVerify, SignJWT } from "jose";
 
-export const DEVICE_COOKIE = "fc_device";
 const ADMIN_COOKIE = "fc_admin";
 const pinCookie = (groupId: string) => `fc_pin_${groupId}`;
 const hostCookie = (groupId: string) => `fc_host_${groupId}`;
@@ -81,11 +80,6 @@ export async function requireAdmin() {
   if (!(await isAdmin())) throw new Error("Bạn cần đăng nhập admin để làm việc này.");
 }
 
-/** Set by src/proxy.ts on every request: a stable id per browser, used to rate-limit code attempts. */
-export async function getDeviceId(): Promise<string | null> {
-  return (await cookies()).get(DEVICE_COOKIE)?.value ?? null;
-}
-
 // ---------- PIN (group access code and host code) ----------
 
 export function hashPin(pin: string): string {
@@ -125,14 +119,28 @@ export async function revokeHostPass(groupId: string) {
 
 // ---------- Rate limit ----------
 
-const writeLog = new Map<string, number[]>();
+const ATTEMPT_LIMIT = 10;
+const ATTEMPT_WINDOW = 10 * 60_000;
+export const TOO_MANY_ATTEMPTS = "Nhập sai nhiều lần. Thử lại sau 10 phút.";
 
-/** Best-effort in-memory limiter for PIN attempts (per server instance). */
-export function allowAttempt(key: string, limit = 10): boolean {
+const failures = new Map<string, number[]>();
+
+/** Vercel sets x-forwarded-for itself, so a visitor cannot choose it. An IPv6 visitor owns a whole /64. */
+async function callerAddress(): Promise<string> {
+  const ip = (await headers()).get("x-forwarded-for")?.split(",")[0].trim() || "unknown";
+  return ip.includes(":") ? ip.split(":").slice(0, 4).join(":") : ip;
+}
+
+/**
+ * Limits wrong codes and passwords per network address; right ones never count, so a whole group can
+ * enter its code from the same Wi-Fi. Returns null when there were too many. Kept in memory: each
+ * server instance counts on its own.
+ */
+export async function openAttempt(what: string): Promise<{ fail: () => void } | null> {
+  const key = `${what}:${await callerAddress()}`;
   const now = Date.now();
-  const recent = (writeLog.get(key) ?? []).filter((t) => now - t < 60_000);
-  if (recent.length >= limit) return false;
-  recent.push(now);
-  writeLog.set(key, recent);
-  return true;
+  for (const [k, times] of failures) if (now - times[times.length - 1] >= ATTEMPT_WINDOW) failures.delete(k);
+  const recent = (failures.get(key) ?? []).filter((t) => now - t < ATTEMPT_WINDOW);
+  if (recent.length >= ATTEMPT_LIMIT) return null;
+  return { fail: () => failures.set(key, [...(failures.get(key) ?? []), now]) };
 }

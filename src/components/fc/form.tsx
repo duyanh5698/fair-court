@@ -54,10 +54,14 @@ export function FcForm({ id, action, className, children, submitLabel = "Lưu", 
         id={id}
         action={formAction}
         // React clears a form after its action runs. Let it only once the entry is saved, never on an error.
-        onReset={(event) => {
-          if (keepValues || !last.current?.success) event.preventDefault();
+        // Caught on the way down: Radix selects listen on the form itself and would jump back to their first value.
+        onResetCapture={(event) => {
+          if (keepValues || !last.current?.success) {
+            event.preventDefault();
+            event.stopPropagation();
+          }
         }}
-        className={cn("grid gap-4", className)}
+        className={cn("grid grid-cols-1 gap-4", className)}
       >
         {state?.error ? (
           <p role="alert" className="rounded-xl border border-destructive/30 bg-negative-soft px-4 py-3 text-sm text-destructive">
@@ -84,12 +88,12 @@ export function Field({ id, name, label, hint, children }: { id?: string; name: 
   const error = useFieldErrors()[name];
   const controlId = id ?? name;
   return (
-    <div className="grid content-start gap-1.5">
+    <div className="grid grid-cols-1 content-start gap-1.5">
       <label htmlFor={controlId} className="text-sm font-semibold text-foreground">
         {label}
       </label>
       {children}
-      {hint && !error ? <p className="text-xs text-muted-foreground">{hint}</p> : null}
+      {hint && !error ? <p id={`${controlId}-hint`} className="text-xs text-muted-foreground">{hint}</p> : null}
       {error ? (
         <p id={`${controlId}-error`} role="alert" className="text-sm text-destructive">
           {error}
@@ -100,15 +104,15 @@ export function Field({ id, name, label, hint, children }: { id?: string; name: 
 }
 
 /** Id and error wiring shared by the fields below. The id is unique, so several forms can share a page. */
-function useField(name: string) {
+function useField(name: string, hint?: string) {
   const id = useId();
   const error = useFieldErrors()[name];
-  return { id, invalid: !!error, describedBy: error ? `${id}-error` : undefined };
+  return { id, invalid: !!error, describedBy: error ? `${id}-error` : hint ? `${id}-hint` : undefined };
 }
 
 export function TextField(props: React.ComponentProps<typeof Input> & { name: string; label: string; hint?: string }) {
   const { label, hint, ...input } = props;
-  const { id, invalid, describedBy } = useField(props.name);
+  const { id, invalid, describedBy } = useField(props.name, hint);
   return (
     <Field id={id} name={props.name} label={label} hint={hint}>
       <Input {...input} id={id} aria-invalid={invalid || undefined} aria-describedby={describedBy} />
@@ -119,7 +123,7 @@ export function TextField(props: React.ComponentProps<typeof Input> & { name: st
 type SelectFieldProps = Pick<React.ComponentProps<typeof FormSelect>, "name" | "options" | "defaultValue" | "placeholder"> & { label: string; hint?: string };
 
 export function SelectField({ label, hint, ...select }: SelectFieldProps) {
-  const field = useField(select.name);
+  const field = useField(select.name, hint);
   return (
     <Field id={field.id} name={select.name} label={label} hint={hint}>
       <FormSelect {...select} {...field} />

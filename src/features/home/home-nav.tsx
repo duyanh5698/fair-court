@@ -43,11 +43,12 @@ export function HomeNav({ sections }: { sections: string[] }) {
 
   function go(event: React.MouseEvent<HTMLAnchorElement>, id: string) {
     event.preventDefault();
+    const behavior = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
     if (id === "top") {
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      window.scrollTo({ top: 0, behavior });
       history.replaceState(null, "", window.location.pathname);
     } else {
-      document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+      document.getElementById(id)?.scrollIntoView({ behavior, block: "start" });
       history.replaceState(null, "", `#${id}`);
     }
     requestAnimationFrame(() => setActive(id));

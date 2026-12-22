@@ -21,7 +21,7 @@ export default async function HostPage({ params }: { params: Promise<{ slug: str
 
   if (viewer.hostPass && !viewer.admin) {
     return (
-      <div className="mx-auto grid max-w-xl gap-6">
+      <div className="mx-auto grid grid-cols-1 max-w-xl gap-6">
         <Card>
           <div className="flex items-center gap-3">
             <span className="flex size-12 items-center justify-center rounded-full bg-primary text-primary-foreground">
@@ -32,7 +32,7 @@ export default async function HostPage({ params }: { params: Promise<{ slug: str
               <h1 className="font-heading text-2xl font-bold">Bạn đang ở chế độ host</h1>
             </div>
           </div>
-          <p className="mt-4 text-sm">Trên máy này bạn được ghi buổi, điểm danh, khoản chi, phí, tất toán và thêm thành viên.</p>
+          <p className="mt-4 text-sm">Trên máy này bạn được ghi buổi, điểm danh, khoản chi và thêm thành viên.</p>
           <div className="mt-6 flex flex-wrap gap-3">
             <Button asChild>
               <Link href={`/g/${slug}`}>Về trang nhóm</Link>
@@ -47,7 +47,7 @@ export default async function HostPage({ params }: { params: Promise<{ slug: str
   }
 
   return (
-    <div className="mx-auto grid max-w-xl gap-6">
+    <div className="mx-auto grid grid-cols-1 max-w-xl gap-6">
       <Card>
         <p className="text-sm text-muted-foreground">{group.name}</p>
         <h1 className="font-heading text-2xl font-bold">Vào chế độ host</h1>

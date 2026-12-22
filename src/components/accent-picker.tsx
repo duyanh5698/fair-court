@@ -1,6 +1,6 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { useId, useSyncExternalStore } from "react";
 import { Check, Palette } from "lucide-react";
 
 import { Popover, PopoverContent, PopoverDescription, PopoverHeader, PopoverTitle, PopoverTrigger } from "@/components/ui/popover";
@@ -53,6 +53,7 @@ function setDeviceAccent(accent: AccentId | null) {
  */
 export function AccentPicker({ withLabel = false, className }: { withLabel?: boolean; className?: string }) {
   const current = useSyncExternalStore(subscribe, readDeviceAccent, () => null);
+  const name = useId();
 
   return (
     <Popover>
@@ -78,39 +79,26 @@ export function AccentPicker({ withLabel = false, className }: { withLabel?: boo
           <PopoverDescription>Chỉ đổi trên máy này. Tiền dư vẫn xanh, tiền nợ vẫn đỏ.</PopoverDescription>
         </PopoverHeader>
         <div role="radiogroup" aria-label="Màu giao diện" className="space-y-3">
-          <button
-            type="button"
-            role="radio"
-            aria-checked={current === null}
-            onClick={() => setDeviceAccent(null)}
-            className={cn(
-              "flex min-h-11 w-full items-center justify-between gap-2 rounded-xl border px-3 text-left font-medium transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
-              current === null && "border-primary bg-brand-soft",
-            )}
-          >
-            Mặc định
-            {current === null && <Check className="size-4 text-primary" aria-hidden />}
-          </button>
+          <label className="block cursor-pointer">
+            <input type="radio" name={name} checked={current === null} onChange={() => setDeviceAccent(null)} className="peer sr-only" />
+            <span className="flex min-h-11 w-full items-center justify-between gap-2 rounded-xl border px-3 font-medium transition-colors peer-checked:border-primary peer-checked:bg-brand-soft peer-focus-visible:ring-2 peer-focus-visible:ring-ring hover:bg-muted">
+              Mặc định
+              {current === null && <Check className="size-4 text-primary" aria-hidden />}
+            </span>
+          </label>
           <div className="grid grid-cols-5 gap-2">
             {ACCENTS.map((accent) => {
               const selected = current === accent.id;
               return (
-                <button
-                  key={accent.id}
-                  type="button"
-                  role="radio"
-                  aria-checked={selected}
-                  aria-label={accent.label}
-                  title={accent.label}
-                  onClick={() => setDeviceAccent(accent.id)}
-                  style={{ backgroundColor: accent.swatch }}
-                  className={cn(
-                    "flex size-11 items-center justify-center rounded-full text-white ring-offset-2 ring-offset-popover transition-transform hover:scale-105 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
-                    selected && "ring-2 ring-foreground",
-                  )}
-                >
-                  {selected && <Check className="size-5 drop-shadow" aria-hidden />}
-                </button>
+                <label key={accent.id} title={accent.label} className="cursor-pointer">
+                  <input type="radio" name={name} aria-label={accent.label} checked={selected} onChange={() => setDeviceAccent(accent.id)} className="peer sr-only" />
+                  <span
+                    style={{ backgroundColor: accent.swatch }}
+                    className="flex size-11 items-center justify-center rounded-full text-white ring-foreground ring-offset-2 ring-offset-popover transition-transform peer-checked:ring-2 peer-focus-visible:ring-2 peer-focus-visible:ring-ring hover:scale-105"
+                  >
+                    {selected && <Check className="size-5 drop-shadow" aria-hidden />}
+                  </span>
+                </label>
               );
             })}
           </div>

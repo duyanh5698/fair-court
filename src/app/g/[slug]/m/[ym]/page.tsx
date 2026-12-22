@@ -19,7 +19,7 @@ export const metadata = { title: "Tổng quan tháng" };
 
 function Stat({ label, children, note, index }: { label: string; children: React.ReactNode; note?: string; index: number }) {
   return (
-    <Effect inView fade slide={{ offset: 24 }} delay={index * 80} className="h-full">
+    <Effect inView slide={{ offset: 24 }} delay={index * 80} className="h-full">
       <div className="flex h-full flex-col gap-2 rounded-3xl bg-card p-5 md:p-6 dark:border">
         <p className="text-sm font-semibold text-muted-foreground">{label}</p>
         <div className="text-3xl font-bold tracking-tight">{children}</div>
@@ -61,10 +61,13 @@ export default async function MonthOverview({ params }: { params: Promise<{ slug
   const warnings: string[] = [];
   if (ctx.sessions.some((s) => s.status !== "cancelled" && !s.hostMemberId)) warnings.push("Có buổi chưa có host.");
   if (ctx.ledger.unassignedPayer > 0) warnings.push(`Còn ${formatVND(ctx.ledger.unassignedPayer)} khoản chi chưa rõ người ứng tiền.`);
+  const counted = new Set(ctx.ledger.days.map((d) => d.sessionId));
+  const uncounted = ctx.expenses.filter((e) => e.sessionId && !counted.has(e.sessionId)).reduce((sum, e) => sum + e.amount, 0);
+  if (uncounted > 0) warnings.push(`Còn ${formatVND(uncounted)} khoản chi của buổi chưa điểm danh, chưa tính vào Tổng chi.`);
   if (ctx.ledger.unallocated > 0) warnings.push(`Còn ${formatVND(ctx.ledger.unallocated)} khoản cả tháng chưa có buổi nào để chia.`);
 
   return (
-    <div className="grid gap-8">
+    <div className="grid grid-cols-1 gap-8">
       <PageHeader
         context={ctx.group.name}
         title={monthTitle(ctx.month.year, ctx.month.month)}
@@ -122,7 +125,7 @@ export default async function MonthOverview({ params }: { params: Promise<{ slug
                     <th key={d.sessionId} className="sticky top-0 z-10 bg-inverse px-3 py-3 text-center font-semibold whitespace-nowrap">
                       {weekdayDate(d.playDate)}
                       {d.timeLabel ? <span className="tabular block text-xs font-normal text-white/70">{d.timeLabel}</span> : null}
-                      {d.courtName ? <span className="block text-xs font-normal text-white/70">{d.courtName}</span> : null}
+                      {d.courtName ? <span className="mx-auto block w-max max-w-40 text-xs font-normal wrap-anywhere whitespace-normal text-white/70">{d.courtName}</span> : null}
                     </th>
                   ))}
                   <th className="sticky top-0 z-10 bg-inverse px-3 py-3 text-center font-semibold">Tổng buổi</th>
@@ -133,7 +136,7 @@ export default async function MonthOverview({ params }: { params: Promise<{ slug
                 {statRows.map((r, i) => (
                   <tr key={r.id} className="border-t">
                     <td className="sticky left-0 z-10 bg-card px-3 py-2.5 text-muted-foreground">{i + 1}</td>
-                    <td className="sticky left-12 z-10 bg-card px-3 py-2.5 font-semibold whitespace-nowrap">{r.name}</td>
+                    <td className="sticky left-12 z-10 bg-card px-3 py-2.5 font-semibold"><span className="block w-max max-w-32 wrap-anywhere sm:max-w-64">{r.name}</span></td>
                     <td className="px-3 py-2.5 whitespace-nowrap">{r.gender}</td>
                     {attendanceDays.map((d) => (
                       <td key={d.sessionId} className="px-3 py-2.5 text-center font-bold text-primary">
@@ -146,7 +149,7 @@ export default async function MonthOverview({ params }: { params: Promise<{ slug
                 ))}
                 <tr className="border-t bg-brand-soft font-semibold">
                   <td className="sticky left-0 z-10 bg-brand-soft px-3 py-3" />
-                  <td className="sticky left-12 z-10 bg-brand-soft px-3 py-3 whitespace-nowrap">Số người mỗi buổi</td>
+                  <td className="sticky left-12 z-10 bg-brand-soft px-3 py-3"><span className="block w-max max-w-32 sm:max-w-64">Số người mỗi buổi</span></td>
                   <td className="bg-brand-soft px-3 py-3" />
                   {attendanceDays.map((d) => (
                     <td key={d.sessionId} className="bg-brand-soft px-3 py-3 text-center">{d.attendeeCount}</td>

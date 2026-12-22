@@ -4,6 +4,7 @@ import { useState } from "react";
 
 import { FcForm } from "@/components/fc/form";
 import { SubmitButton } from "@/components/form-parts";
+import { useLeaveWarning } from "@/hooks/use-leave-warning";
 import type { ActionState } from "@/lib/action-state";
 import { cn } from "@/lib/utils";
 
@@ -22,12 +23,14 @@ export function AttendanceForm({ ym, action, members, attendeeIds }: Props) {
   const saved = new Set(attendeeIds);
   const [chosen, setChosen] = useState<ReadonlySet<string>>(saved);
   const dirty = chosen.size !== saved.size || [...chosen].some((id) => !saved.has(id));
+  useLeaveWarning(dirty, "Điểm danh chưa lưu. Rời trang này?");
 
   if (members.length === 0) return <p className="text-sm text-muted-foreground">Nhóm chưa có thành viên. Thêm ở trang Thành viên trước.</p>;
 
   return (
     <FcForm action={action} noSubmit keepValues>
       <input type="hidden" name="ym" value={ym} />
+      <input type="hidden" name="before" value={attendeeIds.join()} />
       <MemberPicker members={members} chosen={chosen} onChange={setChosen} />
       <div
         className={cn(

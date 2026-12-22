@@ -26,7 +26,7 @@ const sideItem =
 export default async function AdminHome() {
   if (!(await isAdmin())) redirect("/admin/login");
   const groups = await listGroups();
-  const summaries = await summarizeGroups(groups);
+  const summaries = await summarizeGroups(groups, () => true);
   const rows = await Promise.all(
     groups.map(async (g) => ({
       summary: summaries.get(g.id)!,
@@ -34,7 +34,7 @@ export default async function AdminHome() {
       months: await listMonths(g.id),
     })),
   );
-  const recordedTotal = rows.reduce((sum, r) => sum + r.summary.totalCost, 0);
+  const recordedTotal = rows.reduce((sum, r) => sum + (r.summary.totalCost ?? 0), 0);
   const openMonths = rows.reduce((sum, r) => sum + r.summary.openMonths, 0);
 
   const createGroupDialog = (
@@ -51,7 +51,7 @@ export default async function AdminHome() {
         </Button>
       }
     >
-      <div className="grid gap-6">
+      <div className="grid grid-cols-1 gap-6">
         <FcForm action={createGroup} submitLabel="Tạo nhóm">
           <TextField name="name" label="Tên nhóm" placeholder="Ví dụ: Cầu lông thứ 2-4-6" />
           <TextField name="slug" label="Đường dẫn (tuỳ chọn)" hint="Để trống sẽ lấy từ tên nhóm." />
@@ -124,7 +124,7 @@ export default async function AdminHome() {
               <ul className="grid grid-cols-1 gap-6 @2xl:grid-cols-2 @5xl:grid-cols-3">
                 {rows.map(({ summary, members, months }, index) => (
                   <li key={summary.group.id}>
-                    <Effect inView fade slide={{ offset: 32 }} delay={(index % 3) * 90} className="h-full">
+                    <Effect inView slide={{ offset: 32 }} delay={(index % 3) * 90} className="h-full">
                       <GroupCard
                         summary={summary}
                         actions={
@@ -134,7 +134,7 @@ export default async function AdminHome() {
                               description="Các tháng, khoá tháng, giá sân mặc định và mã của nhóm."
                               className="sm:w-[min(94vw,760px)]"
                               trigger={
-                                <button type="button" className="inline-flex min-h-10 items-center gap-2 rounded-full bg-white/90 px-4 text-sm font-semibold text-[#0B5C41] hover:bg-white">
+                                <button type="button" className="inline-flex min-h-11 items-center gap-2 rounded-full bg-white/90 px-4 text-sm font-semibold text-[#0B5C41] hover:bg-white">
                                   <Settings className="size-4" aria-hidden />
                                   Quản lý
                                 </button>
@@ -144,7 +144,7 @@ export default async function AdminHome() {
                             </PopupDialog>
                             <Link
                               href={`/g/${summary.group.slug}`}
-                              className="inline-flex min-h-10 items-center rounded-full border border-white/60 px-4 text-sm font-semibold text-white hover:bg-white/15"
+                              className="inline-flex min-h-11 items-center rounded-full border border-white/60 px-4 text-sm font-semibold text-white hover:bg-white/15"
                             >
                               Mở nhóm
                             </Link>

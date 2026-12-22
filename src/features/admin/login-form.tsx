@@ -14,13 +14,13 @@ export function AdminLoginForm() {
   const [state, action] = useActionState(loginAdmin, undefined);
   const [visible, setVisible] = useState(false);
   return (
-    <form action={action} onReset={keepValuesAfterSubmit} className="grid gap-5">
+    <form action={action} onReset={keepValuesAfterSubmit} className="grid grid-cols-1 gap-5">
       <FormMessage error={state?.error} />
-      <div className="grid gap-2">
+      <div className="grid grid-cols-1 gap-2">
         <label htmlFor="email" className="text-sm font-semibold">Email</label>
         <Input id="email" name="email" type="email" autoComplete="username" required className={field} />
       </div>
-      <div className="grid gap-2">
+      <div className="grid grid-cols-1 gap-2">
         <label htmlFor="password" className="text-sm font-semibold">Mật khẩu</label>
         <div className="relative">
           <Input id="password" name="password" type={visible ? "text" : "password"} autoComplete="current-password" required className={`${field} pr-14`} />

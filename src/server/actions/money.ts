@@ -1,6 +1,7 @@
 "use server";
 
 import { and, eq } from "drizzle-orm";
+import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 
 import { getDb, schema } from "@/db";
@@ -9,8 +10,9 @@ import { requireMonthWrite } from "@/server/guard";
 import { logActivity } from "@/server/log";
 import { flash } from "@/server/flash";
 import type { ActionState } from "@/lib/action-state";
-import { formInt, formMoney, formStr, isIsoDate, readSplit, ymLabel } from "@/lib/form";
+import { MAX_AMOUNT, formInt, formMoney, formStr, isIsoDate, readSplit, ymLabel } from "@/lib/form";
 import { readPlayTime } from "@/lib/play-time";
+import { sessionStamp } from "@/lib/session-stamp";
 
 const SESSION_STATUSES = ["planned", "played", "cancelled"] as const;
 const EXPENSE_CATEGORIES = ["cau", "san", "nuoc", "doan", "khac"] as const;
@@ -54,7 +56,7 @@ export async function createSession(slug: string, ym: string, _: ActionState, fo
   const courtFee = formStr(formData, "courtFee") ? formMoney(formData, "courtFee") : ctx.month.courtFeeDefault;
   if (courtFee === null || courtFee < 0) return { fieldErrors: { courtFee: "Nhập giá sân hợp lệ, ví dụ 120k. Để trống để dùng giá của tháng." } };
   const split = readSplit(formData);
-  if (!split.ok) return { error: split.error };
+  if (!split.ok) return { fieldErrors: split.fieldErrors };
   const hostRaw = formStr(formData, "hostMemberId");
   const hostMemberId = hostRaw || ctx.month.hostMemberId || null;
   const joining = ctx.members.filter((m) => m.active && formData.get(`m_${m.id}`) === "1").map((m) => m.id);
@@ -100,7 +102,7 @@ export async function updateSession(slug: string, sessionId: string, _: ActionSt
   const courtFee = formMoney(formData, "courtFee");
   if (courtFee === null || courtFee < 0) return { fieldErrors: { courtFee: "Nhập giá sân hợp lệ." } };
   const split = readSplit(formData);
-  if (!split.ok) return { error: split.error };
+  if (!split.ok) return { fieldErrors: split.fieldErrors };
   const statusRaw = formStr(formData, "status");
   if (!(SESSION_STATUSES as readonly string[]).includes(statusRaw)) return { error: "Trạng thái không hợp lệ." };
   const hostMemberId = formStr(formData, "hostMemberId") || null;
@@ -109,6 +111,12 @@ export async function updateSession(slug: string, sessionId: string, _: ActionSt
     return { error: "Buổi đã có khoản chi gắn với nó. Xoá các khoản đó trước khi huỷ buổi." };
   }
   const db = await getDb();
+  // Someone else saved this session after the form was opened: say so once instead of overwriting it silently
+  const seen = formStr(formData, "seen");
+  if (seen && seen !== sessionStamp(session)) {
+    refresh();
+    return { error: "Host khác vừa sửa buổi này. Bấm lưu lần nữa để ghi theo form này, hoặc đóng và mở lại để xem bản mới." };
+  }
   await db
     .update(schema.sessions)
     .set({
@@ -120,7 +128,6 @@ export async function updateSession(slug: string, sessionId: string, _: ActionSt
       hostMemberId,
       courtName: formStr(formData, "courtName") || null,
       timeLabel: time.label,
-      note: formStr(formData, "note") || null,
     })
     .where(eq(schema.sessions.id, sessionId));
   await logActivity(ctx.group.id, actorName(viewer), "session.update", session.playDate);
@@ -145,13 +152,19 @@ export async function deleteSession(slug: string, sessionId: string, _: ActionSt
 
 // ---------- Attendance ----------
 
-async function applyAttendance(sessionId: string, memberIds: string[]) {
+async function applyAttendance(sessionId: string, memberIds: string[], before: string[]) {
   const db = await getDb();
   // All or nothing, one save at a time per session: two hosts saving together cannot leave a half-written list
-  await db.transaction(async (tx) => {
+  return db.transaction(async (tx) => {
     await tx.select({ id: schema.sessions.id }).from(schema.sessions).where(eq(schema.sessions.id, sessionId)).for("update");
+    // Apply only what this host changed, on top of what is saved now: another host's ticks stay
+    const saved = await tx.select().from(schema.attendances).where(eq(schema.attendances.sessionId, sessionId));
+    const next = new Set(saved.map((a) => a.memberId));
+    for (const id of before) if (!memberIds.includes(id)) next.delete(id);
+    for (const id of memberIds) if (!before.includes(id)) next.add(id);
     await tx.delete(schema.attendances).where(eq(schema.attendances.sessionId, sessionId));
-    if (memberIds.length) await tx.insert(schema.attendances).values(memberIds.map((memberId) => ({ sessionId, memberId })));
+    if (next.size) await tx.insert(schema.attendances).values([...next].map((memberId) => ({ sessionId, memberId })));
+    return next.size;
   });
 }
 
@@ -163,9 +176,11 @@ export async function saveAttendance(slug: string, sessionId: string, _: ActionS
   const session = ctx.sessions.find((s) => s.id === sessionId);
   if (!session) return { error: "Không tìm thấy buổi." };
   const chosen = ctx.members.filter((m) => formData.get(`m_${m.id}`) === "1").map((m) => m.id);
-  await applyAttendance(sessionId, chosen);
-  await logActivity(ctx.group.id, actorName(viewer), "attendance.save", `${session.playDate}: ${chosen.length} người`);
-  return { success: `Đã điểm danh ${chosen.length} người.` };
+  // A page opened before this field existed sends none: compare with what is saved now
+  const before = formData.has("before") ? formStr(formData, "before").split(",") : session.attendeeIds;
+  const count = await applyAttendance(sessionId, chosen, before);
+  await logActivity(ctx.group.id, actorName(viewer), "attendance.save", `${session.playDate}: ${count} người`);
+  return { success: `Đã điểm danh ${count} người.` };
 }
 
 // ---------- Expenses ----------
@@ -181,7 +196,7 @@ export async function saveExpense(slug: string, ym: string, _: ActionState, form
   const purchasedOn = formStr(formData, "purchasedOn");
   const title = formStr(formData, "title");
   const category = formStr(formData, "category");
-  const quantity = formInt(formData, "quantity") ?? 1;
+  const quantity = formStr(formData, "quantity") ? formInt(formData, "quantity") : 1;
   const unitPrice = formMoney(formData, "unitPrice");
   const payer = formStr(formData, "payerMemberId");
   const sessionId = formStr(formData, "sessionId") || null;
@@ -189,8 +204,9 @@ export async function saveExpense(slug: string, ym: string, _: ActionState, form
   if (!isIsoDate(purchasedOn)) fieldErrors.purchasedOn = "Chọn ngày mua.";
   if (title.length < 2) fieldErrors.title = "Nhập tên khoản chi.";
   if (!(EXPENSE_CATEGORIES as readonly string[]).includes(category)) fieldErrors.category = "Chọn loại chi.";
-  if (quantity < 1) fieldErrors.quantity = "Số lượng ít nhất là 1.";
+  if (quantity === null || quantity < 1 || quantity > MAX_AMOUNT) fieldErrors.quantity = "Nhập số nguyên từ 1 trở lên.";
   if (unitPrice === null || unitPrice < 0) fieldErrors.unitPrice = "Nhập đơn giá hợp lệ.";
+  else if (quantity && quantity * unitPrice > MAX_AMOUNT) fieldErrors.unitPrice = "Tổng tiền quá lớn.";
   if (!payer || !ctx.members.some((m) => m.id === payer)) fieldErrors.payerMemberId = "Chọn người đã ứng tiền.";
   if (!sessionId) fieldErrors.sessionId = "Chọn buổi mà khoản chi này thuộc về.";
   else if (!ctx.sessions.some((s) => s.id === sessionId)) fieldErrors.sessionId = "Buổi không thuộc tháng này.";
@@ -199,8 +215,8 @@ export async function saveExpense(slug: string, ym: string, _: ActionState, form
     return { fieldErrors: { sessionId: "Buổi đã huỷ, không ghi chi vào buổi này." } };
   }
 
-  const amount = quantity * unitPrice!;
-  const values = { monthId: ctx.month.id, sessionId, purchasedOn, title, category, quantity, unitPrice: unitPrice!, amount, payerMemberId: payer };
+  const amount = quantity! * unitPrice!;
+  const values = { monthId: ctx.month.id, sessionId, purchasedOn, title, category, quantity: quantity!, unitPrice: unitPrice!, amount, payerMemberId: payer };
   const db = await getDb();
   if (existing) await db.update(schema.expenses).set(values).where(eq(schema.expenses.id, existing.id));
   else await db.insert(schema.expenses).values(values);
@@ -220,30 +236,4 @@ export async function deleteExpense(slug: string, ym: string, expenseId: string,
   await logActivity(ctx.group.id, actorName(viewer), "expense.delete", `${existing.title} · ${existing.amount}`);
   await flash("Đã xoá khoản chi.");
   redirect(existing.sessionId ? `/g/${slug}/s/${existing.sessionId}` : `/g/${slug}/m/${ym}/sessions`);
-}
-
-// ---------- Fees ----------
-
-/** Host records what a member paid for a session. 0 removes the record. */
-export async function confirmFee(slug: string, sessionId: string, _: ActionState, formData: FormData): Promise<ActionState> {
-  const access = await hostMonth(slug, formStr(formData, "ym"));
-  if (!access.ok) return { error: access.error };
-  const { ctx, viewer } = access;
-  const session = ctx.sessions.find((s) => s.id === sessionId);
-  if (!session) return { error: "Không tìm thấy buổi." };
-  const memberId = formStr(formData, "memberId");
-  if (!session.attendeeIds.includes(memberId)) return { error: "Người này không có mặt buổi đó." };
-  const amount = formMoney(formData, "amount") ?? 0;
-  const db = await getDb();
-  const where = and(eq(schema.feePayments.sessionId, sessionId), eq(schema.feePayments.memberId, memberId));
-  if (amount <= 0) {
-    await db.delete(schema.feePayments).where(where);
-    return { success: "Đã bỏ khoản phí này." };
-  }
-  const [row] = await db.select().from(schema.feePayments).where(where).limit(1);
-  if (row) await db.update(schema.feePayments).set({ amount, status: "confirmed" }).where(eq(schema.feePayments.id, row.id));
-  else await db.insert(schema.feePayments).values({ monthId: ctx.month.id, sessionId, memberId, amount, status: "confirmed" });
-  const name = ctx.memberById.get(memberId)?.name ?? "";
-  await logActivity(ctx.group.id, actorName(viewer), "fee.confirm", `${name} · ${session.playDate}`);
-  return { success: "Đã ghi nhận phí." };
 }

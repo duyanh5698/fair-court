@@ -1,7 +1,7 @@
 /** Two big buttons for choosing Nam or Nữ */
 export function GenderPicker({ defaultValue = "nam" }: { defaultValue?: string }) {
   return (
-    <fieldset className="grid gap-1.5">
+    <fieldset className="grid grid-cols-1 gap-1.5">
       <legend className="mb-1.5 text-sm font-semibold">Giới tính</legend>
       <div className="grid grid-cols-2 gap-2">
         {[

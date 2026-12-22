@@ -79,6 +79,8 @@ export async function findMonthById(id: string): Promise<MonthRow | null> {
 }
 
 export async function findSession(id: string): Promise<SessionRow | null> {
+  // Postgres rejects anything else in a uuid column: a mistyped address is "not found", not an error
+  if (!/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(id)) return null;
   const db = await getDb();
   const [row] = await db.select().from(schema.sessions).where(eq(schema.sessions.id, id)).limit(1);
   return row ?? null;
@@ -178,20 +180,6 @@ export async function loadMonthBySlugAndYm(slug: string, year: number, month: nu
   return loadMonth(group, monthRow);
 }
 
-export async function loadMonthForSession(sessionId: string) {
-  const session = await findSession(sessionId);
-  if (!session) return null;
-  const monthRow = await findMonthById(session.monthId);
-  if (!monthRow) return null;
-  const [group] = await (await getDb())
-    .select()
-    .from(schema.groups)
-    .where(eq(schema.groups.id, monthRow.groupId))
-    .limit(1);
-  if (!group) return null;
-  return loadMonth(group, monthRow);
-}
-
 export type GroupQrScope = {
   months: { id: string; hostMemberId: string | null }[];
   sessions: { id: string; monthId: string; hostMemberId: string | null; attendeeIds: string[] }[];
@@ -251,36 +239,31 @@ export type GroupSummary = {
   memberCount: number;
   monthCount: number;
   openMonths: number;
-  /** Total cost over every month of the group (shown on the home cards) */
-  totalCost: number;
-  totalFee: number;
+  /** Total cost over every month of the group (shown on the home cards); null when the viewer may not see it */
+  totalCost: number | null;
   /** Most recent month, for the "đang mở" line on the card */
   latest: { year: number; month: number; status: string } | null;
 };
 
 /** Per-group totals for the home page. Small app: one pass per month is fine. */
-export async function summarizeGroups(groups: GroupRow[]): Promise<Map<string, GroupSummary>> {
+/** `canSeeMoney` decides per group whether its total is worked out; without it the total stays null. */
+export async function summarizeGroups(groups: GroupRow[], canSeeMoney: (group: GroupRow) => Promise<boolean> | boolean): Promise<Map<string, GroupSummary>> {
   const result = new Map<string, GroupSummary>();
   for (const group of groups) {
     const members = await listMembers(group.id);
     const months = await listMonths(group.id);
-    let totalCost = 0;
-    let totalFee = 0;
-    let openMonths = 0;
-    for (const m of months) {
-      const ctx = await loadMonth(group, m);
-      totalCost += ctx.ledger.totals.totalCost;
-      totalFee += ctx.ledger.totals.totalFee;
-      if (m.status === "open") openMonths++;
+    let totalCost: number | null = null;
+    if (await canSeeMoney(group)) {
+      totalCost = 0;
+      for (const m of months) totalCost += (await loadMonth(group, m)).ledger.totals.totalCost;
     }
     const last = months[0];
     result.set(group.id, {
       group,
       memberCount: members.filter((m) => m.active).length,
       monthCount: months.length,
-      openMonths,
+      openMonths: months.filter((m) => m.status === "open").length,
       totalCost,
-      totalFee,
       latest: last ? { year: last.year, month: last.month, status: last.status } : null,
     });
   }

@@ -22,25 +22,3 @@ export function MoneyAmount({ amount, signed = false, className }: MoneyAmountPr
     </span>
   );
 }
-
-export function balanceVerdict(amount: number): string {
-  if (amount > 0) return "Nhận lại";
-  if (amount < 0) return "Đóng thêm";
-  return "Đã đủ";
-}
-
-export function BalanceVerdict({ amount, className }: { amount: number; className?: string }) {
-  return (
-    <span
-      className={cn(
-        "text-sm whitespace-nowrap",
-        amount > 0 && "text-positive",
-        amount < 0 && "text-negative",
-        amount === 0 && "text-muted-foreground",
-        className,
-      )}
-    >
-      {balanceVerdict(amount)}
-    </span>
-  );
-}

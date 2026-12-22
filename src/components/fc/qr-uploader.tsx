@@ -38,7 +38,7 @@ export function QrUploader({ title, memberId, kind, action, removeAction, hasIma
   }
 
   return (
-    <div className="grid gap-3 rounded-2xl border bg-background p-4">
+    <div className="grid grid-cols-1 gap-3 rounded-2xl border bg-background p-4">
       <p className="font-semibold">{title}</p>
       <p className="text-xs text-muted-foreground">{hasImage ? "Đã có ảnh QR. Tải ảnh mới để thay." : "Chưa có ảnh QR."}</p>
       <Input type="file" accept="image/png,image/jpeg,image/webp" onChange={(e) => onPick(e.target.files?.[0])} aria-label={`Chọn ảnh ${title}`} />

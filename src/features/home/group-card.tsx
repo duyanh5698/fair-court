@@ -53,9 +53,9 @@ function CardBody({ summary, arrow = false }: { summary: GroupSummary; arrow?: b
           <span>{openMonths > 0 ? `${openMonths} tháng mở` : ""}</span>
         </div>
         <div className="flex items-center justify-between border-t border-white/25 pt-3 text-sm">
-          <span className="text-white/80">Tổng chi các tháng</span>
+          <span className="text-white/80">{totalCost === null ? "Nhập mã nhóm để xem" : "Tổng chi các tháng"}</span>
           <span className="flex items-center gap-2 font-bold">
-            {formatVND(totalCost)}
+            {totalCost === null ? null : formatVND(totalCost)}
             {arrow ? <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" aria-hidden /> : null}
           </span>
         </div>

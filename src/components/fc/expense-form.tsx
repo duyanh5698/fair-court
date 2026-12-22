@@ -29,7 +29,7 @@ export function ExpenseForm({ slug, ym, members, sessions, defaults, canDelete }
     .filter((s) => s.status !== "cancelled" || s.id === defaults.sessionId)
     .map((s) => ({ value: s.id, label: s.courtName ? `${sessionWhen(s)} · ${s.courtName}` : sessionWhen(s) }));
   return (
-    <div className="grid gap-6">
+    <div className="grid grid-cols-1 gap-6">
       <FcForm action={saveExpense.bind(null, slug, ym)} closePopup submitLabel={defaults.id ? "Lưu khoản chi" : "Thêm khoản chi"} pendingLabel="Đang lưu…">
         {defaults.id ? <input type="hidden" name="id" value={defaults.id} /> : null}
         <div className="grid gap-4 sm:grid-cols-2">

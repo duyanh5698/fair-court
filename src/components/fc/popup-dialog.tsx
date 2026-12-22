@@ -1,16 +1,24 @@
 "use client";
 
-import { createContext, useContext, useState } from "react";
+import { createContext, useContext, useRef, useState } from "react";
 import { Dialog as RadixDialog } from "radix-ui";
 import { X } from "lucide-react";
 
+import { useBackGuard } from "@/hooks/use-back-guard";
+import { notifyError } from "@/lib/notify";
 import { cn } from "@/lib/utils";
 
 const PopupCloseContext = createContext<(() => void) | null>(null);
+const PopupDirtyContext = createContext<() => void>(() => {});
 
 /** Closes the popup around the caller; null when there is none. */
 export function usePopupClose() {
   return useContext(PopupCloseContext);
+}
+
+/** For controls that are not native inputs: tells the popup around them that something was entered. */
+export function usePopupDirty() {
+  return useContext(PopupDirtyContext);
 }
 
 /**
@@ -33,12 +41,32 @@ export function PopupDialog({
   children: React.ReactNode;
 }) {
   const [open, setOpen] = useState(false);
+  // Something was typed: a stray tap outside, Escape or Back must not throw it away. The close button still does.
+  const dirty = useRef(false);
+  const [markDirty] = useState(() => () => {
+    dirty.current = true;
+  });
+  const keepIfDirty = (event: Event) => {
+    if (dirty.current) event.preventDefault();
+  };
+  // On phones Back is how people close a sheet
+  useBackGuard(open, () => {
+    if (dirty.current) {
+      notifyError("Bạn chưa lưu. Bấm nút X nếu muốn bỏ.");
+      return false;
+    }
+    setOpen(false);
+    return true;
+  });
   return (
     <RadixDialog.Root open={open} onOpenChange={setOpen}>
       <RadixDialog.Trigger asChild>{trigger}</RadixDialog.Trigger>
       <RadixDialog.Portal>
         <RadixDialog.Overlay className="fixed inset-0 z-50 bg-black/40 duration-200 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0" />
         <RadixDialog.Content
+          onOpenAutoFocus={() => { dirty.current = false; }}
+          onInteractOutside={keepIfDirty}
+          onEscapeKeyDown={keepIfDirty}
           {...(description ? {} : { "aria-describedby": undefined })}
           className={cn(
             "fixed inset-x-0 bottom-0 z-50 flex max-h-[92dvh] flex-col overflow-hidden rounded-t-3xl bg-card text-card-foreground shadow-xl duration-200 outline-none",
@@ -58,8 +86,10 @@ export function PopupDialog({
             </RadixDialog.Close>
           </div>
           {description ? <RadixDialog.Description className="sr-only">{description}</RadixDialog.Description> : null}
-          <div className="min-h-0 overflow-y-auto overscroll-contain p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:p-6">
-            <PopupCloseContext.Provider value={() => setOpen(false)}>{children}</PopupCloseContext.Provider>
+          <div onChange={markDirty} className="min-h-0 overflow-y-auto overscroll-contain p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:p-6">
+            <PopupDirtyContext.Provider value={markDirty}>
+              <PopupCloseContext.Provider value={() => setOpen(false)}>{children}</PopupCloseContext.Provider>
+            </PopupDirtyContext.Provider>
           </div>
         </RadixDialog.Content>
       </RadixDialog.Portal>

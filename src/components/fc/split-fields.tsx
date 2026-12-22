@@ -15,9 +15,13 @@ export function SplitFields({ defaultMode = "equal", defaultPrice, defaultMale, 
   const [mode, setMode] = useState<"equal" | "gender" | "total">(defaultMode);
   // A "total" session stores 0 as its fees: leave the price fields empty instead of offering 0 đ
   const priceText = (fee?: number) => (fee === undefined || defaultMode === "total" ? "" : String(fee));
+  // Kept here so a price survives switching to another way and back
+  const [price, setPrice] = useState(() => priceText(defaultPrice));
+  const [male, setMale] = useState(() => priceText(defaultMale));
+  const [female, setFemale] = useState(() => priceText(defaultFemale));
   return (
-    <div className="grid gap-4">
-      <fieldset className="grid gap-1.5">
+    <div className="grid grid-cols-1 gap-4">
+      <fieldset className="grid grid-cols-1 gap-1.5">
         <legend className="mb-1.5 text-sm font-semibold">Cách chia tiền</legend>
         <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,11rem),1fr))] gap-2">
           {[
@@ -43,11 +47,11 @@ export function SplitFields({ defaultMode = "equal", defaultPrice, defaultMale, 
         </div>
       </fieldset>
       {mode === "total" ? null : mode === "equal" ? (
-        <TextField name="price" label="Tiền mỗi người mỗi buổi" defaultValue={priceText(defaultPrice)} placeholder="Ví dụ: 40k" />
+        <TextField name="price" label="Tiền mỗi người mỗi buổi" value={price} onChange={(e) => setPrice(e.target.value)} placeholder="Ví dụ: 40k" />
       ) : (
         <div className="grid gap-4 sm:grid-cols-2">
-          <TextField name="maleFee" label="Tiền mỗi bạn nam mỗi buổi" defaultValue={priceText(defaultMale)} placeholder="Ví dụ: 40k" />
-          <TextField name="femaleFee" label="Tiền mỗi bạn nữ mỗi buổi" defaultValue={priceText(defaultFemale)} placeholder="Ví dụ: 30k" />
+          <TextField name="maleFee" label="Tiền mỗi bạn nam mỗi buổi" value={male} onChange={(e) => setMale(e.target.value)} placeholder="Ví dụ: 40k" />
+          <TextField name="femaleFee" label="Tiền mỗi bạn nữ mỗi buổi" value={female} onChange={(e) => setFemale(e.target.value)} placeholder="Ví dụ: 30k" />
         </div>
       )}
     </div>

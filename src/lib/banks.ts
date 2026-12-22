@@ -80,30 +80,3 @@ export const BANKS = [
   { code: "KBHN", shortName: "KookminHN", name: "Ngân hàng Kookmin - Chi nhánh Hà Nội" },
   { code: "KBHCM", shortName: "KookminHCM", name: "Ngân hàng Kookmin - Chi nhánh Thành phố Hồ Chí Minh" },
 ] as const;
-
-export type Bank = (typeof BANKS)[number];
-
-export function findBank(code: string | null | undefined): Bank | undefined {
-  if (!code) return undefined;
-  const upper = code.toUpperCase();
-  return BANKS.find((b) => b.code === upper);
-}
-
-export type BankFields = { bankCode: string | null; bankAccount: string | null; bankHolder: string | null };
-
-/** Reads and checks bankCode / bankAccount / bankHolder from a member or "my QR" form. */
-export function parseBankFields(formData: FormData): { fields: BankFields } | { fieldErrors: Record<string, string> } {
-  const rawCode = String(formData.get("bankCode") ?? "").trim().toUpperCase();
-  const bankAccount = String(formData.get("bankAccount") ?? "").replace(/[\s.-]/g, "").slice(0, 30) || null;
-  const bankHolder = String(formData.get("bankHolder") ?? "").trim().replace(/\s+/g, " ").toUpperCase().slice(0, 60) || null;
-
-  const fieldErrors: Record<string, string> = {};
-  if (rawCode && !findBank(rawCode)) fieldErrors.bankCode = "Chọn ngân hàng trong danh sách.";
-  if (bankAccount && !/^[0-9A-Za-z]{4,30}$/.test(bankAccount)) fieldErrors.bankAccount = "Số tài khoản chỉ gồm chữ số.";
-  // VietQR needs both, so half-filled details would only show a broken code
-  if (bankAccount && !rawCode) fieldErrors.bankCode = "Chọn ngân hàng của số tài khoản này.";
-  if (rawCode && !bankAccount) fieldErrors.bankAccount = "Nhập số tài khoản.";
-  if (Object.keys(fieldErrors).length > 0) return { fieldErrors };
-
-  return { fields: { bankCode: rawCode || null, bankAccount, bankHolder } };
-}

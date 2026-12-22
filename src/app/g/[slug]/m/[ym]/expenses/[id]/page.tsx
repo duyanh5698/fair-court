@@ -17,7 +17,7 @@ export default async function EditExpensePage({ params }: { params: Promise<{ sl
   if (!expense) notFound();
   const editable = canWriteMonth(viewer, ctx.month.status);
   return (
-    <div className="grid gap-6">
+    <div className="grid grid-cols-1 gap-6">
       <PageHeader
         backHref={expense.sessionId ? `/g/${slug}/s/${expense.sessionId}` : `/g/${slug}/m/${ym}/sessions`}
         backLabel="Về buổi chơi"

@@ -19,7 +19,7 @@ export default async function SessionMoneyPage({ params }: { params: Promise<{ s
   const { days, totals } = ctx.ledger;
   const sessionById = new Map(ctx.sessions.map((s) => [s.id, s]));
   return (
-    <div className="grid gap-6">
+    <div className="grid grid-cols-1 gap-6">
       <PageHeader context={`${ctx.group.name} · ${monthTitle(ctx.month.year, ctx.month.month)}`} title="Tiền từng buổi" tabs={<MonthTabs />} />
 
       {days.length === 0 ? (
@@ -30,14 +30,14 @@ export default async function SessionMoneyPage({ params }: { params: Promise<{ s
       ) : (
         <>
         {/* Phones: one card per session instead of a table that scrolls sideways */}
-        <ul className="grid gap-3 @2xl:hidden">
+        <ul className="grid grid-cols-1 gap-3 @2xl:hidden">
           {[...days].reverse().map((d) => {
             const s = sessionById.get(d.sessionId)!;
             return (
               <li key={d.sessionId}>
-                <Link href={`/g/${slug}/s/${d.sessionId}`} className="tabular grid gap-3 rounded-2xl bg-card p-4 text-sm transition-colors hover:bg-brand-soft focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none dark:border">
+                <Link href={`/g/${slug}/s/${d.sessionId}`} className="tabular grid grid-cols-1 gap-3 rounded-2xl bg-card p-4 text-sm transition-colors hover:bg-brand-soft focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none dark:border">
                   <div>
-                    <p className="text-lg font-bold">
+                    <p className="text-lg font-bold wrap-anywhere">
                       {sessionWhen(s)}
                       {s.courtName ? <span className="font-normal text-muted-foreground"> · {s.courtName}</span> : null}
                     </p>
@@ -62,7 +62,7 @@ export default async function SessionMoneyPage({ params }: { params: Promise<{ s
           </li>
         </ul>
         <Card className="hidden p-0 sm:p-0 @2xl:block">
-          <div className="overflow-x-auto">
+          <div tabIndex={0} role="region" aria-label="Tiền từng buổi" className="overflow-x-auto focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
             <table className="w-full min-w-[640px] text-sm">
               <thead className="text-left text-muted-foreground">
                 <tr>

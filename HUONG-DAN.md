@@ -80,7 +80,7 @@ Buổi mới có trạng thái **Dự kiến**. Sau khi chơi, host đổi thàn
 Muốn đổi cách chia hoặc số tiền của một buổi: mở buổi, bấm **Sửa buổi** ở đầu trang, chỉnh rồi bấm **Lưu buổi**. Nút **Xoá buổi** cũng ở đây.
 
 ### Điểm danh (host)
-Mở buổi, tick những người có mặt (hoặc bấm **Chọn tất cả**), rồi bấm **Lưu điểm danh**. Còn chữ **Chưa lưu** nghĩa là thay đổi chưa được ghi. Buổi không có ai thì không tính tiền sân.
+Mở buổi, tick những người có mặt (hoặc bấm **Chọn tất cả**), rồi bấm **Lưu điểm danh**. Còn chữ **Chưa lưu** nghĩa là thay đổi chưa được ghi. Rời trang lúc này thì app sẽ hỏi lại. Hai host cùng điểm danh một buổi thì phần tick của cả hai đều được giữ. Buổi không có ai thì không tính tiền sân.
 
 ### Xem một buổi
 Trang chi tiết buổi cho biết:
@@ -90,7 +90,7 @@ Trang chi tiết buổi cho biết:
 - **Khoản chi của buổi**, và **host** cùng QR để mọi người chuyển tiền.
 
 ### Thêm chi phí ngay trong buổi (host)
-Trong trang buổi, bấm **Thêm chi** ở khung **Khoản chi của buổi**. Form hiện lên ngay trên trang, không chuyển sang trang khác. Điền xong bấm lưu, popup tự đóng.
+Trong trang buổi, bấm **Thêm chi** ở khung **Khoản chi của buổi**. Form hiện lên ngay trên trang, không chuyển sang trang khác. Điền xong bấm lưu, popup tự đóng. Đã nhập dở thì chỉ nút **X** mới bỏ và đóng popup.
 
 ---
 
@@ -167,6 +167,8 @@ Xuất Excel một tháng: đường dẫn `/g/<tên-nhóm>/m/<năm-tháng>/expo
 **Bấm nút mà chỉ thấy "Bạn đang chỉ xem"?** Bấm **Vào chế độ host** và nhập mã host.
 
 **Đã nhập mã host, sao vẫn thấy thông báo?** Kiểm tra banner "Bạn đang ở chế độ host" ở đầu trang nhóm. Nếu tháng đã khoá, không ai sửa được, kể cả host.
+
+**Nhập sai mã 10 lần?** Đợi 10 phút rồi thử lại.
 
 **Quên mã nhóm hoặc mã host?** Hỏi admin hoặc host. Đổi mã ở **Quản lý nhóm**.
 

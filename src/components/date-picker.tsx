@@ -4,6 +4,7 @@ import { useState } from "react";
 import { CalendarDays } from "lucide-react";
 import { vi } from "react-day-picker/locale";
 
+import { usePopupDirty } from "@/components/fc/popup-dialog";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { dayLabel, todayInVietnam } from "@/lib/dates";
@@ -26,23 +27,22 @@ type DatePickerProps = {
   /** Form field name; the value is submitted as YYYY-MM-DD */
   name: string;
   defaultValue: string;
-  /** Trip days are emphasised and offered as a shortcut */
-  tripStart?: string;
-  tripEnd?: string;
   invalid?: boolean;
   describedBy?: string;
   onChange?: (iso: string) => void;
 };
 
-export function DatePicker({ id, name, defaultValue, tripStart, tripEnd, invalid, describedBy, onChange }: DatePickerProps) {
+export function DatePicker({ id, name, defaultValue, invalid, describedBy, onChange }: DatePickerProps) {
   const [value, setValue] = useState(defaultValue);
   const [open, setOpen] = useState(false);
+  const markDirty = usePopupDirty();
   const selected = value ? fromIso(value) : undefined;
   const today = todayInVietnam();
 
   function pick(iso: string) {
     setValue(iso);
     onChange?.(iso);
+    markDirty();
     setOpen(false);
   }
 
@@ -68,6 +68,7 @@ export function DatePicker({ id, name, defaultValue, tripStart, tripEnd, invalid
           </button>
         </PopoverTrigger>
         <PopoverContent
+          aria-label="Chọn ngày"
           align="start"
           collisionPadding={12}
           className="max-h-(--radix-popover-content-available-height) w-auto gap-0 overflow-y-auto overscroll-contain p-0"
@@ -77,20 +78,9 @@ export function DatePicker({ id, name, defaultValue, tripStart, tripEnd, invalid
             locale={vi}
             weekStartsOn={1}
             selected={selected}
-            defaultMonth={selected ?? (tripStart ? fromIso(tripStart) : undefined)}
+            defaultMonth={selected}
             onSelect={(date) => date && pick(toIso(date))}
-            // Trip days form one mint band (rounded at its ends and at week edges); the pick is a green dot
-            modifiers={
-              tripStart && tripEnd && tripStart <= tripEnd
-                ? { trip: { from: fromIso(tripStart), to: fromIso(tripEnd) }, tripStart: fromIso(tripStart), tripEnd: fromIso(tripEnd) }
-                : undefined
-            }
-            modifiersClassNames={{
-              trip: "rounded-none bg-brand-soft first:rounded-l-full last:rounded-r-full [&_button]:font-semibold [&_button]:text-foreground",
-              tripStart: "rounded-l-full",
-              tripEnd: "rounded-r-full",
-            }}
-            className="p-3 [--cell-radius:9999px] [&_td_button]:rounded-full [--cell-size:--spacing(11)] md:[--cell-size:--spacing(9)] [@media(max-height:960px)]:[--cell-size:--spacing(9)] [@media(max-height:640px)]:p-2"
+            className="p-3 [--cell-radius:9999px] [&_td_button]:rounded-full [--cell-size:--spacing(11)] md:[--cell-size:--spacing(9)] [@media(max-height:760px)]:[--cell-size:--spacing(9)] [@media(max-width:359px)]:[--cell-size:--spacing(9)] [@media(max-height:640px)]:p-2"
             classNames={{
               caption_label: "text-base font-semibold capitalize",
               // Today as a green ring around the number rather than a grey cell
@@ -105,15 +95,6 @@ export function DatePicker({ id, name, defaultValue, tripStart, tripEnd, invalid
             >
               Hôm nay
             </button>
-            {tripStart && tripStart !== today && (
-              <button
-                type="button"
-                onClick={() => pick(tripStart)}
-                className="min-h-10 rounded-md px-3 text-sm font-medium transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-              >
-                Ngày đầu chuyến
-              </button>
-            )}
           </div>
         </PopoverContent>
       </Popover>

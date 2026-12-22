@@ -4,7 +4,7 @@ import { eq } from "drizzle-orm";
 import { redirect } from "next/navigation";
 
 import { getDb, schema } from "@/db";
-import { allowAttempt, getDeviceId, grantGroupPass, grantHostPass, revokeHostPass, verifyPinHash } from "@/server/auth";
+import { grantGroupPass, grantHostPass, openAttempt, revokeHostPass, TOO_MANY_ATTEMPTS, verifyPinHash } from "@/server/auth";
 import { findGroupBySlug } from "@/server/data";
 import { requireGroupWrite } from "@/server/access";
 import { logActivity } from "@/server/log";
@@ -23,9 +23,12 @@ export async function enterGroup(slug: string, _: ActionState, formData: FormDat
   if (!group) return { error: "Không tìm thấy nhóm." };
   const pin = formStr(formData, "pin");
   if (!isPin(pin)) return { fieldErrors: { pin: "Nhập đủ 6 số." } };
-  const device = (await getDeviceId()) ?? "anon";
-  if (!allowAttempt(`pin:${device}:${group.id}`)) return { error: "Nhập sai nhiều lần. Thử lại sau một phút." };
-  if (!verifyPinHash(pin, group.pinHash)) return { fieldErrors: { pin: "Mã nhóm chưa đúng." } };
+  const attempt = await openAttempt(`pin:${group.id}`);
+  if (!attempt) return { error: TOO_MANY_ATTEMPTS };
+  if (!verifyPinHash(pin, group.pinHash)) {
+    attempt.fail();
+    return { fieldErrors: { pin: "Mã nhóm chưa đúng." } };
+  }
   await grantGroupPass(group.id, group.pinHash);
   redirect(`/g/${slug}`);
 }
@@ -36,9 +39,12 @@ export async function enterHostPin(slug: string, _: ActionState, formData: FormD
   if (!group) return { error: "Không tìm thấy nhóm." };
   const pin = formStr(formData, "hostPin");
   if (!isPin(pin)) return { fieldErrors: { hostPin: "Nhập đủ 6 số." } };
-  const device = (await getDeviceId()) ?? "anon";
-  if (!allowAttempt(`host:${device}:${group.id}`)) return { error: "Nhập sai nhiều lần. Thử lại sau một phút." };
-  if (!verifyPinHash(pin, group.hostPinHash)) return { fieldErrors: { hostPin: "Mã host chưa đúng." } };
+  const attempt = await openAttempt(`host:${group.id}`);
+  if (!attempt) return { error: TOO_MANY_ATTEMPTS };
+  if (!verifyPinHash(pin, group.hostPinHash)) {
+    attempt.fail();
+    return { fieldErrors: { hostPin: "Mã host chưa đúng." } };
+  }
   await grantHostPass(group.id, group.hostPinHash);
   await flash("Đã vào chế độ host. Bạn có thể ghi và sửa mọi thứ trên máy này.");
   redirect(`/g/${slug}`);
@@ -87,7 +93,8 @@ export async function updateMember(_: ActionState, formData: FormData): Promise<
   const memberId = formStr(formData, "memberId");
   const member = members.find((m) => m.id === memberId);
   if (!member) return { error: "Không tìm thấy thành viên." };
-  const name = formStr(formData, "name") || member.name;
+  const name = formStr(formData, "name");
+  if (!name) return { fieldErrors: { name: "Nhập họ tên." } };
   const gender = formStr(formData, "gender") || member.gender;
   if (!GENDERS.includes(gender as (typeof GENDERS)[number])) return { fieldErrors: { gender: "Chọn giới tính." } };
   if (members.some((m) => m.id !== memberId && m.name.toLowerCase() === name.toLowerCase())) {
@@ -117,7 +124,15 @@ export async function saveBankAccount(slug: string, _: ActionState, formData: Fo
   const bankHolder = formStr(formData, "bankHolder") || null;
   if (bankCode && !BANKS.some((b) => b.code === bankCode)) return { fieldErrors: { bankCode: "Chọn ngân hàng trong danh sách." } };
   if (bankAccount && !/^\d{6,20}$/.test(bankAccount)) return { fieldErrors: { bankAccount: "Số tài khoản chỉ gồm số (6–20 chữ số)." } };
+  // Transfers need both; emptying the number of a saved account removes the account
+  if (bankAccount && !bankCode) return { fieldErrors: { bankCode: "Chọn ngân hàng của số tài khoản này." } };
+  if (!bankAccount && !member.bankAccount) return { fieldErrors: { bankAccount: "Nhập số tài khoản." } };
   const db = await getDb();
+  if (!bankAccount) {
+    await db.update(schema.members).set({ bankCode: null, bankAccount: null, bankHolder: null }).where(eq(schema.members.id, memberId));
+    await logActivity(group.id, viewer.admin ? "Admin" : "Host", "member.bank", member.name);
+    return { success: `Đã xoá tài khoản của ${member.name}.` };
+  }
   await db.update(schema.members).set({ bankCode, bankAccount, bankHolder }).where(eq(schema.members.id, memberId));
   await logActivity(group.id, viewer.admin ? "Admin" : "Host", "member.bank", member.name);
   return { success: `Đã lưu tài khoản của ${member.name}.` };

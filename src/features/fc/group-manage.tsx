@@ -8,6 +8,7 @@ import { SubmitButton } from "@/components/form-parts";
 import { setMonthLock, updateGroupPins, updateMonthSettings } from "@/server/actions/admin";
 import { CreateMonthDialog } from "@/features/fc/create-month-dialog";
 import type { MemberRow, MonthRow } from "@/server/data";
+import { todayInVietnam } from "@/lib/dates";
 import { SHORTFALL_LABEL } from "@/lib/fc-format";
 import { monthTitle } from "@/lib/form";
 import { formatVND } from "@/lib/money";
@@ -26,24 +27,24 @@ export function GroupManage({
   /** Inside a popup: no page heading, no outer width limit */
   bare?: boolean;
 }) {
-  const now = new Date();
+  const [thisYear, thisMonth] = todayInVietnam().split("-").map(Number);
   const createMonth = (
     <CreateMonthDialog>
-      <MonthCreateForm slug={slug} year={now.getFullYear()} month={now.getMonth() + 1} />
+      <MonthCreateForm slug={slug} year={thisYear} month={thisMonth} />
     </CreateMonthDialog>
   );
   return (
-    <div className={bare ? "grid gap-6" : "grid gap-6"}>
+    <div className={bare ? "grid grid-cols-1 gap-6" : "grid grid-cols-1 gap-6"}>
       {bare ? <div className="flex justify-end">{createMonth}</div> : <PageHeader context={groupName} title="Quản lý nhóm" actions={createMonth} />}
 
       <Card className={bare ? "border-border" : undefined}>
         <SectionTitle>Các tháng</SectionTitle>
         {months.length === 0 ? <p className="text-muted-foreground">Chưa có tháng nào. Bấm “Tạo tháng mới” ở trên cùng.</p> : null}
-        <ul className="grid gap-4">
+        <ul className="grid grid-cols-1 gap-4">
           {months.map((m) => (
             <li key={m.id} className="rounded-2xl border bg-background p-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <Link href={`/g/${slug}/m/${m.year}-${String(m.month).padStart(2, "0")}`} className="font-heading text-lg font-bold underline-offset-4 hover:underline">
+                <Link href={`/g/${slug}/m/${m.year}-${String(m.month).padStart(2, "0")}`} className="inline-flex min-h-11 items-center font-heading text-lg font-bold underline-offset-4 hover:underline">
                   {monthTitle(m.year, m.month)}
                 </Link>
                 <div className="flex items-center gap-3">
@@ -59,7 +60,7 @@ export function GroupManage({
                 giá sân mặc định {formatVND(m.courtFeeDefault)} · {SHORTFALL_LABEL[m.shortfallMode]}
               </p>
               <details className="mt-3">
-                <summary className="cursor-pointer text-sm font-semibold text-primary">Sửa giá sân mặc định</summary>
+                <summary className="min-h-11 w-fit cursor-pointer content-center rounded-md text-sm font-semibold text-primary">Sửa giá sân mặc định</summary>
                 <div className="mt-3">
                   <FcForm action={updateMonthSettings} submitLabel="Lưu cài đặt tháng">
                     <input type="hidden" name="monthId" value={m.id} />
