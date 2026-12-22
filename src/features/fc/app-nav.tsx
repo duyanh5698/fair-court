@@ -15,7 +15,7 @@ import { groupNav } from "./nav";
 export type ShellViewer = { admin: boolean; hostPass: boolean };
 
 const footerItem =
-  "flex min-h-12 w-full items-center gap-3 rounded-[14px] px-4 text-left font-semibold text-muted-foreground transition-colors hover:bg-panel hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none";
+  "flex min-h-12 w-full items-center gap-3 rounded-lg px-4 text-left font-semibold text-muted-foreground transition-colors hover:bg-panel hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none";
 
 /** Desktop navigation (lg and up), same layout as trip-management's trip sidebar. */
 export function AppSidebar({ slug, groupName, viewer }: { slug: string; groupName: string; viewer: ShellViewer }) {
@@ -40,7 +40,7 @@ export function AppSidebar({ slug, groupName, viewer }: { slug: string; groupNam
       </p>
 
       <nav aria-label="Điều hướng nhóm" className="mt-3 shrink-0">
-        <Highlight controlledItems value={activeHref} className="inset-0 rounded-[14px] bg-primary shadow-brand-glow">
+        <Highlight controlledItems value={activeHref} className="inset-0 rounded-lg bg-primary shadow-brand-glow">
           <ul className="space-y-2">
             {items.map(({ label, href, icon: Icon, match }) => {
               const active = match(pathname);
@@ -50,7 +50,7 @@ export function AppSidebar({ slug, groupName, viewer }: { slug: string; groupNam
                     href={href}
                     aria-current={active ? "page" : undefined}
                     className={cn(
-                      "flex min-h-14 items-center gap-3.5 rounded-[14px] px-4 text-lg font-semibold transition-colors duration-300 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none",
+                      "flex min-h-14 items-center gap-3.5 rounded-lg px-4 text-lg font-semibold transition-colors duration-300 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none",
                       active ? "text-primary-foreground" : "text-muted-foreground hover:bg-panel hover:text-foreground",
                     )}
                   >
@@ -65,8 +65,8 @@ export function AppSidebar({ slug, groupName, viewer }: { slug: string; groupNam
       </nav>
 
       <div className="mt-auto space-y-1 pt-8">
-        <AccentPicker withLabel className="min-h-12 rounded-[14px] px-4 text-base font-semibold" />
-        <ThemeToggle withLabel className="min-h-12 rounded-[14px] px-4 text-base font-semibold" />
+        <AccentPicker withLabel className="min-h-12 rounded-lg px-4 text-base font-semibold" />
+        <ThemeToggle withLabel className="min-h-12 rounded-lg px-4 text-base font-semibold" />
         <ShellFooter slug={slug} viewer={viewer} className="flex" />
       </div>
     </aside>
@@ -80,9 +80,9 @@ export function AppBottomBar({ slug }: { slug: string }) {
   return (
     <nav
       aria-label="Điều hướng nhóm"
-      className="fixed inset-x-0 bottom-0 z-40 border-t bg-background/95 backdrop-blur lg:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 border-t bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden"
     >
-      <ul className="mx-auto grid max-w-xl grid-cols-4">
+      <ul className="mx-auto grid max-w-xl auto-cols-fr grid-flow-col">
         {items.map(({ label, href, icon: Icon, match }) => {
           const active = match(pathname);
           return (
@@ -91,7 +91,7 @@ export function AppBottomBar({ slug }: { slug: string }) {
                 href={href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "flex min-h-16 flex-col items-center justify-center gap-1 px-1 text-[11px] font-semibold",
+                  "flex min-h-16 flex-col items-center justify-center gap-1 px-1 text-xs font-semibold focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset",
                   active ? "text-primary" : "text-muted-foreground",
                 )}
               >

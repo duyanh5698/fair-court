@@ -28,7 +28,9 @@ const Toaster = ({ ...props }: ToasterProps) => {
           <Loader2Icon className="size-4 animate-spin" />
         ),
       }}
-      position="top-right"
+      // Away from the page's main actions, which sit at the top right; above the bottom navigation on phones
+      position="bottom-right"
+      mobileOffset={{ bottom: "calc(5rem + env(safe-area-inset-bottom))" }}
       richColors
       closeButton
       style={

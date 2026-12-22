@@ -98,8 +98,8 @@ export function PinCodeInput({ name, label, autoFocus, invalid, describedBy, onC
             fill(index, e.clipboardData.getData("text"));
           }}
           className={cn(
-            "aspect-square min-w-0 max-w-14 flex-1 rounded-[14px] border border-input bg-card text-center text-2xl font-bold tabular outline-none transition-colors",
-            "focus-visible:border-brand focus-visible:ring-3 focus-visible:ring-ring/40",
+            "aspect-square min-w-0 max-w-14 flex-1 rounded-lg border border-input bg-card text-center text-2xl font-bold tabular outline-none transition-colors",
+            "focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring",
             digit && "border-brand/60 bg-brand-soft/40",
             invalid && "border-destructive",
           )}

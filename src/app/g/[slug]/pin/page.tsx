@@ -1,8 +1,7 @@
 import { notFound, redirect } from "next/navigation";
 
 import { Card } from "@/components/fc/card";
-import { FcForm } from "@/components/fc/form";
-import { PinCodeInput } from "@/components/pin-code-input";
+import { FcForm, PinField } from "@/components/fc/form";
 import { getViewer } from "@/server/access";
 import { findGroupBySlug } from "@/server/data";
 import { enterGroup } from "@/server/actions/group";
@@ -23,7 +22,7 @@ export default async function PinPage({ params }: { params: Promise<{ slug: stri
         <p className="mt-2 text-muted-foreground">Nhập mã nhóm 6 số để xem các tháng, buổi chơi và tiền từng người.</p>
         <div className="mt-6">
           <FcForm action={enterGroup.bind(null, slug)} submitLabel="Vào xem" pendingLabel="Đang kiểm tra…">
-            <PinCodeInput name="pin" label="Mã nhóm" autoFocus />
+            <PinField name="pin" label="Mã nhóm" />
           </FcForm>
         </div>
       </Card>

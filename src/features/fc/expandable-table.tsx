@@ -20,7 +20,7 @@ export function ExpandableTable({ title, children }: { title: string; children: 
           Xem đầy đủ
         </Button>
       </div>
-      <div className="w-full max-w-full overflow-x-auto overscroll-x-contain rounded-[16px] border">{children}</div>
+      <div className="w-full max-w-full overflow-x-auto overscroll-x-contain rounded-2xl border">{children}</div>
 
       <RadixDialog.Root open={open} onOpenChange={setOpen}>
         <RadixDialog.Portal>
@@ -33,7 +33,7 @@ export function ExpandableTable({ title, children }: { title: string; children: 
               </RadixDialog.Close>
             </div>
             <RadixDialog.Description className="sr-only">Bảng thống kê đầy đủ, cuộn ngang và cuộn dọc để xem hết.</RadixDialog.Description>
-            <div className="min-h-0 flex-1 overflow-auto overscroll-contain rounded-[16px] border">{children}</div>
+            <div className="min-h-0 flex-1 overflow-auto overscroll-contain rounded-2xl border">{children}</div>
           </RadixDialog.Content>
         </RadixDialog.Portal>
       </RadixDialog.Root>

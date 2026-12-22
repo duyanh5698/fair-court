@@ -19,11 +19,11 @@ Fair Court giúp nhóm cầu lông biết **mỗi buổi tốn bao nhiêu tiền
 
 ## 2. Vào nhóm
 
-**Xem:** mở đường dẫn nhóm, nhập **mã nhóm**. Vào được là xem được.
+**Xem:** mở đường dẫn nhóm, nhập **mã nhóm** 6 số. Đủ 6 số là tự vào.
 
 **Làm host:**
 1. Ở thanh bên (máy tính) hoặc menu ⋮ (điện thoại), bấm **Vào chế độ host**.
-2. Nhập **mã host** 6 số, bấm **Vào host**.
+2. Nhập **mã host** 6 số. Đủ 6 số là tự vào, không cần bấm nút.
 3. Trang nhóm hiện thông báo **"Bạn đang ở chế độ host"**.
 
 Thoát: bấm **Thoát chế độ host** ở thanh bên hoặc menu ⋮.
@@ -54,30 +54,31 @@ Cách chia tiền và số tiền **không đặt ở tháng mà đặt ở từ
 | Tab | Xem gì |
 |---|---|
 | **Tổng quan** | Bảng thống kê: mỗi cột một buổi, ai có mặt buổi nào, tổng số buổi và tiền phải đóng của từng người. |
-| **Buổi chơi** | Danh sách các buổi. Host thêm buổi mới ở cuối trang. |
-| **Tiền từng buổi** | Mỗi dòng một buổi: có bao nhiêu người, tổng chi buổi, mỗi người phải đóng bao nhiêu, và buổi đó thu được bao nhiêu. |
+| **Buổi chơi** | Danh sách các buổi. Host bấm **+ Thêm buổi** ở đầu trang. |
+| **Tiền từng buổi** | Mỗi dòng một buổi (trên điện thoại là một thẻ): có bao nhiêu người, tổng chi buổi, mỗi người phải đóng bao nhiêu, và buổi đó thu được bao nhiêu. |
 
 ---
 
 ## 5. Buổi chơi
 
 ### Thêm buổi (host)
-Vào tab **Buổi chơi**, ở cuối trang điền:
-- **Ngày chơi**: chọn trên lịch.
+Vào tab **Buổi chơi**, bấm **+ Thêm buổi**, rồi điền trong popup:
+- **Ngày chơi**: mặc định là hôm nay nếu đang ở tháng này.
 - **Tên sân**: không bắt buộc.
 - **Giá sân buổi này**: để trống sẽ dùng giá mặc định của tháng.
-- **Host buổi này**: người phụ trách buổi, bắt buộc.
-- **Cách chia tiền của buổi**, chọn một trong hai:
+- **Host buổi này**: người phụ trách buổi.
+- **Cách chia tiền của buổi**, chọn một trong ba:
   - **Chia đều**: một ô **Tiền mỗi người mỗi buổi**. Ai cũng đóng cùng một số tiền.
   - **Chia theo giới tính**: hai ô **Tiền mỗi bạn nam** và **Tiền mỗi bạn nữ**.
+  - **Chia đều tổng chi**: tiền sân cộng các khoản chi của buổi, chia đều cho người có mặt.
   - Form mặc định lấy cách chia của buổi gần nhất trong tháng.
 
 Buổi mới có trạng thái **Dự kiến**. Sau khi chơi, host đổi thành **Đã chơi**. Nếu hủy, đổi thành **Đã huỷ**.
 
-Muốn đổi cách chia hoặc số tiền của một buổi: mở buổi, phần **Sửa buổi**, chỉnh rồi bấm **Lưu buổi**.
+Muốn đổi cách chia hoặc số tiền của một buổi: mở buổi, bấm **Sửa buổi** ở đầu trang, chỉnh rồi bấm **Lưu buổi**. Nút **Xoá buổi** cũng ở đây.
 
 ### Điểm danh (host)
-Mở buổi, tick những người có mặt, bấm **Lưu điểm danh**. Buổi không có ai thì không tính tiền sân.
+Mở buổi, tick những người có mặt (hoặc bấm **Chọn tất cả**), rồi bấm **Lưu điểm danh**. Còn chữ **Chưa lưu** nghĩa là thay đổi chưa được ghi. Buổi không có ai thì không tính tiền sân.
 
 ### Xem một buổi
 Trang chi tiết buổi cho biết:
@@ -104,7 +105,7 @@ Mọi khoản chi đều gắn với một buổi. Thêm bằng nút **Thêm chi
 | Số lượng, Đơn giá | Thành tiền = số lượng × đơn giá. Có thể gõ `210k`. |
 | Người ứng tiền | Người đã bỏ tiền ra mua. Bắt buộc. |
 
-Host sửa hoặc xoá bằng nút **Sửa** trong danh sách. Khi tháng đã khoá, không ai sửa được.
+Host bấm vào khoản chi trong trang buổi để sửa hoặc xoá. Khi tháng đã khoá, không ai sửa được.
 
 ---
 

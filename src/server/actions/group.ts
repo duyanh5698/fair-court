@@ -151,12 +151,20 @@ export async function uploadQr(slug: string, _: ActionState, formData: FormData)
   return { success: "Đã lưu mã QR." };
 }
 
-export async function removeQr(slug: string, memberId: string, kind: "host" | "payer") {
-  const { group, viewer } = await requireGroupWrite(slug);
+export async function removeQr(slug: string, memberId: string, kind: "host" | "payer"): Promise<ActionState> {
+  let access: Awaited<ReturnType<typeof requireGroupWrite>>;
+  try {
+    access = await requireGroupWrite(slug);
+  } catch (error) {
+    return { error: error instanceof Error ? error.message : "Không xoá được QR." };
+  }
+  const { group, members, viewer } = access;
+  if (!members.some((m) => m.id === memberId)) return { error: "Không tìm thấy thành viên." };
   const db = await getDb();
   const rows = await db.select().from(schema.memberQrCodes).where(eq(schema.memberQrCodes.memberId, memberId));
   for (const r of rows.filter((x) => x.kind === kind)) {
     await db.update(schema.memberQrCodes).set({ image: null, version: r.version + 1 }).where(eq(schema.memberQrCodes.id, r.id));
   }
   await logActivity(group.id, viewer.admin ? "Admin" : "Host", "qr.remove", kind);
+  return { success: "Đã xoá mã QR." };
 }

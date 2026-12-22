@@ -109,12 +109,12 @@ export function toastActionResult(state: ActionState) {
 
 type FormAction = (state: ActionState, formData: FormData) => Promise<ActionState>;
 
-/** useActionState that also toasts the outcome; field errors stay inline in the form. */
-export function useToastActionState(action: FormAction) {
+/** useActionState that also toasts the outcome; field errors stay inline in the form. `toastError: false` when the form shows the error itself. */
+export function useToastActionState(action: FormAction, { toastError = true }: { toastError?: boolean } = {}) {
   const router = useRouter();
   return useActionState(async (state: ActionState, formData: FormData) => {
     const result = await action(state, formData);
-    toastActionResult(result);
+    if (toastError || !result?.error) toastActionResult(result);
     // Server actions that succeed without redirecting must refresh the page data, or the list stays stale
     if (result?.success) router.refresh();
     return result;

@@ -7,7 +7,7 @@ import { FormMessage, SubmitButton, keepValuesAfterSubmit } from "@/components/f
 import { Input } from "@/components/ui/input";
 import { loginAdmin } from "@/server/actions/admin";
 
-const field = "h-12 rounded-[14px] bg-background px-4 text-base md:text-base";
+const field = "h-12 rounded-lg bg-background px-4 text-base md:text-base";
 
 /** Email and password for the admin. A wrong password keeps what was typed. */
 export function AdminLoginForm() {
@@ -28,7 +28,7 @@ export function AdminLoginForm() {
             type="button"
             onClick={() => setVisible((v) => !v)}
             aria-label={visible ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
-            className="absolute inset-y-0.5 right-0.5 inline-flex w-11 items-center justify-center rounded-[12px] text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+            className="absolute inset-y-0.5 right-0.5 inline-flex w-11 items-center justify-center rounded-md text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
           >
             {visible ? <EyeOff className="size-5" aria-hidden /> : <Eye className="size-5" aria-hidden />}
           </button>

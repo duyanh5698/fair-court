@@ -51,20 +51,21 @@
   --color-brand-deep: var(--brand-deep);
   --color-brand-mint: var(--brand-mint);
   --color-orange: var(--orange);
+  --color-orange-foreground: var(--orange-foreground);
   --color-inverse: var(--inverse);
   --color-inverse-foreground: var(--inverse-foreground);
-  --radius-sm: calc(var(--radius) * 0.6);
-  --radius-md: calc(var(--radius) * 0.8);
+  /* Four sizes carry the layout: lg = controls, 2xl = items in a list, 3xl = cards and popups, 4xl = the page panel */
+  --radius-sm: 8px;
+  --radius-md: 10px;
   --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.4);
-  --radius-2xl: calc(var(--radius) * 1.8);
-  --radius-3xl: calc(var(--radius) * 2.2);
-  --radius-4xl: calc(var(--radius) * 2.6);
+  --radius-xl: 16px;
+  --radius-2xl: 20px;
+  --radius-3xl: 26px;
+  --radius-4xl: 44px;
 }
 
 /*
- * Accent palettes (src/lib/accents.ts). A trip's default is marked by a hidden
- * [data-trip-accent] element in its layout; the device's own choice sets
+ * Accent palettes (src/lib/accents.ts). The device's own choice sets
  * data-accent on <html> and wins through the doubled :root (higher specificity).
  * Only interface tints follow the accent: money colors (positive/negative) stay fixed.
  */
@@ -79,7 +80,6 @@
   --ac-ink-dark: #A7EFD5;
 }
 
-:root:has([data-trip-accent="green"]),
 :root:root[data-accent="green"] {
   --ac-primary: #0B7F59;
   --ac-brand: #17C58B;
@@ -91,7 +91,6 @@
   --ac-ink-dark: #A7EFD5;
 }
 
-:root:has([data-trip-accent="lime"]),
 :root:root[data-accent="lime"] {
   --ac-primary: #4D7C0F;
   --ac-brand: #84CC16;
@@ -103,7 +102,6 @@
   --ac-ink-dark: #D9F99D;
 }
 
-:root:has([data-trip-accent="teal"]),
 :root:root[data-accent="teal"] {
   --ac-primary: #0F766E;
   --ac-brand: #14B8A6;
@@ -115,7 +113,6 @@
   --ac-ink-dark: #99F6E4;
 }
 
-:root:has([data-trip-accent="cyan"]),
 :root:root[data-accent="cyan"] {
   --ac-primary: #0E7490;
   --ac-brand: #06B6D4;
@@ -127,7 +124,6 @@
   --ac-ink-dark: #A5F3FC;
 }
 
-:root:has([data-trip-accent="sky"]),
 :root:root[data-accent="sky"] {
   --ac-primary: #0369A1;
   --ac-brand: #0EA5E9;
@@ -139,7 +135,6 @@
   --ac-ink-dark: #BAE6FD;
 }
 
-:root:has([data-trip-accent="blue"]),
 :root:root[data-accent="blue"] {
   --ac-primary: #1D4ED8;
   --ac-brand: #3B82F6;
@@ -151,7 +146,6 @@
   --ac-ink-dark: #BFDBFE;
 }
 
-:root:has([data-trip-accent="indigo"]),
 :root:root[data-accent="indigo"] {
   --ac-primary: #4338CA;
   --ac-brand: #6366F1;
@@ -163,7 +157,6 @@
   --ac-ink-dark: #C7D2FE;
 }
 
-:root:has([data-trip-accent="violet"]),
 :root:root[data-accent="violet"] {
   --ac-primary: #6D28D9;
   --ac-brand: #8B5CF6;
@@ -175,7 +168,6 @@
   --ac-ink-dark: #DDD6FE;
 }
 
-:root:has([data-trip-accent="purple"]),
 :root:root[data-accent="purple"] {
   --ac-primary: #7E22CE;
   --ac-brand: #A855F7;
@@ -187,7 +179,6 @@
   --ac-ink-dark: #E9D5FF;
 }
 
-:root:has([data-trip-accent="fuchsia"]),
 :root:root[data-accent="fuchsia"] {
   --ac-primary: #A21CAF;
   --ac-brand: #D946EF;
@@ -199,7 +190,6 @@
   --ac-ink-dark: #F5D0FE;
 }
 
-:root:has([data-trip-accent="pink"]),
 :root:root[data-accent="pink"] {
   --ac-primary: #BE185D;
   --ac-brand: #EC4899;
@@ -211,7 +201,6 @@
   --ac-ink-dark: #FBCFE8;
 }
 
-:root:has([data-trip-accent="rose"]),
 :root:root[data-accent="rose"] {
   --ac-primary: #BE123C;
   --ac-brand: #F43F5E;
@@ -223,7 +212,6 @@
   --ac-ink-dark: #FECDD3;
 }
 
-:root:has([data-trip-accent="orange"]),
 :root:root[data-accent="orange"] {
   --ac-primary: #C2410C;
   --ac-brand: #F97316;
@@ -235,7 +223,6 @@
   --ac-ink-dark: #FED7AA;
 }
 
-:root:has([data-trip-accent="amber"]),
 :root:root[data-accent="amber"] {
   --ac-primary: #B45309;
   --ac-brand: #F59E0B;
@@ -247,7 +234,6 @@
   --ac-ink-dark: #FDE68A;
 }
 
-:root:has([data-trip-accent="slate"]),
 :root:root[data-accent="slate"] {
   --ac-primary: #334155;
   --ac-brand: #64748B;
@@ -260,16 +246,14 @@
 }
 
 /*
- * Trip Money — dashboard style from the Figma "Interactive Travel Dashboard":
  * white page, mint-grey working panel, green brand, orange accent, navy feature card.
- * See design-system/trip-money/MASTER.md.
  */
 :root {
-  --radius: 0.75rem;
+  --radius: 14px;
   --background: #FFFFFF;
   --foreground: #111312;
   /* Rounded working area behind the main column */
-  --panel: #F4F8F7;
+  --panel: #EEF3F1;
   --card: #FFFFFF;
   --card-foreground: #111312;
   --popover: #FFFFFF;
@@ -283,6 +267,7 @@
   --brand-soft: var(--ac-soft);
   --brand-mint: var(--ac-mint);
   --orange: #FF8142;
+  --orange-foreground: #111312;
   --inverse: #2C2946;
   --inverse-foreground: #FFFFFF;
   --secondary: #F4F8F7;
@@ -293,8 +278,9 @@
   --accent-foreground: var(--ac-ink);
   --destructive: #C62D22;
   --border: #E5E5E5;
-  --input: #DCE3E0;
-  --ring: var(--ac-brand);
+  /* 3.6:1 on white: the edge of a field must be visible (WCAG 1.4.11) */
+  --input: #7D8A85;
+  --ring: var(--ac-primary);
   --positive: #0B7F59;
   --positive-soft: #E3F8F0;
   --negative: #C62D22;
@@ -331,6 +317,7 @@
   --brand-soft: color-mix(in oklab, var(--ac-brand) 22%, #0E1412);
   --brand-mint: color-mix(in oklab, var(--ac-brand) 32%, #0E1412);
   --orange: #FF8142;
+  --orange-foreground: #111312;
   --inverse: #2C2946;
   --inverse-foreground: #FFFFFF;
   --secondary: #1F2A26;
@@ -341,8 +328,8 @@
   --accent-foreground: var(--ac-ink-dark);
   --destructive: #F08A80;
   --border: #26322E;
-  --input: #34433E;
-  --ring: var(--ac-brand);
+  --input: #6C7D77;
+  --ring: var(--ac-primary-dark);
   --positive: #4FD9A8;
   --positive-soft: #143A2C;
   --negative: #F08A80;
@@ -371,74 +358,18 @@
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-border outline-ring;
   }
   body {
     @apply bg-background text-foreground;
   }
+  /* Digits line up in every table column */
+  table {
+    font-variant-numeric: tabular-nums lining-nums;
+  }
   html {
     @apply font-sans;
     -webkit-tap-highlight-color: transparent;
-  }
-}
-
-@layer components {
-  /* Ghi chú lịch trình: cùng kiểu chữ khi soạn (Tiptap) và khi xem */
-  .rich-text {
-    @apply text-base leading-relaxed break-words;
-  }
-  .rich-text > * + * {
-    @apply mt-3;
-  }
-  .rich-text h2 {
-    @apply mt-6 text-xl leading-snug font-semibold first:mt-0;
-  }
-  .rich-text h3 {
-    @apply mt-5 text-lg leading-snug font-semibold first:mt-0;
-  }
-  .rich-text ul {
-    @apply list-disc pl-6;
-  }
-  .rich-text ol {
-    @apply list-decimal pl-6;
-  }
-  .rich-text li + li {
-    @apply mt-1;
-  }
-  .rich-text li > p + p {
-    @apply mt-1;
-  }
-  .rich-text a {
-    @apply font-medium text-primary underline underline-offset-4;
-  }
-  .rich-text blockquote {
-    @apply border-l-4 border-primary/40 pl-4 text-muted-foreground;
-  }
-  .rich-text hr {
-    @apply my-5 border-t;
-  }
-  .rich-text strong {
-    @apply font-bold;
-  }
-}
-
-@layer components {
-  /* Bảng ghi chú: tấm gỗ đục lỗ (pegboard) để ghim giấy note */
-  .pegboard {
-    --board: #efe3cc;
-    --hole: rgba(120, 88, 48, 0.2);
-    background-color: var(--board);
-    background-image:
-      radial-gradient(circle, var(--hole) 0 3px, transparent 3.6px),
-      linear-gradient(115deg, rgba(255, 255, 255, 0.14), rgba(0, 0, 0, 0.06));
-    background-size: 30px 30px, 100% 100%;
-    background-position: 15px 15px, 0 0;
-    box-shadow: inset 0 0 0 1px rgba(120, 88, 48, 0.12), inset 0 2px 16px rgba(120, 88, 48, 0.08);
-  }
-  .dark .pegboard {
-    --board: #5b4b39;
-    --hole: rgba(0, 0, 0, 0.35);
-    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.35), inset 0 2px 18px rgba(0, 0, 0, 0.3);
   }
 }
 

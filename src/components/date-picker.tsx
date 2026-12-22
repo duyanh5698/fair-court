@@ -57,7 +57,7 @@ export function DatePicker({ id, name, defaultValue, tripStart, tripEnd, invalid
             data-invalid={invalid || undefined}
             aria-describedby={describedBy}
             className={cn(
-              "flex h-11 w-full items-center gap-3 rounded-lg border border-input bg-card px-3 text-left text-base transition-colors outline-none hover:bg-muted/50 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 data-invalid:border-destructive",
+              "flex h-11 w-full items-center gap-3 rounded-lg border border-input bg-card px-3 text-left text-base transition-colors outline-none hover:bg-muted/50 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring data-invalid:border-destructive",
               !value && "text-muted-foreground",
             )}
           >

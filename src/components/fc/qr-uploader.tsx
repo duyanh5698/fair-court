@@ -13,7 +13,7 @@ type Props = {
   memberId: string;
   kind: "host" | "payer";
   action: (state: ActionState, formData: FormData) => Promise<ActionState>;
-  removeAction: () => Promise<void>;
+  removeAction: (state: ActionState, formData: FormData) => Promise<ActionState>;
   hasImage: boolean;
 };
 
@@ -50,9 +50,9 @@ export function QrUploader({ title, memberId, kind, action, removeAction, hasIma
         <input type="hidden" name="image" value={dataUrl} />
       </FcForm>
       {hasImage ? (
-        <FcForm action={removeAction as unknown as (s: ActionState, f: FormData) => Promise<ActionState>} noSubmit>
+        <FcForm action={removeAction} noSubmit>
           <div>
-            <ConfirmSubmitButton>Xoá QR này</ConfirmSubmitButton>
+            <ConfirmSubmitButton confirmLabel="Xoá hẳn ảnh QR này?">Xoá QR này</ConfirmSubmitButton>
           </div>
         </FcForm>
       ) : null}

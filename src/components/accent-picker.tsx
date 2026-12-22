@@ -88,7 +88,7 @@ export function AccentPicker({ withLabel = false, className }: { withLabel?: boo
               current === null && "border-primary bg-brand-soft",
             )}
           >
-            Theo màu của trip
+            Mặc định
             {current === null && <Check className="size-4 text-primary" aria-hidden />}
           </button>
           <div className="grid grid-cols-5 gap-2">

@@ -32,7 +32,7 @@ export function QrTile({
         }).toString()}`
       : null;
   return (
-    <Card className="grid gap-2 p-4">
+    <Card className="grid gap-2 rounded-2xl border-border p-4 sm:p-4">
       <p className="text-sm font-semibold">{title}</p>
       {src || vietqr ? (
         // eslint-disable-next-line @next/next/no-img-element

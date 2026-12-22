@@ -33,7 +33,7 @@ export default async function HomePage() {
         {admin ? (
           <Link
             href="/admin"
-            className="group relative mt-8 block shrink-0 overflow-hidden rounded-[28px] bg-brand-mint p-6 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none"
+            className="group relative mt-8 block shrink-0 overflow-hidden rounded-3xl bg-brand-mint p-6 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none"
           >
             <span aria-hidden className="absolute -top-28 -left-24 size-80 rounded-full bg-white/35 dark:bg-white/5" />
             <span className="relative block text-xl font-bold">
@@ -42,9 +42,9 @@ export default async function HomePage() {
             <span className="relative mt-2 block text-sm font-semibold text-foreground/75">
               Đặt mã nhóm và mã host, rồi gửi link cho mọi người.
             </span>
-            <span className="relative mt-6 flex min-h-12 w-full items-center justify-between gap-2 rounded-full bg-orange py-1.5 pr-1.5 pl-5 font-semibold whitespace-nowrap text-white">
+            <span className="relative mt-6 flex min-h-12 w-full items-center justify-between gap-2 rounded-full bg-orange py-1.5 pr-1.5 pl-5 font-semibold whitespace-nowrap text-orange-foreground">
               Tạo ngay
-              <span className="flex size-9 items-center justify-center rounded-full bg-white/25 transition-transform group-hover:translate-x-0.5">
+              <span className="flex size-9 items-center justify-center rounded-full bg-white/40 transition-transform group-hover:translate-x-0.5">
                 <ArrowRight className="size-5" aria-hidden />
               </span>
             </span>
@@ -52,11 +52,11 @@ export default async function HomePage() {
         ) : null}
 
         <div className="mt-auto space-y-1 pt-8">
-          <AccentPicker withLabel className="min-h-12 rounded-[14px] px-4 text-base font-semibold" />
-          <ThemeToggle withLabel className="min-h-12 rounded-[14px] px-4 text-base font-semibold" />
+          <AccentPicker withLabel className="min-h-12 rounded-lg px-4 text-base font-semibold" />
+          <ThemeToggle withLabel className="min-h-12 rounded-lg px-4 text-base font-semibold" />
           <Link
             href={admin ? "/admin" : "/admin/login"}
-            className="flex min-h-12 items-center gap-3 rounded-[14px] px-4 font-semibold text-muted-foreground transition-colors hover:bg-panel hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+            className="flex min-h-12 items-center gap-3 rounded-lg px-4 font-semibold text-muted-foreground transition-colors hover:bg-panel hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
           >
             <ShieldCheck className="size-6 shrink-0" aria-hidden />
             {admin ? "Quản trị" : "Đăng nhập admin"}
@@ -76,7 +76,7 @@ export default async function HomePage() {
           </div>
         </header>
 
-        <main className="@container min-w-0 flex-1 space-y-12 bg-panel px-4 py-8 md:px-8 lg:rounded-[44px] lg:px-10 lg:py-10">
+        <main className="@container min-w-0 flex-1 space-y-12 bg-panel px-4 py-8 md:px-8 lg:rounded-4xl lg:px-10 lg:py-10">
           <header className="space-y-2">
             <h1 className={cn(pageTitleFont, "text-3xl font-bold tracking-tight text-balance md:text-4xl")}>
               Chia tiền chơi chung, rõ ràng từng buổi
@@ -109,7 +109,7 @@ export default async function HomePage() {
           )}
 
           {admin && groups.length > 0 ? (
-            <section aria-labelledby="ledger-heading" className="flex flex-col gap-6 rounded-[26px] bg-inverse p-6 text-inverse-foreground md:p-7">
+            <section aria-labelledby="ledger-heading" className="flex flex-col gap-6 rounded-3xl bg-inverse p-6 text-inverse-foreground md:p-7">
               <div className="flex items-baseline justify-between gap-3">
                 <h2 id="ledger-heading" className="text-xl font-semibold">
                   Sổ chung

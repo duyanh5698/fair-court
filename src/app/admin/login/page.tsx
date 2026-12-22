@@ -24,8 +24,8 @@ export default async function AdminLogin() {
           Trang chủ
         </Link>
         <div className="mt-auto space-y-1 pt-8">
-          <AccentPicker withLabel className="min-h-12 rounded-[14px] px-4 text-base font-semibold" />
-          <ThemeToggle withLabel className="min-h-12 rounded-[14px] px-4 text-base font-semibold" />
+          <AccentPicker withLabel className="min-h-12 rounded-lg px-4 text-base font-semibold" />
+          <ThemeToggle withLabel className="min-h-12 rounded-lg px-4 text-base font-semibold" />
         </div>
       </aside>
 
@@ -38,8 +38,8 @@ export default async function AdminLogin() {
           </div>
         </header>
 
-        <main className="@container flex flex-1 flex-col bg-panel px-4 py-8 md:px-8 lg:rounded-[44px] lg:px-10 lg:py-10">
-          <div className="m-auto grid w-full max-w-md overflow-hidden rounded-[32px] border bg-card @3xl:max-w-4xl @3xl:grid-cols-2">
+        <main className="@container flex flex-1 flex-col bg-panel px-4 py-8 md:px-8 lg:rounded-4xl lg:px-10 lg:py-10">
+          <div className="m-auto grid w-full max-w-md overflow-hidden rounded-3xl border bg-card @3xl:max-w-4xl @3xl:grid-cols-2">
             <div className="relative h-36 overflow-hidden bg-brand-mint text-brand-deep @3xl:h-auto @3xl:min-h-[520px]">
               <CourtLines />
             </div>

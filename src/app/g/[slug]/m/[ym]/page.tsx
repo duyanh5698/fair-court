@@ -1,14 +1,16 @@
-import { AlertTriangle } from "lucide-react";
+import Link from "next/link";
+import { AlertTriangle, Check } from "lucide-react";
 
 import { Effect } from "@/components/animate-ui/primitives/effects/effect";
 import { AnimatedMoney } from "@/components/animated-money";
 import { Card, SectionTitle } from "@/components/fc/card";
 import { ExpandableTable } from "@/features/fc/expandable-table";
+import { PageHeader } from "@/components/page-header";
+import { Button } from "@/components/ui/button";
 import { MoneyAmount } from "@/components/money-amount";
 import { formatVND } from "@/lib/money";
 import { monthTitle } from "@/lib/form";
 import { weekdayDate } from "@/lib/fc-format";
-import { pageTitleFont } from "@/lib/fonts";
 import { cn } from "@/lib/utils";
 import { loadMonthPage } from "@/server/month-page";
 
@@ -17,7 +19,7 @@ export const metadata = { title: "Tổng quan tháng" };
 function Stat({ label, children, note, index }: { label: string; children: React.ReactNode; note?: string; index: number }) {
   return (
     <Effect inView fade slide={{ offset: 24 }} delay={index * 80} className="h-full">
-      <div className="flex h-full flex-col gap-2 rounded-[26px] border bg-card p-5 md:p-6">
+      <div className="flex h-full flex-col gap-2 rounded-3xl bg-card p-5 md:p-6 dark:border">
         <p className="text-sm font-semibold text-muted-foreground">{label}</p>
         <div className="text-3xl font-bold tracking-tight">{children}</div>
         {note ? <p className="mt-auto text-xs text-muted-foreground">{note}</p> : null}
@@ -62,18 +64,18 @@ export default async function MonthOverview({ params }: { params: Promise<{ slug
 
   return (
     <div className="grid gap-8">
-      <header className="space-y-2">
-        <p className="text-sm font-semibold text-muted-foreground">{ctx.group.name}</p>
-        <div className="flex flex-wrap items-center gap-3">
-          <h1 className={cn(pageTitleFont, "text-3xl font-bold tracking-tight md:text-4xl")}>{monthTitle(ctx.month.year, ctx.month.month)}</h1>
+      <PageHeader
+        context={ctx.group.name}
+        title={monthTitle(ctx.month.year, ctx.month.month)}
+        actions={
           <span className={cn("rounded-full px-3 py-1 text-sm font-semibold", ctx.month.status === "settled" ? "bg-positive-soft text-positive" : "bg-brand-soft text-primary")}>
             {ctx.month.status === "settled" ? "Đã khoá" : "Đang mở"}
           </span>
-        </div>
-      </header>
+        }
+      />
 
       {warnings.length ? (
-        <div className="flex gap-3 rounded-[22px] border border-warning/40 bg-warning-soft p-5">
+        <div className="flex gap-3 rounded-2xl border border-warning/40 bg-warning-soft p-5">
           <AlertTriangle className="mt-0.5 size-5 shrink-0 text-warning" aria-hidden />
           <ul className="grid list-none gap-1 text-sm font-semibold text-warning">
             {warnings.map((w) => (
@@ -87,7 +89,7 @@ export default async function MonthOverview({ params }: { params: Promise<{ slug
         <Stat label="Tổng thu (phí)" index={0}>
           <AnimatedMoney amount={totals.totalFee} />
         </Stat>
-        <Stat label="Tổng chi" index={1} note={`Sân ${formatVND(totals.courtCost)} · khoản khác ${formatVND(totals.monthExpense)}`}>
+        <Stat label="Tổng chi" index={1} note={`Sân ${formatVND(totals.courtCost)} · khoản khác ${formatVND(totals.totalCost - totals.courtCost)}`}>
           <AnimatedMoney amount={totals.totalCost} />
         </Stat>
         <Stat label="Thu − Chi" index={2} note={totals.net >= 0 ? "Thu đủ hoặc dư tiền" : "Thu chưa đủ chi"}>
@@ -101,24 +103,27 @@ export default async function MonthOverview({ params }: { params: Promise<{ slug
       <Card className="min-w-0">
         <SectionTitle>Bảng thống kê buổi chơi</SectionTitle>
         {attendanceDays.length === 0 ? (
-          <p className="text-sm text-muted-foreground">Chưa có buổi nào có người chơi.</p>
+          <div className="grid justify-items-start gap-4">
+            <p className="text-sm text-muted-foreground">Chưa có buổi nào được điểm danh.</p>
+            <Button asChild size="touch"><Link href={`/g/${slug}/m/${ym}/sessions`}>Xem các buổi</Link></Button>
+          </div>
         ) : (
           <ExpandableTable title={`Bảng thống kê buổi chơi · ${monthTitle(ctx.month.year, ctx.month.month)}`}>
           <div>
-            <table className="w-full min-w-max border-separate border-spacing-0 text-sm">
+            <table className="w-full min-w-max border-separate border-spacing-0 text-sm [&_tbody_td]:border-t">
               <thead>
                 <tr className="bg-inverse text-left text-inverse-foreground">
-                  <th className="sticky left-0 z-10 rounded-tl-[14px] bg-inverse px-3 py-3 font-semibold">STT</th>
-                  <th className="sticky left-12 z-10 bg-inverse px-3 py-3 font-semibold">Họ tên</th>
-                  <th className="px-3 py-3 font-semibold">Giới tính</th>
+                  <th className="sticky top-0 left-0 z-20 rounded-tl-lg bg-inverse px-3 py-3 font-semibold">STT</th>
+                  <th className="sticky top-0 left-12 z-20 bg-inverse px-3 py-3 font-semibold">Họ tên</th>
+                  <th className="sticky top-0 z-10 bg-inverse px-3 py-3 font-semibold">Giới tính</th>
                   {attendanceDays.map((d) => (
-                    <th key={d.sessionId} className="px-3 py-3 text-center font-semibold whitespace-nowrap">
+                    <th key={d.sessionId} className="sticky top-0 z-10 bg-inverse px-3 py-3 text-center font-semibold whitespace-nowrap">
                       {weekdayDate(d.playDate)}
                       {d.courtName ? <span className="block text-xs font-normal text-white/70">{d.courtName}</span> : null}
                     </th>
                   ))}
-                  <th className="px-3 py-3 text-center font-semibold">Tổng buổi</th>
-                  <th className="rounded-tr-[14px] px-3 py-3 text-right font-semibold">Tiền phải đóng</th>
+                  <th className="sticky top-0 z-10 bg-inverse px-3 py-3 text-center font-semibold">Tổng buổi</th>
+                  <th className="sticky top-0 z-10 rounded-tr-lg bg-inverse px-3 py-3 text-right font-semibold">Tiền phải đóng</th>
                 </tr>
               </thead>
               <tbody>
@@ -129,7 +134,7 @@ export default async function MonthOverview({ params }: { params: Promise<{ slug
                     <td className="px-3 py-2.5 whitespace-nowrap">{r.gender}</td>
                     {attendanceDays.map((d) => (
                       <td key={d.sessionId} className="px-3 py-2.5 text-center font-bold text-primary">
-                        {r.attended.has(d.sessionId) ? "x" : ""}
+                        {r.attended.has(d.sessionId) ? <Check className="mx-auto size-4" aria-label="Có mặt" /> : null}
                       </td>
                     ))}
                     <td className="px-3 py-2.5 text-center font-semibold">{r.count}</td>

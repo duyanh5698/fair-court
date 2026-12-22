@@ -1,3 +1,5 @@
+import { formatVND } from "./money.ts";
+
 const WEEKDAY_SHORT = ["CN", "T2", "T3", "T4", "T5", "T6", "T7"];
 
 /** "2026-07-13" → "T2 13/07" */
@@ -6,9 +8,14 @@ export function weekdayDate(iso: string): string {
   return `${WEEKDAY_SHORT[d.getUTCDay()]} ${iso.slice(8, 10)}/${iso.slice(5, 7)}`;
 }
 
-/** "2026-07-13" → "13/07/2026" */
-export function dateVN(iso: string): string {
-  return `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(0, 4)}`;
+/** What one person pays for a session, in words (each session has its own split) */
+export function perPersonLabel(
+  session: { splitMode: string; maleFee: number; femaleFee: number },
+  day: { dayCost: number; attendeeCount: number },
+): string {
+  if (session.splitMode === "total") return day.attendeeCount ? `${formatVND(Math.round(day.dayCost / day.attendeeCount))} mỗi người` : "—";
+  if (session.splitMode === "gender") return `Nam ${formatVND(session.maleFee)} · Nữ ${formatVND(session.femaleFee)}`;
+  return `${formatVND(session.maleFee)} mỗi người`;
 }
 
 export const STATUS_LABEL: Record<string, string> = {
@@ -23,13 +30,6 @@ export const CATEGORY_LABEL: Record<string, string> = {
   nuoc: "Đồ uống",
   doan: "Đồ ăn",
   khac: "Khác",
-};
-
-export const FEE_MODE_LABEL: Record<string, string> = {
-  equal: "Chia đều",
-  gender: "Chia theo giới tính",
-  fixed: "Chia theo giới tính",
-  actual: "Chia theo chi phí thực tế",
 };
 
 export const SHORTFALL_LABEL: Record<string, string> = {

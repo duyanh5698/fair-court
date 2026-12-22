@@ -7,16 +7,17 @@ import { monthTitle } from "@/lib/form";
 import type { GroupSummary } from "@/server/data";
 
 const cardClass =
-  "group relative flex min-h-72 flex-col justify-between overflow-hidden rounded-[26px] p-6 text-white focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none";
+  "group relative flex min-h-72 flex-col justify-between overflow-hidden rounded-3xl p-6 text-white focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none";
 
 /**
  * Group tile in the design's card style: the group's accent as the cover, white text on it.
  * Without `actions` the whole tile opens the group; with `actions` (admin) the buttons sit at the bottom instead.
  */
 export function GroupCard({ summary, actions }: { summary: GroupSummary; actions?: React.ReactNode }) {
+  // White text needs the deep tone behind it; the bright swatch only reaches 2:1
   const accent = ACCENTS.find((a) => a.id === summary.group.accent) ?? ACCENTS[0];
   const { group } = summary;
-  const style = { background: `linear-gradient(145deg, ${accent.swatch}, ${accent.deep})` };
+  const style = { background: `linear-gradient(145deg, ${accent.deep}, color-mix(in oklab, ${accent.deep} 70%, black))` };
   if (actions) {
     return (
       <div className={cardClass} style={style}>

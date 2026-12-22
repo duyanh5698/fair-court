@@ -18,7 +18,7 @@ export function SplitFields({ defaultMode = "equal", defaultPrice, defaultMale, 
   return (
     <div className="grid gap-4">
       <fieldset className="grid gap-1.5">
-        <legend className="text-sm font-semibold">Cách chia tiền</legend>
+        <legend className="mb-1.5 text-sm font-semibold">Cách chia tiền</legend>
         <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,11rem),1fr))] gap-2">
           {[
             { value: "equal", label: "Chia đều", hint: "Mọi người đóng cùng một số tiền mỗi buổi" },
@@ -34,7 +34,7 @@ export function SplitFields({ defaultMode = "equal", defaultPrice, defaultMale, 
                 onChange={() => setMode(opt.value as "equal" | "gender" | "total")}
                 className="peer sr-only"
               />
-              <span className="flex h-full flex-col gap-0.5 rounded-[16px] border bg-background px-4 py-3 transition-colors peer-checked:border-primary peer-checked:bg-brand-soft peer-focus-visible:ring-2 peer-focus-visible:ring-ring">
+              <span className="flex h-full flex-col gap-0.5 rounded-2xl border bg-background px-4 py-3 transition-colors peer-checked:border-primary peer-checked:bg-brand-soft peer-focus-visible:ring-2 peer-focus-visible:ring-ring">
                 <span className="font-semibold">{opt.label}</span>
                 <span className="text-xs text-muted-foreground">{opt.hint}</span>
               </span>

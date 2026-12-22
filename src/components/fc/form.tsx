@@ -1,34 +1,64 @@
 "use client";
 
-import { createContext, useContext, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useId, useRef, useState, type ReactNode } from "react";
 
+import { DatePicker } from "@/components/date-picker";
+import { usePopupClose } from "@/components/fc/popup-dialog";
 import { SubmitButton, useToastActionState } from "@/components/form-parts";
-import { Button } from "@/components/ui/button";
+import { FormSelect } from "@/components/form-select";
+import { PinCodeInput } from "@/components/pin-code-input";
 import { Input } from "@/components/ui/input";
 import type { ActionState } from "@/lib/action-state";
 import { cn } from "@/lib/utils";
 
 type Errors = Record<string, string>;
-const ErrorsContext = createContext<{ errors: Errors; error?: string }>({ errors: {} });
+const NO_ERRORS: Errors = {};
+const ErrorsContext = createContext<Errors>(NO_ERRORS);
 
 type FcFormProps = {
   id?: string;
   /** A server action bound on the server (e.g. createSession.bind(null, slug, ym)) */
   action: (state: ActionState, formData: FormData) => Promise<ActionState>;
   className?: string;
-  children: ReactNode;
+  children?: ReactNode;
   submitLabel?: string;
   pendingLabel?: string;
   /** Hide the submit button (for forms with their own buttons) */
   noSubmit?: boolean;
+  /** Close the popup around this form once it is saved */
+  closePopup?: boolean;
+  /** Never clear the fields after saving (forms whose fields are controlled by state) */
+  keepValues?: boolean;
 };
 
 /** Form bound to a server action: toasts the result, shows field errors next to each field. */
-export function FcForm({ id, action, className, children, submitLabel = "Lưu", pendingLabel, noSubmit }: FcFormProps) {
-  const [state, formAction] = useToastActionState(action);
+export function FcForm({ id, action, className, children, submitLabel = "Lưu", pendingLabel, noSubmit, closePopup, keepValues }: FcFormProps) {
+  const closeAround = usePopupClose();
+  const last = useRef<ActionState>(undefined);
+  const form = useRef<HTMLFormElement>(null);
+  const [state, formAction] = useToastActionState(async (previous, formData) => {
+    const result = await action(previous, formData);
+    last.current = result;
+    if (closePopup && result?.success) closeAround?.();
+    return result;
+  }, { toastError: false });
+  // A long form may be saved from its bottom: bring the problem into view
+  useEffect(() => {
+    if (state?.fieldErrors) form.current?.querySelector<HTMLElement>("[aria-invalid=true], [data-invalid=true]")?.focus();
+    else if (state?.error) form.current?.querySelector("[role=alert]")?.scrollIntoView({ block: "center" });
+  }, [state]);
   return (
-    <ErrorsContext.Provider value={{ errors: state?.fieldErrors ?? {}, error: state?.error }}>
-      <form id={id} action={formAction} className={cn("grid gap-4", className)}>
+    <ErrorsContext.Provider value={state?.fieldErrors ?? NO_ERRORS}>
+      <form
+        ref={form}
+        id={id}
+        action={formAction}
+        // React clears a form after its action runs. Let it only once the entry is saved, never on an error.
+        onReset={(event) => {
+          if (keepValues || !last.current?.success) event.preventDefault();
+        }}
+        className={cn("grid gap-4", className)}
+      >
         {state?.error ? (
           <p role="alert" className="rounded-xl border border-destructive/30 bg-negative-soft px-4 py-3 text-sm text-destructive">
             {state.error}
@@ -45,30 +75,23 @@ export function FcForm({ id, action, className, children, submitLabel = "Lưu", 
   );
 }
 
-/** Button that submits a form with a different server action payload (e.g. "Xoá") */
-export function FcSubmit({ children, variant = "outline", pendingLabel }: { children: ReactNode; variant?: "outline" | "destructive" | "default"; pendingLabel?: string }) {
-  return (
-    <SubmitButton variant={variant} pendingLabel={pendingLabel} size="touch">
-      {children}
-    </SubmitButton>
-  );
-}
-
 export function useFieldErrors() {
-  return useContext(ErrorsContext).errors;
+  return useContext(ErrorsContext);
 }
 
-export function Field({ name, label, hint, children }: { name: string; label: string; hint?: string; children: ReactNode }) {
+/** Label, hint and error around one control. `id` is the control's id; it defaults to the field name. */
+export function Field({ id, name, label, hint, children }: { id?: string; name: string; label: string; hint?: string; children: ReactNode }) {
   const error = useFieldErrors()[name];
+  const controlId = id ?? name;
   return (
-    <div className="grid gap-1.5">
-      <label htmlFor={name} className="text-sm font-semibold text-foreground">
+    <div className="grid content-start gap-1.5">
+      <label htmlFor={controlId} className="text-sm font-semibold text-foreground">
         {label}
       </label>
       {children}
       {hint && !error ? <p className="text-xs text-muted-foreground">{hint}</p> : null}
       {error ? (
-        <p id={`${name}-error`} className="text-sm text-destructive">
+        <p id={`${controlId}-error`} role="alert" className="text-sm text-destructive">
           {error}
         </p>
       ) : null}
@@ -76,22 +99,71 @@ export function Field({ name, label, hint, children }: { name: string; label: st
   );
 }
 
+/** Id and error wiring shared by the fields below. The id is unique, so several forms can share a page. */
+function useField(name: string) {
+  const id = useId();
+  const error = useFieldErrors()[name];
+  return { id, invalid: !!error, describedBy: error ? `${id}-error` : undefined };
+}
+
 export function TextField(props: React.ComponentProps<typeof Input> & { name: string; label: string; hint?: string }) {
   const { label, hint, ...input } = props;
-  const errors = useFieldErrors();
+  const { id, invalid, describedBy } = useField(props.name);
   return (
-    <Field name={props.name} label={label} hint={hint}>
-      <Input
-        id={props.name}
-        aria-invalid={!!errors[props.name] || undefined}
-        aria-describedby={errors[props.name] ? `${props.name}-error` : undefined}
-        {...input}
-      />
+    <Field id={id} name={props.name} label={label} hint={hint}>
+      <Input {...input} id={id} aria-invalid={invalid || undefined} aria-describedby={describedBy} />
     </Field>
   );
 }
 
-/** Small secondary action that submits its own server action (no form around it). */
-export function InlineButton(props: React.ComponentProps<typeof Button>) {
-  return <Button size="sm" variant="outline" {...props} />;
+type SelectFieldProps = Pick<React.ComponentProps<typeof FormSelect>, "name" | "options" | "defaultValue" | "placeholder"> & { label: string; hint?: string };
+
+export function SelectField({ label, hint, ...select }: SelectFieldProps) {
+  const field = useField(select.name);
+  return (
+    <Field id={field.id} name={select.name} label={label} hint={hint}>
+      <FormSelect {...select} {...field} />
+    </Field>
+  );
+}
+
+export function DateField({ name, label, defaultValue }: { name: string; label: string; defaultValue: string }) {
+  const field = useField(name);
+  return (
+    <Field id={field.id} name={name} label={label}>
+      <DatePicker name={name} defaultValue={defaultValue} {...field} />
+    </Field>
+  );
+}
+
+/** Six-digit code that submits its form once complete; a wrong code clears the boxes for another try. */
+export function PinField({ name, label }: { name: string; label: string }) {
+  const errors = useFieldErrors();
+  const box = useRef<HTMLDivElement>(null);
+  const errorId = useId();
+  const [seen, setSeen] = useState(errors);
+  const [round, setRound] = useState(0);
+  if (errors !== seen) {
+    setSeen(errors);
+    if (errors[name]) setRound(round + 1);
+  }
+  return (
+    <div ref={box} className="grid gap-2">
+      <p aria-hidden className="text-sm font-semibold">{label}</p>
+      <PinCodeInput
+        key={round}
+        name={name}
+        label={label}
+        autoFocus
+        invalid={!!errors[name]}
+        describedBy={errors[name] ? errorId : undefined}
+        onComplete={() => box.current?.closest("form")?.requestSubmit()}
+      />
+      {errors[name] ? (
+        <p id={errorId} role="alert" className="text-sm text-destructive">
+          {errors[name]}
+        </p>
+      ) : null}
+    </div>
+  );
 }

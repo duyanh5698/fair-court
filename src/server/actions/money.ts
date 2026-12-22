@@ -24,7 +24,7 @@ type Viewer = Awaited<ReturnType<typeof requireMonthWrite>>["viewer"];
 async function hostMonth(slug: string, ym: string): Promise<{ ok: true; ctx: Ctx; viewer: Viewer } | { ok: false; error: string }> {
   try {
     const { ctx, viewer } = await requireMonthWrite(slug, ym);
-    if (ctx.month.status !== "open") return { ok: false, error: "Tháng đã chốt. Admin cần mở khoá để sửa." };
+    if (ctx.month.status !== "open") return { ok: false, error: "Tháng đã khoá. Host có thể mở lại ở Quản lý nhóm." };
     if (!canWriteMonth(viewer, ctx.month.status)) return { ok: false, error: "Chỉ host mới làm được việc này." };
     return { ok: true, ctx, viewer };
   } catch (error) {
@@ -47,26 +47,36 @@ export async function createSession(slug: string, ym: string, _: ActionState, fo
     return { fieldErrors: { playDate: `Ngày phải thuộc tháng ${ctx.month.month}/${ctx.month.year}.` } };
   }
   const courtName = formStr(formData, "courtName") || null;
-  const courtFee = formMoney(formData, "courtFee") ?? ctx.month.courtFeeDefault;
+  // Blank means the month's price; anything else must be a readable amount
+  const courtFee = formStr(formData, "courtFee") ? formMoney(formData, "courtFee") : ctx.month.courtFeeDefault;
+  if (courtFee === null || courtFee < 0) return { fieldErrors: { courtFee: "Nhập giá sân hợp lệ, ví dụ 120k. Để trống để dùng giá của tháng." } };
   const split = readSplit(formData);
   if (!split.ok) return { error: split.error };
   const hostRaw = formStr(formData, "hostMemberId");
   const hostMemberId = hostRaw || ctx.month.hostMemberId || null;
-  if (ctx.sessions.some((s) => s.playDate === playDate && (s.courtName ?? "") === (courtName ?? "") && s.status !== "cancelled")) {
-    return { error: "Đã có buổi cùng ngày và cùng sân. Đổi tên sân hoặc chọn ngày khác." };
-  }
   const db = await getDb();
-  await db.insert(schema.sessions).values({
-    monthId: ctx.month.id,
-    playDate,
-    courtName,
-    courtFee,
-    hostMemberId,
-    status: "planned",
-    splitMode: split.mode,
-    maleFee: split.maleFee,
-    femaleFee: split.femaleFee,
+  // Locking the month row makes two tabs adding the same session take turns, so the second one sees the first
+  const added = await db.transaction(async (tx) => {
+    await tx.select({ id: schema.months.id }).from(schema.months).where(eq(schema.months.id, ctx.month.id)).for("update");
+    const sameDay = await tx
+      .select({ courtName: schema.sessions.courtName, status: schema.sessions.status })
+      .from(schema.sessions)
+      .where(and(eq(schema.sessions.monthId, ctx.month.id), eq(schema.sessions.playDate, playDate)));
+    if (sameDay.some((s) => (s.courtName ?? "") === (courtName ?? "") && s.status !== "cancelled")) return false;
+    await tx.insert(schema.sessions).values({
+      monthId: ctx.month.id,
+      playDate,
+      courtName,
+      courtFee,
+      hostMemberId,
+      status: "planned",
+      splitMode: split.mode,
+      maleFee: split.maleFee,
+      femaleFee: split.femaleFee,
+    });
+    return true;
   });
+  if (!added) return { error: "Đã có buổi cùng ngày và cùng sân. Đổi tên sân hoặc chọn ngày khác." };
   await logActivity(ctx.group.id, actorName(viewer), "session.create", playDate);
   return { success: "Đã thêm buổi chơi." };
 }
@@ -127,8 +137,12 @@ export async function deleteSession(slug: string, sessionId: string, _: ActionSt
 
 async function applyAttendance(sessionId: string, memberIds: string[]) {
   const db = await getDb();
-  await db.delete(schema.attendances).where(eq(schema.attendances.sessionId, sessionId));
-  if (memberIds.length) await db.insert(schema.attendances).values(memberIds.map((memberId) => ({ sessionId, memberId })));
+  // All or nothing, one save at a time per session: two hosts saving together cannot leave a half-written list
+  await db.transaction(async (tx) => {
+    await tx.select({ id: schema.sessions.id }).from(schema.sessions).where(eq(schema.sessions.id, sessionId)).for("update");
+    await tx.delete(schema.attendances).where(eq(schema.attendances.sessionId, sessionId));
+    if (memberIds.length) await tx.insert(schema.attendances).values(memberIds.map((memberId) => ({ sessionId, memberId })));
+  });
 }
 
 /** One session from checkboxes named m_<memberId>. */

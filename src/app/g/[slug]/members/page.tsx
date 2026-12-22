@@ -8,6 +8,7 @@ import { MemberAvatar } from "@/components/member-avatar";
 import { BANKS } from "@/lib/banks";
 import { GENDER_LABEL } from "@/lib/fc-format";
 import { addMember } from "@/server/actions/group";
+import { PageHeader } from "@/components/page-header";
 import { requireGroupAccess } from "@/server/access";
 import { loadGroupQrScope } from "@/server/data";
 
@@ -25,11 +26,7 @@ export default async function MembersPage({ params }: { params: Promise<{ slug: 
 
   return (
     <div className="grid gap-8">
-      <header className="space-y-1">
-        <p className="text-sm text-muted-foreground">{group.name}</p>
-        <h1 className="font-heading text-3xl font-bold">Thành viên</h1>
-        <p className="text-sm text-muted-foreground">{active.length} người đang chơi{retired.length ? ` · ${retired.length} đã nghỉ` : ""}</p>
-      </header>
+      <PageHeader context={group.name} title="Thành viên" description={`${active.length} người đang chơi${retired.length ? ` · ${retired.length} đã nghỉ` : ""}`} />
 
       {viewer.hostPass ? (
         <Card>
@@ -45,7 +42,7 @@ export default async function MembersPage({ params }: { params: Promise<{ slug: 
           </FcForm>
         </Card>
       ) : (
-        <p className="rounded-[18px] border bg-card px-5 py-4 text-sm">
+        <p className="rounded-2xl border bg-card px-5 py-4 text-sm">
           Chỉ host mới thêm hoặc sửa thành viên.{" "}
           <Link href={`/g/${slug}/host`} className="font-semibold text-primary underline-offset-4 hover:underline">
             Vào chế độ host
@@ -57,7 +54,7 @@ export default async function MembersPage({ params }: { params: Promise<{ slug: 
         <SectionTitle>Danh sách</SectionTitle>
         <ul className="grid gap-3">
           {members.map((m) => (
-            <li key={m.id} className="rounded-[20px] border bg-background p-4">
+            <li key={m.id} className="rounded-2xl border bg-background p-4">
               <div className="flex items-center gap-3">
                 <MemberAvatar name={m.name} />
                 <div className="min-w-0 flex-1">
@@ -73,7 +70,7 @@ export default async function MembersPage({ params }: { params: Promise<{ slug: 
                   <MemberEditDialog
                     slug={slug}
                     member={{ id: m.id, name: m.name, gender: m.gender, active: m.active, bankCode: m.bankCode, bankAccount: m.bankAccount, bankHolder: m.bankHolder }}
-                    qr={{ host: { hasImage: !!qrFor(m.id, "host")?.hasImage, version: qrFor(m.id, "host")?.version ?? 0 }, payer: { hasImage: !!qrFor(m.id, "payer")?.hasImage, version: qrFor(m.id, "payer")?.version ?? 0 } }}
+                    qr={{ host: !!qrFor(m.id, "host")?.hasImage, payer: !!qrFor(m.id, "payer")?.hasImage }}
                     bankOptions={bankOptions}
                   />
                 ) : null}

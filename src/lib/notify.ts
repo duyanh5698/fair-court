@@ -1,8 +1,8 @@
 import { toast } from "sonner";
 
-/** App toasts: a short bold title, the action's own message underneath. */
+/** App toasts. Success is one short line that leaves quickly; an error stays longer and says so. */
 export function notifySuccess(message: string) {
-  toast.success("Thành công", { description: message });
+  toast.success(message, { duration: 2500 });
 }
 
 export function notifyError(message: string) {

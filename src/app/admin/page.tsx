@@ -5,9 +5,8 @@ import { ArrowLeft, LogOut, Plus, Settings } from "lucide-react";
 import { AccentPicker } from "@/components/accent-picker";
 import { Effect } from "@/components/animate-ui/primitives/effects/effect";
 import { AnimatedMoney } from "@/components/animated-money";
-import { FcForm, TextField } from "@/components/fc/form";
+import { FcForm, SelectField, TextField } from "@/components/fc/form";
 import { PopupDialog } from "@/components/fc/popup-dialog";
-import { FormSelect } from "@/components/form-select";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { GroupManage } from "@/features/fc/group-manage";
@@ -22,7 +21,7 @@ import { listGroups, listMembers, listMonths, summarizeGroups } from "@/server/d
 export const metadata = { title: "Quản trị" };
 
 const sideItem =
-  "flex min-h-12 w-full items-center gap-3 rounded-[14px] px-4 font-semibold text-muted-foreground transition-colors hover:bg-panel hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none";
+  "flex min-h-12 w-full items-center gap-3 rounded-lg px-4 font-semibold text-muted-foreground transition-colors hover:bg-panel hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none";
 
 export default async function AdminHome() {
   if (!(await isAdmin())) redirect("/admin/login");
@@ -44,7 +43,7 @@ export default async function AdminHome() {
       key={groups.length}
       title="Tạo nhóm mới"
       description="Tên nhóm, mã nhóm, mã host và màu nhóm."
-      className="w-[min(94vw,640px)]"
+      className="sm:w-[min(94vw,640px)]"
       trigger={
         <Button size="lg">
           <Plus aria-hidden />
@@ -60,10 +59,7 @@ export default async function AdminHome() {
             <TextField name="pin" label="Mã nhóm (6 số)" inputMode="numeric" maxLength={6} hint="Mọi thành viên nhập để vào nhóm." />
             <TextField name="hostPin" label="Mã host (6 số)" inputMode="numeric" maxLength={6} hint="Giao cho người phụ trách." />
           </div>
-          <div className="grid gap-1.5">
-            <span className="text-sm font-semibold">Màu nhóm</span>
-            <FormSelect id="accent" name="accent" defaultValue="green" options={ACCENTS.map((a) => ({ value: a.id, label: a.label }))} />
-          </div>
+          <SelectField name="accent" label="Màu nhóm" defaultValue="green" options={ACCENTS.map((a) => ({ value: a.id, label: a.label }))} />
         </FcForm>
       </div>
     </PopupDialog>
@@ -81,8 +77,8 @@ export default async function AdminHome() {
         </Link>
 
         <div className="mt-auto space-y-1 pt-8">
-          <AccentPicker withLabel className="min-h-12 rounded-[14px] px-4 text-base font-semibold" />
-          <ThemeToggle withLabel className="min-h-12 rounded-[14px] px-4 text-base font-semibold" />
+          <AccentPicker withLabel className="min-h-12 rounded-lg px-4 text-base font-semibold" />
+          <ThemeToggle withLabel className="min-h-12 rounded-lg px-4 text-base font-semibold" />
           <form action={logoutAdmin}>
             <button type="submit" className={sideItem}>
               <LogOut className="size-6 shrink-0" aria-hidden />
@@ -106,7 +102,7 @@ export default async function AdminHome() {
           </div>
         </header>
 
-        <main className="@container min-w-0 flex-1 space-y-12 bg-panel px-4 py-8 md:px-8 lg:rounded-[44px] lg:px-10 lg:py-10">
+        <main className="@container min-w-0 flex-1 space-y-12 bg-panel px-4 py-8 md:px-8 lg:rounded-4xl lg:px-10 lg:py-10">
           <header className="flex flex-wrap items-end justify-between gap-4">
             <div className="space-y-2">
               <h1 className={cn(pageTitleFont, "text-3xl font-bold tracking-tight md:text-4xl")}>Quản trị</h1>
@@ -136,7 +132,7 @@ export default async function AdminHome() {
                             <PopupDialog
                               title={summary.group.name}
                               description="Các tháng, khoá tháng, giá sân mặc định và mã của nhóm."
-                              className="w-[min(94vw,760px)]"
+                              className="sm:w-[min(94vw,760px)]"
                               trigger={
                                 <button type="button" className="inline-flex min-h-10 items-center gap-2 rounded-full bg-white/90 px-4 text-sm font-semibold text-[#0B5C41] hover:bg-white">
                                   <Settings className="size-4" aria-hidden />
@@ -163,7 +159,7 @@ export default async function AdminHome() {
           )}
 
           {groups.length > 0 ? (
-            <section aria-labelledby="ledger-heading" className="flex flex-col gap-6 rounded-[26px] bg-inverse p-6 text-inverse-foreground md:p-7">
+            <section aria-labelledby="ledger-heading" className="flex flex-col gap-6 rounded-3xl bg-inverse p-6 text-inverse-foreground md:p-7">
               <div className="flex items-baseline justify-between gap-3">
                 <h2 id="ledger-heading" className="text-xl font-semibold">Sổ chung</h2>
                 <span className="text-sm text-white/70">Mọi nhóm</span>

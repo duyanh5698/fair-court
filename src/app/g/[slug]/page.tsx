@@ -4,6 +4,7 @@ import { ArrowRight, Eye, ShieldCheck } from "lucide-react";
 import { Card, SectionTitle } from "@/components/fc/card";
 import { Effect } from "@/components/animate-ui/primitives/effects/effect";
 import { MoneyAmount } from "@/components/money-amount";
+import { PageHeader } from "@/components/page-header";
 import { requireGroupAccess } from "@/server/access";
 import { listMonths, loadMonth } from "@/server/data";
 import { monthTitle, ymLabel } from "@/lib/form";
@@ -18,8 +19,7 @@ export default async function GroupHome({ params }: { params: Promise<{ slug: st
   const months = await listMonths(group.id);
   const now = new Date();
   const createMonth = viewer.hostPass ? (
-    // Keyed by the month count: after a month is created the popup remounts closed
-    <CreateMonthDialog key={months.length}>
+    <CreateMonthDialog>
       <MonthCreateForm slug={slug} year={now.getFullYear()} month={now.getMonth() + 1} />
     </CreateMonthDialog>
   ) : null;
@@ -27,20 +27,17 @@ export default async function GroupHome({ params }: { params: Promise<{ slug: st
 
   return (
     <div className="grid gap-8">
-      <header className="space-y-2">
-        <p className="text-sm font-semibold text-muted-foreground">Fair Court</p>
-        <h1 className="font-heading text-3xl font-bold tracking-tight md:text-4xl">{group.name}</h1>
-      </header>
+      <PageHeader title={group.name} />
 
       {viewer.hostPass ? (
-        <div className="flex items-center gap-3 rounded-[22px] bg-primary px-5 py-4 text-primary-foreground">
+        <div className="flex items-center gap-3 rounded-2xl bg-primary px-5 py-4 text-primary-foreground">
           <ShieldCheck className="size-6 shrink-0" aria-hidden />
           <p className="font-semibold">
             {viewer.admin ? "Bạn là admin: có thể làm mọi thứ." : "Bạn đang ở chế độ host: có thể ghi và sửa mọi thứ trên máy này."}
           </p>
         </div>
       ) : (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-[22px] border bg-card px-5 py-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border bg-card px-5 py-4">
           <div className="flex items-center gap-3">
             <Eye className="size-6 shrink-0 text-muted-foreground" aria-hidden />
             <p className="font-semibold">Bạn đang chỉ xem. Host mới được ghi buổi, khoản chi và tất toán.</p>
@@ -74,12 +71,12 @@ export default async function GroupHome({ params }: { params: Promise<{ slug: st
                 <Effect inView fade slide={{ offset: 24 }} delay={(index % 2) * 90} className="h-full">
                   <Link
                     href={`/g/${slug}/m/${ymLabel(m.year, m.month)}`}
-                    className="flex h-full flex-col gap-4 rounded-[26px] border bg-card p-5 transition-colors hover:bg-brand-soft md:p-6"
+                    className="flex h-full flex-col gap-4 rounded-3xl border bg-card p-5 transition-colors hover:bg-brand-soft md:p-6"
                   >
                     <div className="flex items-center justify-between gap-3">
                       <p className="font-heading text-xl font-bold">{monthTitle(m.year, m.month)}</p>
                       <span className={m.status === "settled" ? "rounded-full bg-positive-soft px-3 py-1 text-xs font-semibold text-positive" : "rounded-full bg-brand-soft px-3 py-1 text-xs font-semibold text-primary"}>
-                        {m.status === "settled" ? "Đã chốt" : "Đang mở"}
+                        {m.status === "settled" ? "Đã khoá" : "Đang mở"}
                       </span>
                     </div>
                     <p className="text-sm text-muted-foreground">
