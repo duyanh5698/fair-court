@@ -33,14 +33,15 @@ export function AttendanceForm({ ym, action, members, attendeeIds }: Props) {
       <input type="hidden" name="before" value={attendeeIds.join()} />
       <MemberPicker members={members} chosen={chosen} onChange={setChosen} />
       <div
+        data-save-bar={dirty || undefined}
         className={cn(
           "flex flex-wrap items-center gap-3",
           // Above the phone's bottom navigation while there is something to save
-          dirty && "sticky bottom-[calc(5rem+env(safe-area-inset-bottom))] z-30 rounded-2xl border bg-card p-2 shadow-lg lg:static lg:border-0 lg:p-0 lg:shadow-none",
+          dirty && "sticky bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-30 rounded-full bg-popover p-1.5 shadow-float lg:static lg:bg-transparent lg:p-0 lg:shadow-none",
         )}
       >
         <SubmitButton disabled={!dirty}>Lưu điểm danh</SubmitButton>
-        {dirty ? <p className="text-sm font-semibold text-warning">Chưa lưu</p> : null}
+        {dirty ? <p className="pr-4 text-sm font-medium text-warning">Chưa lưu</p> : null}
       </div>
     </FcForm>
   );

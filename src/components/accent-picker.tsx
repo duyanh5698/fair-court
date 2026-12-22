@@ -48,7 +48,7 @@ function setDeviceAccent(accent: AccentId | null) {
 }
 
 /**
- * The device's own accent, over the trip's default. The choice is applied before
+ * The interface colour, chosen per device. The choice is applied before
  * paint by the script in the root layout; this only changes and shows it.
  */
 export function AccentPicker({ withLabel = false, className }: { withLabel?: boolean; className?: string }) {
@@ -60,8 +60,8 @@ export function AccentPicker({ withLabel = false, className }: { withLabel?: boo
       <PopoverTrigger
         aria-label={withLabel ? undefined : "Đổi màu giao diện"}
         className={cn(
-          "inline-flex min-h-11 items-center justify-center gap-3 rounded-md text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
-          withLabel ? "w-full justify-start px-3 text-left text-sm hover:bg-muted/60" : "size-11",
+          "inline-flex min-h-11 items-center justify-center gap-3 rounded-full text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
+          withLabel ? "w-full justify-start px-3 text-left text-sm hover:bg-foreground/5" : "size-11",
           className,
         )}
       >
@@ -73,15 +73,15 @@ export function AccentPicker({ withLabel = false, className }: { withLabel?: boo
           </>
         )}
       </PopoverTrigger>
-      <PopoverContent align="start" className="w-76 gap-3 rounded-2xl p-4">
+      <PopoverContent align="start" className="w-80 gap-4 p-5">
         <PopoverHeader>
-          <PopoverTitle className="text-base font-semibold">Màu giao diện</PopoverTitle>
+          <PopoverTitle className="text-lg font-normal tracking-tight">Màu giao diện</PopoverTitle>
           <PopoverDescription>Chỉ đổi trên máy này. Tiền dư vẫn xanh, tiền nợ vẫn đỏ.</PopoverDescription>
         </PopoverHeader>
         <div role="radiogroup" aria-label="Màu giao diện" className="space-y-3">
           <label className="block cursor-pointer">
             <input type="radio" name={name} checked={current === null} onChange={() => setDeviceAccent(null)} className="peer sr-only" />
-            <span className="flex min-h-11 w-full items-center justify-between gap-2 rounded-xl border px-3 font-medium transition-colors peer-checked:border-primary peer-checked:bg-brand-soft peer-focus-visible:ring-2 peer-focus-visible:ring-ring hover:bg-muted">
+            <span className="flex min-h-11 w-full items-center justify-between gap-2 rounded-full bg-muted px-4 transition-colors peer-checked:bg-brand-soft peer-checked:text-primary peer-focus-visible:ring-2 peer-focus-visible:ring-ring">
               Mặc định
               {current === null && <Check className="size-4 text-primary" aria-hidden />}
             </span>

@@ -30,9 +30,10 @@ type DatePickerProps = {
   invalid?: boolean;
   describedBy?: string;
   onChange?: (iso: string) => void;
+  className?: string;
 };
 
-export function DatePicker({ id, name, defaultValue, invalid, describedBy, onChange }: DatePickerProps) {
+export function DatePicker({ id, name, defaultValue, invalid, describedBy, onChange, className }: DatePickerProps) {
   const [value, setValue] = useState(defaultValue);
   const [open, setOpen] = useState(false);
   const markDirty = usePopupDirty();
@@ -57,14 +58,16 @@ export function DatePicker({ id, name, defaultValue, invalid, describedBy, onCha
             data-invalid={invalid || undefined}
             aria-describedby={describedBy}
             className={cn(
-              "flex h-11 w-full items-center gap-3 rounded-lg border border-input bg-card px-3 text-left text-base transition-colors outline-none hover:bg-muted/50 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring data-invalid:border-destructive",
+              "relative flex h-12 w-full items-center rounded-2xl border border-transparent bg-field px-4 text-left text-base transition-colors outline-none hover:border-input focus-visible:border-ring focus-visible:ring-1 focus-visible:ring-ring data-invalid:border-destructive data-invalid:bg-negative-soft data-invalid:focus-visible:ring-destructive",
               !value && "text-muted-foreground",
+              className,
+              "pr-11",
             )}
           >
-            <CalendarDays className="size-5 shrink-0 text-muted-foreground" aria-hidden />
             <span className="flex-1 truncate tabular">
               {value ? `${dayLabel(value)}/${value.slice(0, 4)}` : "Chọn ngày"}
             </span>
+            <CalendarDays className="absolute top-1/2 right-4 size-5 -translate-y-1/2 text-muted-foreground" aria-hidden />
           </button>
         </PopoverTrigger>
         <PopoverContent
@@ -82,16 +85,16 @@ export function DatePicker({ id, name, defaultValue, invalid, describedBy, onCha
             onSelect={(date) => date && pick(toIso(date))}
             className="p-3 [--cell-radius:9999px] [&_td_button]:rounded-full [--cell-size:--spacing(11)] md:[--cell-size:--spacing(9)] [@media(max-height:760px)]:[--cell-size:--spacing(9)] [@media(max-width:359px)]:[--cell-size:--spacing(9)] [@media(max-height:640px)]:p-2"
             classNames={{
-              caption_label: "text-base font-semibold capitalize",
-              // Today as a green ring around the number rather than a grey cell
-              today: "[&_button]:ring-1 [&_button]:ring-brand [&_button]:ring-inset",
+              caption_label: "text-base font-medium capitalize",
+              // Today in the accent colour rather than on a grey cell
+              today: "[&_button]:font-medium [&_button]:text-primary",
             }}
           />
-          <div className="sticky bottom-0 flex flex-wrap gap-1 border-t bg-popover px-2 py-2">
+          <div className="sticky bottom-0 flex bg-popover px-3 pb-3">
             <button
               type="button"
               onClick={() => pick(today)}
-              className="min-h-10 rounded-md px-3 text-sm font-medium transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+              className="min-h-11 flex-1 rounded-full bg-muted px-4 text-sm font-medium transition-colors hover:bg-brand-soft focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
             >
               Hôm nay
             </button>

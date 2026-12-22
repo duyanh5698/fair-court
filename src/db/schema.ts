@@ -19,6 +19,7 @@ export const groups = pgTable("groups", {
   id: id(),
   slug: text("slug").notNull().unique(),
   name: text("name").notNull(),
+  // No longer read: every page follows the colour chosen on the device. Kept so no migration is needed
   accent: text("accent").notNull().default("green"),
   pinHash: text("pin_hash").notNull(),
   hostPinHash: text("host_pin_hash").notNull(),

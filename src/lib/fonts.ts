@@ -1,20 +1,15 @@
-import { Be_Vietnam_Pro, Noto_Sans } from "next/font/google";
+import { Google_Sans_Flex } from "next/font/google";
 
-/** UI font (MASTER.md §3): Noto Sans with Vietnamese subset */
-export const bodyFont = Noto_Sans({
+/** The one typeface: round terminals (ROND), full Vietnamese marks and digits of one width for money columns */
+export const bodyFont = Google_Sans_Flex({
   subsets: ["latin", "vietnamese"],
-  weight: ["400", "500", "600", "700"],
+  axes: ["ROND"],
   display: "swap",
+  // Next has no size data for this font, so name the fallback here
+  adjustFontFallback: false,
+  fallback: ["system-ui", "sans-serif"],
   variable: "--font-sans",
 });
 
-/** Page titles (h1): Be Vietnam Pro */
-export const headingFont = Be_Vietnam_Pro({
-  subsets: ["latin", "vietnamese"],
-  weight: ["600", "700"],
-  display: "swap",
-  variable: "--font-display",
-});
-
-/** Class for a page title (h1); pair it with font-bold */
-export const pageTitleFont = headingFont.className;
+/** Class for a page title (h1): large and light, never bold */
+export const pageTitle = "text-3xl leading-tight font-normal tracking-[-0.03em] wrap-anywhere text-balance sm:text-4xl";

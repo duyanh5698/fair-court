@@ -41,18 +41,20 @@ export function FormSelect({ id, name, options, defaultValue = "", invalid, desc
           aria-invalid={invalid || undefined}
           aria-describedby={describedBy}
           className={cn(
-            "h-11 w-full rounded-lg bg-card px-3 text-base data-[size=default]:h-11 [&_svg:not([class*='size-'])]:size-5",
+            "w-full",
             className,
+            // The arrow sits in the middle of the tile, not on the line of the value
+            "relative pr-11 data-[size=default]:h-15 *:data-[slot=select-value]:block *:data-[slot=select-value]:truncate [&>svg]:absolute [&>svg]:top-1/2 [&>svg]:right-4 [&>svg]:size-5 [&>svg]:-translate-y-1/2",
           )}
         >
           <SelectValue placeholder={placeholder} />
         </SelectTrigger>
-        <SelectContent position="popper" sideOffset={6} className="rounded-2xl p-1">
+        <SelectContent position="popper" sideOffset={6} className="w-(--radix-select-trigger-width) p-1.5">
           {options.map((o) => (
             <SelectItem
               key={o.value || EMPTY}
               value={o.value === "" ? EMPTY : o.value}
-              className="min-h-11 rounded-xl px-3 text-base focus:bg-brand-soft focus:text-foreground"
+              className="min-h-11 rounded-2xl py-2 pr-9 pl-3.5 text-base focus:bg-muted focus:text-foreground *:[span]:last:block *:[span]:last:wrap-anywhere"
             >
               {o.label}
             </SelectItem>

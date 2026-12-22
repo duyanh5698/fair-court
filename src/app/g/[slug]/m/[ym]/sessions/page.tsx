@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Plus } from "lucide-react";
+import { CalendarPlus, Plus } from "lucide-react";
 
 import { Card } from "@/components/fc/card";
 import { DateField, FcForm, SelectField, TextField, TimeFields } from "@/components/fc/form";
@@ -12,7 +12,7 @@ import { Button } from "@/components/ui/button";
 import { MemberPickerField } from "@/features/fc/member-picker";
 import { MonthTabs } from "@/features/fc/month-tabs";
 import { todayInVietnam } from "@/lib/dates";
-import { perPersonLabel, sessionWhen, STATUS_LABEL } from "@/lib/fc-format";
+import { perPersonLabel, STATUS_LABEL, weekdayDate } from "@/lib/fc-format";
 import { monthTitle, type SplitMode } from "@/lib/form";
 import { formatVND } from "@/lib/money";
 import { splitPlayTime } from "@/lib/play-time";
@@ -43,6 +43,7 @@ export default async function SessionsPage({ params }: { params: Promise<{ slug:
   const addSession = canWrite ? (
     <PopupDialog
       title="Thêm buổi chơi"
+      icon={<CalendarPlus />}
       className="sm:w-[min(94vw,640px)]"
       trigger={
         <Button size="touch">
@@ -52,12 +53,12 @@ export default async function SessionsPage({ params }: { params: Promise<{ slug:
       }
     >
       <FcForm action={createSession.bind(null, slug, ym)} closePopup submitLabel="Thêm buổi" pendingLabel="Đang thêm…">
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid gap-3 sm:grid-cols-2">
           <DateField name="playDate" label="Ngày chơi" defaultValue={defaultDay} />
           <TimeFields {...usualTime} />
           <TextField name="courtFee" label="Giá sân" placeholder={`Để trống: ${formatVND(ctx.month.courtFeeDefault)}`} />
           <TextField name="courtName" label="Tên sân (không bắt buộc)" placeholder="Ví dụ: Sân A" />
-          <div className="grid grid-cols-1 gap-4 sm:col-span-2">
+          <div className="grid grid-cols-1 gap-3 sm:col-span-2">
             <SelectField name="hostMemberId" label="Host buổi này" options={memberOptions} defaultValue={ctx.month.hostMemberId ?? ""} placeholder="Chọn host" />
             <SplitFields defaultMode={prefill.mode} defaultPrice={prefill.male} defaultMale={prefill.male} defaultFemale={prefill.female} />
             <MemberPickerField label="Ai tham gia" members={pickable} />
@@ -69,7 +70,7 @@ export default async function SessionsPage({ params }: { params: Promise<{ slug:
 
   return (
     <div className="grid grid-cols-1 gap-6">
-      <PageHeader context={`${ctx.group.name} · ${monthTitle(ctx.month.year, ctx.month.month)}`} title="Buổi chơi" actions={ctx.sessions.length ? addSession : null} tabs={<MonthTabs />} />
+      <PageHeader context={monthTitle(ctx.month.year, ctx.month.month)} title="Buổi chơi" actions={ctx.sessions.length ? addSession : null} tabs={<MonthTabs />} />
 
       {canWrite ? null : <HostNotice slug={slug} what="Thêm buổi" closed={ctx.month.status !== "open"} />}
 
@@ -79,38 +80,45 @@ export default async function SessionsPage({ params }: { params: Promise<{ slug:
           {addSession}
         </Card>
       ) : (
-        <ul className="grid grid-cols-1 gap-3">
-          {[...ctx.sessions].reverse().map((s) => {
-            const day = perSession.get(s.id);
-            const host = s.hostMemberId ? ctx.memberById.get(s.hostMemberId)?.name : null;
-            return (
-              <li key={s.id}>
-                <Link
-                  href={`/g/${slug}/s/${s.id}`}
-                  className="grid gap-2 rounded-2xl bg-card p-4 transition-colors hover:bg-brand-soft focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:grid-cols-[1fr_auto] sm:items-center sm:px-5 dark:border"
-                >
-                  <div className="min-w-0">
-                    <p className="font-heading text-lg font-bold wrap-anywhere">
-                      {sessionWhen(s)}
-                      {s.courtName ? <span className="font-normal text-muted-foreground"> · {s.courtName}</span> : null}
-                    </p>
-                    <p className="tabular text-sm text-muted-foreground">
-                      {STATUS_LABEL[s.status]} · {s.attendeeIds.length} người · sân {formatVND(s.courtFee)} · {host ? `host ${host}` : "chưa có host"}
-                    </p>
-                  </div>
-                  {day && day.attendeeCount ? (
-                    <div className="tabular text-sm sm:text-right">
-                      <p className="font-bold">{perPersonLabel(s, day)}</p>
-                      <p className="text-muted-foreground">
-                        Thu − Chi: <MoneyAmount amount={day.feeIncome - day.dayCost} signed />
+        <Card className="p-2 sm:p-2">
+          <ul className="grid grid-cols-1">
+            {[...ctx.sessions].reverse().map((s) => {
+              const day = perSession.get(s.id);
+              const host = s.hostMemberId ? ctx.memberById.get(s.hostMemberId)?.name : null;
+              const [weekday, date] = weekdayDate(s.playDate).split(" ");
+              return (
+                <li key={s.id}>
+                  <Link
+                    href={`/g/${slug}/s/${s.id}`}
+                    className="group grid grid-cols-[auto_1fr] items-center gap-x-4 gap-y-1.5 rounded-3xl p-3 transition-colors hover:bg-tile focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:grid-cols-[auto_1fr_auto] sm:pr-5"
+                  >
+                    <span className="flex w-17 flex-col items-center rounded-2xl bg-tile py-2.5 leading-tight transition-colors group-hover:bg-muted max-sm:self-start">
+                      <span className="text-xs text-muted-foreground">{weekday}</span>
+                      <span className="font-medium">{date}</span>
+                    </span>
+                    <div className="min-w-0">
+                      <p className="text-lg tracking-tight wrap-anywhere">
+                        {s.timeLabel || s.courtName || "Buổi chơi"}
+                        {s.timeLabel && s.courtName ? <span className="text-muted-foreground"> · {s.courtName}</span> : null}
+                      </p>
+                      <p className="text-sm text-muted-foreground">
+                        {STATUS_LABEL[s.status]} · {s.attendeeIds.length} người · sân {formatVND(s.courtFee)} · {host ? `host ${host}` : "chưa có host"}
                       </p>
                     </div>
-                  ) : null}
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
+                    {day && day.attendeeCount ? (
+                      <div className="col-start-2 text-sm sm:col-start-3 sm:text-right">
+                        <p className="font-medium">{perPersonLabel(s, day)}</p>
+                        <p className="text-muted-foreground">
+                          Thu − Chi: <MoneyAmount amount={day.feeIncome - day.dayCost} signed />
+                        </p>
+                      </div>
+                    ) : null}
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </Card>
       )}
     </div>
   );

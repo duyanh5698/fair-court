@@ -18,8 +18,8 @@ export function ThemeToggle({ withLabel = false, className }: { withLabel?: bool
       onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
       aria-label={withLabel ? undefined : "Đổi giao diện sáng hoặc tối"}
       className={cn(
-        "inline-flex min-h-11 items-center justify-center gap-3 rounded-md text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
-        withLabel ? "w-full justify-start px-3 text-left text-sm hover:bg-muted/60" : "size-11",
+        "inline-flex min-h-11 items-center justify-center gap-3 rounded-full text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
+        withLabel ? "w-full justify-start px-3 text-left text-sm hover:bg-foreground/5" : "size-11",
         className,
       )}
     >

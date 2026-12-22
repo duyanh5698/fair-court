@@ -9,7 +9,6 @@ import { requireManagerOfGroup } from "@/server/access";
 import { findGroupBySlug, findMonth } from "@/server/data";
 import { logActivity } from "@/server/log";
 import { flash } from "@/server/flash";
-import { ACCENTS } from "@/lib/accents";
 import type { ActionState } from "@/lib/action-state";
 import { formInt, formMoney, formStr, isPin, ymLabel } from "@/lib/form";
 import { slugify } from "@/lib/slug";
@@ -46,8 +45,6 @@ export async function createGroup(_: ActionState, formData: FormData): Promise<A
   if (!isPin(pin)) fieldErrors.pin = "Mã nhóm gồm đúng 6 số.";
   if (!isPin(hostPin)) fieldErrors.hostPin = "Mã host gồm đúng 6 số.";
   if (isPin(pin) && pin === hostPin) fieldErrors.hostPin = "Mã host phải khác mã nhóm.";
-  const accent = formStr(formData, "accent") || "green";
-  if (!ACCENTS.some((a) => a.id === accent)) fieldErrors.accent = "Chọn màu có sẵn.";
   if (Object.keys(fieldErrors).length) return { fieldErrors };
 
   let slug = slugBase;
@@ -57,7 +54,6 @@ export async function createGroup(_: ActionState, formData: FormData): Promise<A
   await db.insert(schema.groups).values({
     slug,
     name,
-    accent,
     pinHash: hashPin(pin),
     hostPinHash: hashPin(hostPin),
   });

@@ -6,10 +6,12 @@ export function MonthCreateForm({ slug, year, month, submitLabel = "Tạo tháng
   return (
     <FcForm action={createMonth} closePopup submitLabel={submitLabel} pendingLabel="Đang tạo…">
       <input type="hidden" name="slug" value={slug} />
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="grid gap-3 sm:grid-cols-2">
         <TextField name="month" label="Tháng" defaultValue={String(month)} inputMode="numeric" />
         <TextField name="year" label="Năm" defaultValue={String(year)} inputMode="numeric" />
-        <TextField name="courtFee" label="Giá sân mặc định" defaultValue="120k" hint="Mỗi buổi có thể đổi giá sân riêng." />
+        <div className="sm:col-span-2">
+          <TextField name="courtFee" label="Giá sân mặc định" defaultValue="120k" hint="Mỗi buổi có thể đổi giá sân riêng." />
+        </div>
       </div>
     </FcForm>
   );

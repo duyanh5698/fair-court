@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Card, SectionTitle } from "@/components/fc/card";
 import { FcForm, TextField } from "@/components/fc/form";
 import { GenderPicker } from "@/components/fc/gender-picker";
+import { Row, RowList } from "@/components/fc/row-list";
 import { MemberEditDialog } from "@/features/fc/member-edit-dialog";
 import { MemberAvatar } from "@/components/member-avatar";
 import { BANKS } from "@/lib/banks";
@@ -14,7 +15,6 @@ import { loadGroupQrScope } from "@/server/data";
 
 export const metadata = { title: "Thành viên" };
 
-
 export default async function MembersPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const { group, members, viewer } = await requireGroupAccess(slug);
@@ -25,15 +25,15 @@ export default async function MembersPage({ params }: { params: Promise<{ slug: 
   const retired = members.filter((m) => !m.active);
 
   return (
-    <div className="grid grid-cols-1 gap-8">
-      <PageHeader context={group.name} title="Thành viên" description={`${active.length} người đang chơi${retired.length ? ` · ${retired.length} đã nghỉ` : ""}`} />
+    <div className="grid grid-cols-1 gap-6">
+      <PageHeader title="Thành viên" description={`${active.length} người đang chơi${retired.length ? ` · ${retired.length} đã nghỉ` : ""}`} />
 
       {viewer.hostPass ? (
         <Card>
           <SectionTitle>Thêm thành viên</SectionTitle>
           <FcForm action={addMember} submitLabel="Thêm vào nhóm" pendingLabel="Đang thêm…">
             <input type="hidden" name="slug" value={slug} />
-            <div className="grid gap-4 sm:grid-cols-[1fr_auto] sm:items-end">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-[1fr_auto] sm:items-start">
               <TextField name="name" label="Họ và tên" placeholder="Ví dụ: Nguyễn Văn An" />
               <div className="sm:w-56">
                 <GenderPicker />
@@ -42,9 +42,9 @@ export default async function MembersPage({ params }: { params: Promise<{ slug: 
           </FcForm>
         </Card>
       ) : (
-        <p className="rounded-2xl border bg-card px-5 py-4 text-sm">
+        <p className="rounded-3xl bg-card px-6 py-5 text-sm shadow-card">
           Chỉ host mới thêm hoặc sửa thành viên.{" "}
-          <Link href={`/g/${slug}/host`} className="font-semibold text-primary underline-offset-4 hover:underline">
+          <Link href={`/g/${slug}/host`} className="rounded-sm font-medium text-primary underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
             Vào chế độ host
           </Link>
         </p>
@@ -52,13 +52,13 @@ export default async function MembersPage({ params }: { params: Promise<{ slug: 
 
       <Card>
         <SectionTitle>Danh sách</SectionTitle>
-        <ul className="grid grid-cols-1 gap-3">
+        {members.length === 0 ? <p className="text-sm text-muted-foreground">Chưa có thành viên nào.</p> : null}
+        <RowList>
           {members.map((m) => (
-            <li key={m.id} className="rounded-2xl border bg-background p-4">
-              <div className="flex items-center gap-3">
+            <Row key={m.id}>
                 <MemberAvatar name={m.name} />
                 <div className="min-w-0 flex-1">
-                  <p className="truncate font-semibold">{m.name}</p>
+                  <p className="truncate">{m.name}</p>
                   <p className="text-xs text-muted-foreground">
                     {GENDER_LABEL[m.gender]}
                     {!m.active ? " · đã nghỉ" : ""}
@@ -74,10 +74,9 @@ export default async function MembersPage({ params }: { params: Promise<{ slug: 
                     bankOptions={bankOptions}
                   />
                 ) : null}
-              </div>
-            </li>
+            </Row>
           ))}
-        </ul>
+        </RowList>
       </Card>
     </div>
   );

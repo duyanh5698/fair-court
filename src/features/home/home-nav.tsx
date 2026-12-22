@@ -56,8 +56,8 @@ export function HomeNav({ sections }: { sections: string[] }) {
 
   return (
     <nav aria-label="Trang chủ" className="mt-10 shrink-0">
-      <Highlight controlledItems value={active} click={false} className="inset-0 rounded-lg bg-primary shadow-brand-glow">
-        <ul className="space-y-2">
+      <Highlight controlledItems value={active} click={false} className="inset-0 rounded-full bg-tile shadow-card">
+        <ul className="space-y-1.5">
           {items.map(({ id, label, icon: Icon }) => {
             const current = active === id;
             return (
@@ -67,11 +67,11 @@ export function HomeNav({ sections }: { sections: string[] }) {
                   onClick={(event) => go(event, id)}
                   aria-current={current ? "location" : undefined}
                   className={cn(
-                    "flex min-h-14 items-center gap-3.5 rounded-lg px-4 text-lg font-semibold transition-colors duration-300 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none",
-                    current ? "text-primary-foreground" : "text-muted-foreground hover:bg-panel hover:text-foreground",
+                    "flex min-h-12 items-center gap-3 rounded-full px-4 transition-colors duration-300 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
+                    current ? "font-medium" : "bg-card/70 text-muted-foreground hover:bg-card hover:text-foreground",
                   )}
                 >
-                  <Icon className="size-6 shrink-0" aria-hidden />
+                  <Icon className={cn("size-5 shrink-0", current && "text-primary")} aria-hidden />
                   {label}
                 </a>
               </HighlightItem>

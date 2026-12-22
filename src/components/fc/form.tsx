@@ -61,21 +61,39 @@ export function FcForm({ id, action, className, children, submitLabel = "Lưu", 
             event.stopPropagation();
           }
         }}
-        className={cn("grid grid-cols-1 gap-4", className)}
+        className={cn("grid grid-cols-1 gap-3", className)}
       >
         {state?.error ? (
-          <p role="alert" className="rounded-xl border border-destructive/30 bg-negative-soft px-4 py-3 text-sm text-destructive">
+          <p role="alert" className="rounded-2xl bg-negative-soft px-4 py-3 text-sm text-destructive">
             {state.error}
           </p>
         ) : null}
         {children}
         {noSubmit ? null : (
-          <div>
+          <FormActions sticky={closePopup}>
             <SubmitButton pendingLabel={pendingLabel}>{submitLabel}</SubmitButton>
-          </div>
+          </FormActions>
         )}
       </form>
     </ErrorsContext.Provider>
+  );
+}
+
+/** The buttons that end a form. `sticky` keeps them in reach at the bottom of the popup around the form while its fields scroll. */
+export function FormActions({ sticky = false, children }: { sticky?: boolean; children: ReactNode }) {
+  const inPopup = usePopupClose() !== null;
+  return (
+    <div
+      className={cn(
+        "flex flex-wrap items-center gap-2 pt-2",
+        inPopup && "max-sm:*:flex-1",
+        sticky &&
+          inPopup &&
+          "pointer-events-none sticky -bottom-5 z-20 -mx-5 -mb-5 bg-linear-to-t from-popup from-75% to-transparent px-5 pt-8 pb-5 *:pointer-events-auto sm:-bottom-7 sm:-mx-7 sm:-mb-7 sm:px-7 sm:pb-7",
+      )}
+    >
+      {children}
+    </div>
   );
 }
 
@@ -83,19 +101,25 @@ export function useFieldErrors() {
   return useContext(ErrorsContext);
 }
 
-/** Label, hint and error around one control. `id` is the control's id; it defaults to the field name. */
+/** Look of a control inside <Field>: one soft tile with the label at its top and the value below. */
+export const fieldControl = "h-15 rounded-2xl px-4 pt-6 pb-2 text-base";
+
+/** One tile holding the label and its control, hint or error below. `id` is the control's id; it defaults to the field name. */
 export function Field({ id, name, label, hint, children }: { id?: string; name: string; label: string; hint?: string; children: ReactNode }) {
   const error = useFieldErrors()[name];
   const controlId = id ?? name;
   return (
     <div className="grid grid-cols-1 content-start gap-1.5">
-      <label htmlFor={controlId} className="text-sm font-semibold text-foreground">
-        {label}
-      </label>
-      {children}
-      {hint && !error ? <p id={`${controlId}-hint`} className="text-xs text-muted-foreground">{hint}</p> : null}
+      <div className="relative">
+        {/* Taps fall through to the control, which fills the whole tile */}
+        <label htmlFor={controlId} className="pointer-events-none absolute inset-x-4 top-2.5 z-10 truncate text-xs text-muted-foreground">
+          {label}
+        </label>
+        {children}
+      </div>
+      {hint && !error ? <p id={`${controlId}-hint`} className="px-1 text-xs text-muted-foreground">{hint}</p> : null}
       {error ? (
-        <p id={`${controlId}-error`} role="alert" className="text-sm text-destructive">
+        <p id={`${controlId}-error`} role="alert" className="px-1 text-sm text-destructive">
           {error}
         </p>
       ) : null}
@@ -115,7 +139,7 @@ export function TextField(props: React.ComponentProps<typeof Input> & { name: st
   const { id, invalid, describedBy } = useField(props.name, hint);
   return (
     <Field id={id} name={props.name} label={label} hint={hint}>
-      <Input {...input} id={id} aria-invalid={invalid || undefined} aria-describedby={describedBy} />
+      <Input {...input} className={cn(fieldControl, input.className)} id={id} aria-invalid={invalid || undefined} aria-describedby={describedBy} />
     </Field>
   );
 }
@@ -126,7 +150,7 @@ export function SelectField({ label, hint, ...select }: SelectFieldProps) {
   const field = useField(select.name, hint);
   return (
     <Field id={field.id} name={select.name} label={label} hint={hint}>
-      <FormSelect {...select} {...field} />
+      <FormSelect {...select} {...field} className={fieldControl} />
     </Field>
   );
 }
@@ -135,7 +159,7 @@ export function DateField({ name, label, defaultValue }: { name: string; label: 
   const field = useField(name);
   return (
     <Field id={field.id} name={name} label={label}>
-      <DatePicker name={name} defaultValue={defaultValue} {...field} />
+      <DatePicker name={name} defaultValue={defaultValue} className={fieldControl} {...field} />
     </Field>
   );
 }
@@ -143,7 +167,7 @@ export function DateField({ name, label, defaultValue }: { name: string; label: 
 /** Start and end of play, side by side */
 export function TimeFields({ start, end }: { start: string; end: string }) {
   return (
-    <div className="grid grid-cols-2 gap-4">
+    <div className="grid grid-cols-2 gap-3">
       <TextField type="time" name="startTime" label="Giờ bắt đầu" defaultValue={start} />
       <TextField type="time" name="endTime" label="Giờ kết thúc" defaultValue={end} />
     </div>
@@ -163,7 +187,7 @@ export function PinField({ name, label }: { name: string; label: string }) {
   }
   return (
     <div ref={box} className="grid min-w-0 grid-cols-1 gap-2">
-      <p aria-hidden className="text-sm font-semibold">{label}</p>
+      <p aria-hidden className="text-sm font-medium">{label}</p>
       <PinCodeInput
         key={round}
         name={name}

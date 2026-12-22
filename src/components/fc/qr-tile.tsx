@@ -1,5 +1,3 @@
-import { Card } from "@/components/fc/card";
-
 /** Shows a member's QR (image or bank account) only when the caller has already checked permission. */
 export function QrTile({
   slug,
@@ -32,8 +30,8 @@ export function QrTile({
         }).toString()}`
       : null;
   return (
-    <Card className="grid grid-cols-1 gap-2 rounded-2xl border-border p-4 sm:p-4">
-      <p className="text-sm font-semibold">{title}</p>
+    <div className="grid grid-cols-1 gap-2 rounded-2xl bg-muted p-4">
+      <p className="text-sm font-medium">{title}</p>
       {src || vietqr ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img src={src ?? vietqr!} alt={`Mã QR: ${title}`} className="mx-auto w-full max-w-[220px] rounded-xl bg-white" />
@@ -46,6 +44,6 @@ export function QrTile({
           {bank.holder ? ` · ${bank.holder}` : ""}
         </p>
       ) : null}
-    </Card>
+    </div>
   );
 }

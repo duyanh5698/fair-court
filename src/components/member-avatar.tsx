@@ -22,7 +22,7 @@ export function MemberAvatar({ name, className }: { name: string; className?: st
     <span
       aria-hidden
       className={cn(
-        "inline-flex size-10 shrink-0 items-center justify-center rounded-full text-sm font-semibold ring-2 ring-background",
+        "inline-flex size-10 shrink-0 items-center justify-center rounded-full text-sm font-medium",
         toneFor(name),
         className,
       )}

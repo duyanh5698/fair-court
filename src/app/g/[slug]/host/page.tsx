@@ -29,7 +29,7 @@ export default async function HostPage({ params }: { params: Promise<{ slug: str
             </span>
             <div>
               <p className="text-sm text-muted-foreground">{group.name}</p>
-              <h1 className="font-heading text-2xl font-bold">Bạn đang ở chế độ host</h1>
+              <h1 className="text-2xl tracking-tight">Bạn đang ở chế độ host</h1>
             </div>
           </div>
           <p className="mt-4 text-sm">Trên máy này bạn được ghi buổi, điểm danh, khoản chi và thêm thành viên.</p>
@@ -50,9 +50,9 @@ export default async function HostPage({ params }: { params: Promise<{ slug: str
     <div className="mx-auto grid grid-cols-1 max-w-xl gap-6">
       <Card>
         <p className="text-sm text-muted-foreground">{group.name}</p>
-        <h1 className="font-heading text-2xl font-bold">Vào chế độ host</h1>
+        <h1 className="text-2xl tracking-tight">Vào chế độ host</h1>
         {viewer.admin ? (
-          <p className="mt-4 rounded-lg bg-brand-soft px-4 py-3 text-sm font-semibold text-primary">Bạn đăng nhập admin nên đã có quyền host.</p>
+          <p className="mt-4 rounded-2xl bg-brand-soft px-4 py-3 text-sm text-primary">Bạn đăng nhập admin nên đã có quyền host.</p>
         ) : (
           <div className="mt-5">
             <FcForm action={enterHostPin.bind(null, slug)} submitLabel="Vào host" pendingLabel="Đang kiểm tra…">
@@ -62,7 +62,7 @@ export default async function HostPage({ params }: { params: Promise<{ slug: str
         )}
       </Card>
       <p className="text-center text-sm">
-        <Link href={`/g/${slug}`} className="font-semibold text-primary underline-offset-4 hover:underline">
+        <Link href={`/g/${slug}`} className="rounded-sm font-medium text-accent-foreground underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
           Chỉ xem, quay về trang nhóm
         </Link>
       </p>

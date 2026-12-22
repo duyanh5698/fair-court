@@ -101,10 +101,10 @@ export function PinCodeInput({ name, label, autoFocus, invalid, describedBy, onC
             fill(index, e.clipboardData.getData("text"));
           }}
           className={cn(
-            "aspect-square min-w-0 max-w-14 flex-1 rounded-lg border border-input bg-card text-center text-2xl font-bold tabular outline-none transition-colors",
+            "aspect-[5/6] min-w-0 max-w-14 flex-1 rounded-2xl border border-transparent bg-field text-center text-2xl tabular outline-none transition-colors hover:border-input",
             "focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring",
-            digit && "border-brand/60 bg-brand-soft/40",
-            invalid && "border-destructive",
+            digit && "bg-brand-soft",
+            invalid && "border-destructive bg-negative-soft",
           )}
         />
       ))}

@@ -1,6 +1,6 @@
 "use client";
 
-import { Plus } from "lucide-react";
+import { CalendarPlus, Plus } from "lucide-react";
 
 import { PopupDialog } from "@/components/fc/popup-dialog";
 import { Button } from "@/components/ui/button";
@@ -10,6 +10,7 @@ export function CreateMonthDialog({ children, label = "Tạo tháng mới" }: { 
   return (
     <PopupDialog
       title="Tạo tháng mới"
+      icon={<CalendarPlus />}
       description="Chọn tháng và giá sân mặc định."
       trigger={
         <Button>

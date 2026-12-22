@@ -32,7 +32,7 @@ export function ExpenseForm({ slug, ym, members, sessions, defaults, canDelete }
     <div className="grid grid-cols-1 gap-6">
       <FcForm action={saveExpense.bind(null, slug, ym)} closePopup submitLabel={defaults.id ? "Lưu khoản chi" : "Thêm khoản chi"} pendingLabel="Đang lưu…">
         {defaults.id ? <input type="hidden" name="id" value={defaults.id} /> : null}
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid gap-3 sm:grid-cols-2">
           <TextField name="title" label="Khoản chi" defaultValue={defaults.title} placeholder="Ví dụ: Cầu Yonex" />
           <SelectField name="category" label="Loại" defaultValue={defaults.category} options={Object.entries(CATEGORY_LABEL).map(([value, label]) => ({ value, label }))} />
           <TextField name="unitPrice" label="Đơn giá" defaultValue={defaults.unitPrice ? String(defaults.unitPrice) : ""} placeholder="Ví dụ: 210k" />

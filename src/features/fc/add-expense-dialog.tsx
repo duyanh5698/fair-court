@@ -1,4 +1,4 @@
-import { Plus } from "lucide-react";
+import { Plus, ReceiptText } from "lucide-react";
 
 import { ExpenseForm } from "@/components/fc/expense-form";
 import { PopupDialog } from "@/components/fc/popup-dialog";
@@ -19,6 +19,7 @@ export function AddExpenseDialog({ slug, ym, members, sessions, sessionId, purch
   return (
     <PopupDialog
       title="Thêm khoản chi"
+      icon={<ReceiptText />}
       className="sm:w-[min(94vw,600px)]"
       trigger={
         <Button size="sm" variant="secondary">

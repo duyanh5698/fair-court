@@ -53,9 +53,9 @@ Dưới tiêu đề của mỗi tháng có thanh tab:
 
 | Tab | Xem gì |
 |---|---|
-| **Tổng quan** | Bảng thống kê: mỗi cột một buổi, ai có mặt buổi nào, tổng số buổi và tiền phải đóng của từng người. |
+| **Tổng quan** | Bảng thống kê: mỗi cột một buổi, ai có mặt buổi nào, tổng số buổi và tiền phải đóng của từng người. Bấm **Xem đầy đủ** để mở bảng toàn màn hình. |
 | **Buổi chơi** | Danh sách các buổi. Host bấm **+ Thêm buổi** ở đầu trang. |
-| **Tiền từng buổi** | Mỗi dòng một buổi (trên điện thoại là một thẻ): có bao nhiêu người, tổng chi buổi, mỗi người phải đóng bao nhiêu, và buổi đó thu được bao nhiêu. |
+| **Tiền từng buổi** | Mỗi dòng một buổi (trên điện thoại và màn hình hẹp là một thẻ): có bao nhiêu người, tổng chi buổi, mỗi người phải đóng bao nhiêu, và buổi đó thu được bao nhiêu. |
 
 ---
 
@@ -85,12 +85,12 @@ Mở buổi, tick những người có mặt (hoặc bấm **Chọn tất cả**
 ### Xem một buổi
 Trang chi tiết buổi cho biết:
 - **Ai có mặt**, số nam và số nữ.
-- **Tiền của buổi**: cách chia, ai đã ứng tiền sân và các khoản chi của buổi, và từng người phải đóng bao nhiêu.
-- **Bảng từng người**: phải chịu, đã ứng, số dư. Số dư dương nghĩa là nhóm còn nợ người đó; âm nghĩa là người đó còn nợ nhóm.
-- **Khoản chi của buổi**, và **host** cùng QR để mọi người chuyển tiền.
+- **Tiền của buổi này**: cách chia, tiền sân và các khoản chi của buổi, ai đã ứng.
+- **Mỗi người**: phải đóng, đã ứng, chênh lệch. Chênh lệch dương nghĩa là nhóm còn nợ người đó; âm nghĩa là người đó còn nợ nhóm.
+- **Host** cùng QR để mọi người chuyển tiền.
 
 ### Thêm chi phí ngay trong buổi (host)
-Trong trang buổi, bấm **Thêm chi** ở khung **Khoản chi của buổi**. Form hiện lên ngay trên trang, không chuyển sang trang khác. Điền xong bấm lưu, popup tự đóng. Đã nhập dở thì chỉ nút **X** mới bỏ và đóng popup.
+Trong trang buổi, bấm **Thêm chi** ở khung **Tiền của buổi này**. Form hiện lên ngay trên trang, không chuyển sang trang khác. Điền xong bấm lưu, popup tự đóng. Đã nhập dở thì chỉ nút **X** mới bỏ và đóng popup.
 
 ---
 
@@ -107,7 +107,7 @@ Mọi khoản chi đều gắn với một buổi. Thêm bằng nút **Thêm chi
 | Số lượng, Đơn giá | Thành tiền = số lượng × đơn giá. Có thể gõ `210k`. |
 | Người ứng tiền | Người đã bỏ tiền ra mua. Bắt buộc. |
 
-Host bấm vào khoản chi trong trang buổi để sửa hoặc xoá. Khi tháng đã khoá, không ai sửa được.
+Host bấm vào dòng khoản chi trong trang buổi để sửa hoặc xoá. Muốn xoá cả buổi thì xoá các khoản chi của buổi trước. Khi tháng đã khoá, không ai sửa được.
 
 ---
 
@@ -153,7 +153,7 @@ Trang **Nhật ký** ghi lại 200 thao tác gần nhất: ai làm gì, lúc nà
 ## 11. Dành cho admin
 
 1. Vào `/admin/login` và đăng nhập.
-2. Ở trang **Quản trị**, bấm **Tạo nhóm mới**: tên nhóm, mã nhóm, mã host, màu nhóm.
+2. Ở trang **Quản trị**, bấm **Tạo nhóm mới**: tên nhóm, mã nhóm, mã host.
 3. Admin làm được mọi việc như host ở mọi nhóm, không cần nhập mã host.
 
 Xuất Excel một tháng: đường dẫn `/g/<tên-nhóm>/m/<năm-tháng>/export`, ví dụ `/g/cau-long-thu-2-4-6/m/2026-07/export`. File gồm bảng tháng theo mẫu gốc (có công thức) và sheet "Theo ngày".

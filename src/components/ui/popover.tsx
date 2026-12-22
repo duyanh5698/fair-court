@@ -23,7 +23,7 @@ function PopoverTrigger(props: React.ComponentProps<typeof AnimatedPopoverTrigge
 function PopoverContent({
   className,
   align = "center",
-  sideOffset = 4,
+  sideOffset = 8,
   ...props
 }: React.ComponentProps<typeof AnimatedPopoverContent>) {
   return (
@@ -36,7 +36,7 @@ function PopoverContent({
         exit={{ opacity: 0, scale: 0.92 }}
         transition={{ type: "spring", stiffness: 420, damping: 30 }}
         className={cn(
-          "z-50 flex w-72 origin-(--radix-popover-content-transform-origin) flex-col gap-2.5 rounded-lg bg-popover p-2.5 text-sm text-popover-foreground shadow-md ring-1 ring-foreground/10 outline-hidden",
+          "z-50 flex w-72 origin-(--radix-popover-content-transform-origin) flex-col gap-2.5 rounded-3xl bg-popover p-3 text-sm text-popover-foreground shadow-float outline-hidden",
           className
         )}
         {...props}

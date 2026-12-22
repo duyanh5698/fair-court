@@ -30,7 +30,7 @@ const Toaster = ({ ...props }: ToasterProps) => {
       }}
       // Away from the page's main actions, which sit at the top right; above the bottom navigation on phones
       position="bottom-right"
-      mobileOffset={{ bottom: "calc(5rem + env(safe-area-inset-bottom))" }}
+      mobileOffset={{ bottom: "calc(6rem + var(--save-bar, 0rem) + env(safe-area-inset-bottom))" }}
       richColors
       closeButton
       style={
@@ -38,24 +38,24 @@ const Toaster = ({ ...props }: ToasterProps) => {
           "--normal-bg": "var(--popover)",
           "--normal-text": "var(--popover-foreground)",
           "--normal-border": "var(--border)",
-          "--border-radius": "var(--radius)",
+          "--border-radius": "24px",
           // Rich colors from the app palette, so light and dark themes both follow the tokens
-          "--success-bg": "var(--positive-soft)",
-          "--success-border": "color-mix(in oklab, var(--positive) 45%, transparent)",
+          "--success-bg": "var(--popover)",
+          "--success-border": "transparent",
           "--success-text": "var(--foreground)",
-          "--error-bg": "var(--negative-soft)",
-          "--error-border": "color-mix(in oklab, var(--destructive) 45%, transparent)",
+          "--error-bg": "var(--popover)",
+          "--error-border": "transparent",
           "--error-text": "var(--foreground)",
-          "--warning-bg": "var(--warning-soft)",
-          "--warning-border": "color-mix(in oklab, var(--warning) 45%, transparent)",
+          "--warning-bg": "var(--popover)",
+          "--warning-border": "transparent",
           "--warning-text": "var(--foreground)",
         } as React.CSSProperties
       }
       toastOptions={{
         classNames: {
-          toast: "cn-toast gap-3! border-2! p-4! pr-10! items-start!",
+          toast: "cn-toast gap-3! p-4! pr-12! items-start! shadow-float!",
           icon: "size-6! mt-0.5",
-          title: "text-base! font-semibold!",
+          title: "text-base! font-medium!",
           description: "text-sm! text-foreground/80!",
           closeButton:
             "top-3! right-3! left-auto! transform-none! border-0! bg-transparent! text-muted-foreground! hover:text-foreground!",

@@ -2,6 +2,7 @@ import { desc, eq } from "drizzle-orm";
 
 import { getDb, schema } from "@/db";
 import { Card, SectionTitle } from "@/components/fc/card";
+import { Row, RowList } from "@/components/fc/row-list";
 import { PageHeader } from "@/components/page-header";
 import { requireGroupAccess } from "@/server/access";
 import { logActionLabel, logDetail } from "@/lib/log-text";
@@ -21,23 +22,23 @@ export default async function LogPage({ params }: { params: Promise<{ slug: stri
     .limit(200);
   return (
     <div className="grid grid-cols-1 gap-6">
-      <PageHeader context={group.name} title="Nhật ký" />
+      <PageHeader title="Nhật ký" />
       <Card>
         <SectionTitle>200 thao tác gần nhất</SectionTitle>
         {rows.length === 0 ? (
           <p className="text-muted-foreground">Chưa có thao tác nào.</p>
         ) : (
-          <ul className="grid grid-cols-1 gap-2 text-sm">
+          <RowList className="text-sm">
             {rows.map((r) => (
-              <li key={r.id} className="flex flex-col gap-x-4 gap-y-0.5 sm:flex-row sm:justify-between border-b pb-2 last:border-0">
-                <span>
-                  <span className="font-semibold">{r.actorName}</span> {logActionLabel(r.action)}
+              <Row key={r.id} className="min-h-0 flex-col items-start gap-x-6 gap-y-0.5 py-2.5 sm:flex-row sm:items-baseline sm:justify-between">
+                <span className="min-w-0 wrap-anywhere">
+                  <span className="font-medium">{r.actorName}</span> {logActionLabel(r.action)}
                   {r.detail ? <span className="text-muted-foreground">: {logDetail(r.action, r.detail)}</span> : null}
                 </span>
-                <span className="tabular shrink-0 text-xs text-muted-foreground">{dateTimeLabel(r.createdAt)}</span>
-              </li>
+                <span className="shrink-0 text-xs text-muted-foreground">{dateTimeLabel(r.createdAt)}</span>
+              </Row>
             ))}
-          </ul>
+          </RowList>
         )}
       </Card>
     </div>

@@ -12,5 +12,5 @@ export default async function ManagePage({ params }: { params: Promise<{ slug: s
   const { group, members } = await requireHostAccess(slug);
   if (!(await findGroupBySlug(slug))) notFound();
   const months = await listMonths(group.id);
-  return <GroupManage slug={slug} groupName={group.name} members={members} months={months} />;
+  return <GroupManage slug={slug} members={members} months={months} />;
 }
