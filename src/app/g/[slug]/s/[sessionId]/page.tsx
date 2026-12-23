@@ -157,8 +157,9 @@ export default async function SessionDetail({ params }: { params: Promise<{ slug
 
             <div className="flex items-center justify-between gap-3">
               <h3 className="text-sm font-medium">Chi phí của buổi (ai đã ứng)</h3>
-              {canWrite && ctx.month.status === "open" ? (
-                <AddExpenseDialog slug={slug} ym={ym} members={members.filter((m) => m.active)} sessions={ctx.sessions} sessionId={sessionId} purchasedOn={s.playDate} />
+              {/* A cancelled session takes no expenses */}
+              {canWrite && ctx.month.status === "open" && s.status !== "cancelled" ? (
+                <AddExpenseDialog slug={slug} ym={ym} members={members.filter((m) => m.active)} session={{ id: sessionId, playDate: s.playDate }} />
               ) : null}
             </div>
             <RowList className="mb-6 text-sm">

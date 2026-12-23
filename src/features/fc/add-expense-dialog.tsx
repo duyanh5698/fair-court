@@ -8,14 +8,12 @@ type Props = {
   slug: string;
   ym: string;
   members: { id: string; name: string; active: boolean }[];
-  sessions: { id: string; playDate: string; timeLabel: string | null; courtName: string | null; status: string }[];
-  /** The session this expense belongs to (preselected) */
-  sessionId: string;
-  purchasedOn: string;
+  /** The open session: the expense goes to it, on the day it was played */
+  session: { id: string; playDate: string };
 };
 
 /** "+ Thêm chi" on a session page: the form opens in a popup and the page stays where it is. */
-export function AddExpenseDialog({ slug, ym, members, sessions, sessionId, purchasedOn }: Props) {
+export function AddExpenseDialog({ slug, ym, members, session }: Props) {
   return (
     <PopupDialog
       title="Thêm khoản chi"
@@ -32,9 +30,8 @@ export function AddExpenseDialog({ slug, ym, members, sessions, sessionId, purch
         slug={slug}
         ym={ym}
         members={members}
-        sessions={sessions}
         canDelete={false}
-        defaults={{ purchasedOn, title: "", category: "cau", quantity: 1, unitPrice: 0, payerMemberId: "", sessionId }}
+        defaults={{ purchasedOn: session.playDate, title: "", category: "cau", quantity: 1, unitPrice: 0, payerMemberId: "", sessionId: session.id }}
       />
     </PopupDialog>
   );

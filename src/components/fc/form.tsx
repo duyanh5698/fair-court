@@ -184,6 +184,21 @@ export function TimeFields({ start, end }: { start: string; end: string }) {
   );
 }
 
+/** A value the page already knows, so nobody has to choose it. If the server refuses it, the reason still shows. */
+export function FixedField({ name, value }: { name: string; value: string }) {
+  const error = useFieldErrors()[name];
+  return (
+    <>
+      <input type="hidden" name={name} value={value} />
+      {error ? (
+        <p role="alert" tabIndex={-1} data-invalid="true" className="rounded-2xl bg-negative-soft px-4 py-3 text-sm text-destructive outline-none">
+          {error}
+        </p>
+      ) : null}
+    </>
+  );
+}
+
 /** Six-digit code that submits its form once complete; a wrong code clears the boxes for another try. */
 export function PinField({ name, label }: { name: string; label: string }) {
   const errors = useFieldErrors();

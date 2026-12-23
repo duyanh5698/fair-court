@@ -90,7 +90,7 @@ Trang chi tiết buổi cho biết:
 - **Host** cùng QR để mọi người chuyển tiền.
 
 ### Thêm chi phí ngay trong buổi (host)
-Trong trang buổi, bấm **Thêm chi** ở khung **Tiền của buổi này**. Form hiện lên ngay trên trang, không chuyển sang trang khác. Điền xong bấm lưu, popup tự đóng. Đã nhập dở thì chỉ nút **X** mới bỏ và đóng popup.
+Trong trang buổi, bấm **Thêm chi** ở khung **Tiền của buổi này**. Form hiện lên ngay trên trang, không chuyển sang trang khác. Khoản chi được ghi vào đúng buổi đang mở, ngày mua là ngày chơi. Buổi đã huỷ không có nút này. Điền xong bấm lưu, popup tự đóng. Đã nhập dở thì chỉ nút **X** mới bỏ và đóng popup.
 
 ---
 
@@ -100,14 +100,12 @@ Mọi khoản chi đều gắn với một buổi. Thêm bằng nút **Thêm chi
 
 | Ô | Ghi chú |
 |---|---|
-| Ngày mua | Chọn trên lịch. |
 | Khoản chi | Ví dụ: "Cầu Yonex", "Nước suối". |
 | Loại | Dụng cụ (cầu, bóng…), Sân, Đồ uống, Đồ ăn hoặc Khác. |
-| Buổi chơi | Buổi mà khoản chi này thuộc về. Bắt buộc. |
 | Số lượng, Đơn giá | Thành tiền = số lượng × đơn giá. Có thể gõ `210k`. |
 | Người ứng tiền | Người đã bỏ tiền ra mua. Bắt buộc. |
 
-Host bấm vào dòng khoản chi trong trang buổi để sửa hoặc xoá. Muốn xoá cả buổi thì xoá các khoản chi của buổi trước. Khi tháng đã khoá, không ai sửa được.
+Host bấm vào dòng khoản chi trong trang buổi để sửa hoặc xoá. Trang sửa có thêm hai ô: **Buổi chơi**, để chuyển khoản chi sang buổi khác, và **Ngày mua**. Muốn xoá cả buổi thì xoá các khoản chi của buổi trước. Khi tháng đã khoá, không ai sửa được.
 
 ---
 
