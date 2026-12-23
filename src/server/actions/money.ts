@@ -12,6 +12,7 @@ import { flash } from "@/server/flash";
 import type { ActionState } from "@/lib/action-state";
 import { MAX_AMOUNT, formInt, formMoney, formStr, isIsoDate, readSplit, ymLabel } from "@/lib/form";
 import { readPlayTime, splitPlayTime } from "@/lib/play-time";
+import { sessionMoney } from "@/lib/session-money";
 import { sessionStamp } from "@/lib/session-stamp";
 
 const SESSION_STATUSES = ["planned", "played", "cancelled"] as const;
@@ -107,6 +108,10 @@ export async function updateSession(slug: string, sessionId: string, _: ActionSt
   if (!(SESSION_STATUSES as readonly string[]).includes(statusRaw)) return { error: "Trạng thái không hợp lệ." };
   const hostMemberId = formStr(formData, "hostMemberId") || null;
   if (hostMemberId && !ctx.members.some((m) => m.id === hostMemberId)) return { error: "Host không thuộc nhóm." };
+  // The marks say who settled with this host; they mean nothing for another one
+  if (session.hostMemberId && hostMemberId !== session.hostMemberId && sessionMoney(ctx, session).transfers.some((t) => t.paid !== 0)) {
+    return { fieldErrors: { hostMemberId: "Đã đánh dấu chuyển tiền với host này. Bỏ các đánh dấu đó trước khi đổi host." } };
+  }
   if (statusRaw === "cancelled" && ctx.expenses.some((e) => e.sessionId === sessionId)) {
     return { error: "Buổi đã có khoản chi gắn với nó. Xoá các khoản đó trước khi huỷ buổi." };
   }
@@ -142,7 +147,7 @@ export async function deleteSession(slug: string, sessionId: string, _: ActionSt
   const session = ctx.sessions.find((s) => s.id === sessionId);
   if (!session) return { error: "Không tìm thấy buổi." };
   if (ctx.expenses.some((e) => e.sessionId === sessionId)) return { error: "Xoá các khoản chi của buổi trước." };
-  if (ctx.payments.some((p) => p.sessionId === sessionId)) return { error: "Buổi đã có khoản phí. Đổi trạng thái thành Đã huỷ thay vì xoá." };
+  if (ctx.payments.some((p) => p.sessionId === sessionId)) return { error: "Buổi đã đánh dấu chuyển tiền. Bỏ các đánh dấu đó trước, hoặc đổi trạng thái thành Đã huỷ." };
   const db = await getDb();
   await db.delete(schema.sessions).where(eq(schema.sessions.id, sessionId));
   await logActivity(ctx.group.id, actorName(viewer), "session.delete", session.playDate);
@@ -182,6 +187,46 @@ export async function saveAttendance(slug: string, sessionId: string, _: ActionS
   const count = await applyAttendance(sessionId, chosen, before);
   await logActivity(ctx.group.id, actorName(viewer), "attendance.save", `${session.playDate}: ${count} người`);
   return { success: `Đã điểm danh ${count} người.` };
+}
+
+// ---------- Transfers with the host ----------
+
+/** The host marks that a person settled with them for this session (`done` = "1"), or takes the mark back. */
+export async function markTransfer(slug: string, sessionId: string, _: ActionState, formData: FormData): Promise<ActionState> {
+  const access = await hostMonth(slug, formStr(formData, "ym"));
+  if (!access.ok) return { error: access.error };
+  const { ctx, viewer } = access;
+  // Whatever happens, show the page as it is saved now
+  refresh();
+  const session = ctx.sessions.find((s) => s.id === sessionId);
+  if (!session) return { error: "Không tìm thấy buổi." };
+  if (!session.hostMemberId) return { error: "Buổi chưa có host." };
+  const member = ctx.memberById.get(formStr(formData, "memberId"));
+  if (!member) return { error: "Không tìm thấy thành viên." };
+  const done = formStr(formData, "done") === "1";
+  const { need, paid } = sessionMoney(ctx, session).transfers.find((t) => t.memberId === member.id) ?? { need: 0, paid: 0 };
+  const target = done ? need : 0;
+  // Another host was faster
+  if (paid === target) return undefined;
+  // Mark only the amount this host was looking at
+  if (formStr(formData, "seen") !== `${need},${paid}`) return { error: `Số tiền của ${member.name} vừa thay đổi. Xem lại rồi đánh dấu.` };
+
+  const db = await getDb();
+  if (target === 0) {
+    await db.delete(schema.feePayments).where(and(eq(schema.feePayments.sessionId, sessionId), eq(schema.feePayments.memberId, member.id)));
+  } else {
+    const values = { amount: target, status: "confirmed", confirmedByMemberId: session.hostMemberId };
+    await db
+      .insert(schema.feePayments)
+      .values({ monthId: ctx.month.id, sessionId, memberId: member.id, ...values })
+      .onConflictDoUpdate({ target: [schema.feePayments.sessionId, schema.feePayments.memberId], set: values });
+  }
+  // Taking a mark back names the transfer that was marked; a mark names what was still open
+  const moved = done ? need - paid : paid;
+  const host = ctx.memberById.get(session.hostMemberId)?.name ?? "Host";
+  const [from, to] = moved > 0 ? [member.name, host] : [host, member.name];
+  await logActivity(ctx.group.id, actorName(viewer), done ? "transfer.mark" : "transfer.unmark", `${from} → ${to} · ${session.playDate} · ${Math.abs(moved)}`);
+  return undefined;
 }
 
 // ---------- Expenses ----------

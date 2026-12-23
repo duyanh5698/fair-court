@@ -87,7 +87,17 @@ Trang chi tiết buổi cho biết:
 - **Ai có mặt**, số nam và số nữ.
 - **Tiền của buổi này**: cách chia, tiền sân và các khoản chi của buổi, ai đã ứng.
 - **Mỗi người**: phải đóng, đã ứng, chênh lệch. Chênh lệch dương nghĩa là nhóm còn nợ người đó; âm nghĩa là người đó còn nợ nhóm.
+- **Chuyển tiền**: ai cần chuyển cho host, host cần chuyển lại cho ai, ai đã xong.
 - **Host** cùng QR để mọi người chuyển tiền.
+
+### Đánh dấu đã chuyển tiền (host)
+Trong trang buổi, khung **Chuyển tiền** có hai phần:
+- **Chuyển cho host**: những người còn phải đóng.
+- **Nhận lại từ host**: những người đã ứng nhiều hơn phần của mình.
+
+Khi tiền đã chuyển, host chạm vào tên người đó. App lưu ngay, không cần bấm lưu. Chạm lần nữa để bỏ đánh dấu. Người xem thấy ai đã chuyển nhưng không đánh dấu được.
+
+Nếu sau đó tiền của buổi thay đổi (thêm khoản chi, sửa điểm danh), app giữ số đã chuyển và chỉ hiện phần chênh. Ví dụ đã chuyển 20.000 đ mà nay phải đóng 25.000 đ thì còn 5.000 đ. Buổi đã có đánh dấu thì phải bỏ đánh dấu trước khi đổi host hoặc xoá buổi. Tháng đã khoá thì không đánh dấu được.
 
 ### Thêm chi phí ngay trong buổi (host)
 Trong trang buổi, bấm **Thêm chi** ở khung **Tiền của buổi này**. Form hiện lên ngay trên trang, không chuyển sang trang khác. Khoản chi được ghi vào đúng buổi đang mở, ngày mua là ngày chơi. Buổi đã huỷ không có nút này. Điền xong bấm lưu, popup tự đóng. Đã nhập dở thì chỉ nút **X** mới bỏ và đóng popup.

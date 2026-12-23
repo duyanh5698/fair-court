@@ -144,9 +144,11 @@ export const feePayments = pgTable(
     monthId: uuid("month_id").notNull().references(() => months.id, { onDelete: "cascade" }),
     sessionId: uuid("session_id").notNull().references(() => sessions.id, { onDelete: "cascade" }),
     memberId: uuid("member_id").notNull().references(() => members.id, { onDelete: "cascade" }),
+    /** Positive: this member paid the session's host. Negative: the host paid this member back. */
     amount: integer("amount").notNull(),
-    /** "reported" (member says paid) | "confirmed" (host received) */
+    /** "confirmed" (marked by a host) | "reported" (older versions: the member said so) */
     status: text("status").notNull().default("reported"),
+    /** The session's host, on the other side of the transfer */
     confirmedByMemberId: uuid("confirmed_by_member_id").references(() => members.id, { onDelete: "set null" }),
     createdAt: createdAt(),
   },

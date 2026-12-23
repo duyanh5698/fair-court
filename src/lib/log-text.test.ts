@@ -10,5 +10,6 @@ test("log lines read as Vietnamese, not as codes", () => {
   assert.equal(logDetail("attendance.save", "2026-12-01: 8 người"), "01/12/2026: 8 người");
   assert.equal(logDetail("month.create", "2026-12"), "12/2026");
   assert.equal(logDetail("expense.create", "Cầu 2026 · 30000"), `Cầu 2026 · ${formatVND(30000)}`);
+  assert.equal(logDetail("transfer.mark", "An → Lan · 2026-12-21 · 20000"), `An → Lan · 21/12/2026 · ${formatVND(20000)}`);
   assert.equal(logDetail("qr.upload", "host · Nam"), "QR nhận phí · Nam");
 });

@@ -10,6 +10,7 @@ import { PopupDialog } from "@/components/fc/popup-dialog";
 import { PageHeader } from "@/components/page-header";
 import { AttendanceForm } from "@/features/fc/attendance-form";
 import { AddExpenseDialog } from "@/features/fc/add-expense-dialog";
+import { TransferList } from "@/features/fc/transfer-list";
 import { QrTile } from "@/components/fc/qr-tile";
 import { ConfirmSubmitButton, SubmitButton } from "@/components/form-parts";
 import { Button } from "@/components/ui/button";
@@ -18,10 +19,11 @@ import { MoneyAmount } from "@/components/money-amount";
 import { GENDER_LABEL, CATEGORY_LABEL, STATUS_LABEL, weekdayDate } from "@/lib/fc-format";
 import { formatVND } from "@/lib/money";
 import { splitPlayTime } from "@/lib/play-time";
+import { sessionMoney } from "@/lib/session-money";
 import { sessionStamp } from "@/lib/session-stamp";
 import { canWriteMonth } from "@/lib/rules";
 import { monthTitle, ymLabel, type SplitMode } from "@/lib/form";
-import { deleteSession, saveAttendance, updateSession } from "@/server/actions/money";
+import { deleteSession, markTransfer, saveAttendance, updateSession } from "@/server/actions/money";
 import { findMonthById, findSession, loadGroupQrScope } from "@/server/data";
 import { loadMonthPage } from "@/server/month-page";
 import { viewerCanSeeQr } from "@/server/qr-visibility";
@@ -43,17 +45,14 @@ export default async function SessionDetail({ params }: { params: Promise<{ slug
   const canWrite = canWriteMonth(viewer, ctx.month.status);
   const nameOf = (id: string | null) => (id ? (ctx.memberById.get(id)?.name ?? "") : "");
   const sessionExpenses = ctx.expenses.filter((e) => e.sessionId === sessionId);
-  // Who paid what for THIS session: the court (paid by the host) and the expenses attached to it
-  const spent = new Map<string, number>();
-  if (s.hostMemberId) spent.set(s.hostMemberId, s.courtFee);
-  for (const e of sessionExpenses) if (e.payerMemberId) spent.set(e.payerMemberId, (spent.get(e.payerMemberId) ?? 0) + e.amount);
   const attendeeIds = new Set(s.attendeeIds);
-  const spendRows = [...new Set([...attendeeIds, ...spent.keys()])]
-    .map((id) => {
-      const owed = day?.members.find((l) => l.memberId === id)?.owed ?? 0;
-      const amountSpent = spent.get(id) ?? 0;
-      return { id, owed, spent: amountSpent, diff: amountSpent - owed };
-    })
+  // Who paid what for THIS session, and what that leaves to settle with the host
+  const money = sessionMoney(ctx, s);
+  const transfers = money.transfers
+    .map((t) => ({ ...t, name: nameOf(t.memberId) }))
+    .sort((a, b) => a.name.localeCompare(b.name, "vi"));
+  const spendRows = money.lines
+    .map((l) => ({ ...l, diff: l.spent - l.owed }))
     // Host first, then everyone else by name
     .sort((a, b) => Number(b.id === s.hostMemberId) - Number(a.id === s.hostMemberId) || nameOf(a.id).localeCompare(nameOf(b.id), "vi"));
   const totalOwed = spendRows.reduce((sum, r) => sum + r.owed, 0);
@@ -217,6 +216,17 @@ export default async function SessionDetail({ params }: { params: Promise<{ slug
               <p className="text-sm text-muted-foreground">Chưa có ai điểm danh nên chưa tính tiền từng người.</p>
             )}
           </Card>
+
+          {transfers.length ? (
+            <Card>
+              <SectionTitle>Chuyển tiền</SectionTitle>
+              {host ? (
+                <TransferList ym={ym} hostName={host.name} transfers={transfers} canMark={canWrite} action={markTransfer.bind(null, slug, sessionId)} />
+              ) : (
+                <p className="text-sm text-muted-foreground">Buổi chưa có host nên chưa biết chuyển tiền cho ai.</p>
+              )}
+            </Card>
+          ) : null}
 
         </div>
 
