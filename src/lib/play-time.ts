@@ -1,4 +1,4 @@
-/** "19:00" as sent by a time input */
+/** "19:00" as sent by the time picker */
 const CLOCK = /^([01]\d|2[0-3]):[0-5]\d$/;
 
 type PlayTime = { ok: true; label: string | null } | { ok: false; field: "startTime" | "endTime"; error: string };
@@ -17,8 +17,8 @@ export function readPlayTime(start: string, end: string, required: boolean): Pla
   return { ok: true, label: `${start}–${end}` };
 }
 
-/** The other way round, to fill the fields again */
+/** The other way round, to fill the fields again. Times typed by hand in older versions have spaces: "19:30 – 21:30". */
 export function splitPlayTime(label: string | null | undefined): { start: string; end: string } {
-  const [start = "", end = ""] = (label ?? "").split("–");
+  const [start = "", end = ""] = (label ?? "").trim().split(/\s*[–-]\s*/);
   return CLOCK.test(start) ? { start, end: CLOCK.test(end) ? end : "" } : { start: "", end: "" };
 }

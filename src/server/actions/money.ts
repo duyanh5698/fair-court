@@ -11,7 +11,7 @@ import { logActivity } from "@/server/log";
 import { flash } from "@/server/flash";
 import type { ActionState } from "@/lib/action-state";
 import { MAX_AMOUNT, formInt, formMoney, formStr, isIsoDate, readSplit, ymLabel } from "@/lib/form";
-import { readPlayTime } from "@/lib/play-time";
+import { readPlayTime, splitPlayTime } from "@/lib/play-time";
 import { sessionStamp } from "@/lib/session-stamp";
 
 const SESSION_STATUSES = ["planned", "played", "cancelled"] as const;
@@ -127,7 +127,8 @@ export async function updateSession(slug: string, sessionId: string, _: ActionSt
       status: statusRaw as (typeof SESSION_STATUSES)[number],
       hostMemberId,
       courtName: formStr(formData, "courtName") || null,
-      timeLabel: time.label,
+      // An old label the fields cannot show stays until a time is chosen: an empty field did not clear it
+      timeLabel: time.label ?? (splitPlayTime(session.timeLabel).start ? null : session.timeLabel),
     })
     .where(eq(schema.sessions.id, sessionId));
   await logActivity(ctx.group.id, actorName(viewer), "session.update", session.playDate);

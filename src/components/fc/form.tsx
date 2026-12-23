@@ -7,6 +7,7 @@ import { usePopupClose } from "@/components/fc/popup-dialog";
 import { SubmitButton, useToastActionState } from "@/components/form-parts";
 import { FormSelect } from "@/components/form-select";
 import { PinCodeInput } from "@/components/pin-code-input";
+import { TimePicker } from "@/components/time-picker";
 import { Input } from "@/components/ui/input";
 import type { ActionState } from "@/lib/action-state";
 import { cn } from "@/lib/utils";
@@ -164,12 +165,21 @@ export function DateField({ name, label, defaultValue }: { name: string; label: 
   );
 }
 
+function TimeField({ name, label, defaultValue, align }: { name: string; label: string; defaultValue: string; align?: "end" }) {
+  const field = useField(name);
+  return (
+    <Field id={field.id} name={name} label={label}>
+      <TimePicker name={name} defaultValue={defaultValue} align={align} className={fieldControl} {...field} />
+    </Field>
+  );
+}
+
 /** Start and end of play, side by side */
 export function TimeFields({ start, end }: { start: string; end: string }) {
   return (
     <div className="grid grid-cols-2 gap-3">
-      <TextField type="time" name="startTime" label="Giờ bắt đầu" defaultValue={start} />
-      <TextField type="time" name="endTime" label="Giờ kết thúc" defaultValue={end} />
+      <TimeField name="startTime" label="Giờ bắt đầu" defaultValue={start} />
+      <TimeField name="endTime" label="Giờ kết thúc" defaultValue={end} align="end" />
     </div>
   );
 }

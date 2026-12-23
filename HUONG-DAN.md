@@ -64,7 +64,7 @@ Dưới tiêu đề của mỗi tháng có thanh tab:
 ### Thêm buổi (host)
 Vào tab **Buổi chơi**, bấm **+ Thêm buổi**, rồi điền trong popup:
 - **Ngày chơi**: mặc định là hôm nay nếu đang ở tháng này.
-- **Giờ bắt đầu**: bắt buộc. **Giờ kết thúc**: không bắt buộc. Form điền sẵn giờ của buổi gần nhất.
+- **Giờ bắt đầu**: bắt buộc. **Giờ kết thúc**: không bắt buộc. Chọn giờ rồi chọn phút (cách nhau 5 phút). Form điền sẵn giờ của buổi gần nhất.
 - **Tên sân**: không bắt buộc.
 - **Giá sân buổi này**: để trống sẽ dùng giá mặc định của tháng.
 - **Host buổi này**: người phụ trách buổi.

@@ -11,6 +11,12 @@ test("start and end become one label and split back", () => {
   assert.deepEqual(splitPlayTime(null), { start: "", end: "" });
 });
 
+test("times typed by hand in older versions still fill the fields", () => {
+  assert.deepEqual(splitPlayTime("19:30 – 21:30"), { start: "19:30", end: "21:30" });
+  assert.deepEqual(splitPlayTime("19:30 - 21:30"), { start: "19:30", end: "21:30" });
+  assert.deepEqual(splitPlayTime("19h30"), { start: "", end: "" });
+});
+
 test("a missing start is refused only where it is required, or when there is an end", () => {
   assert.deepEqual(readPlayTime("", "", false), { ok: true, label: null });
   assert.equal(readPlayTime("", "", true).ok, false);
