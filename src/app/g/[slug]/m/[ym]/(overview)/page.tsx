@@ -84,9 +84,8 @@ export default async function MonthOverview({ params }: { params: Promise<{ slug
   return (
     <div className="grid grid-cols-1 gap-6">
       <PageHeader
-        // An empty line where the other tabs name the month, so the tab bar does not jump between them
-        context={"\u00A0"}
-        title={monthTitle(ctx.month.year, ctx.month.month)}
+        context={monthTitle(ctx.month.year, ctx.month.month)}
+        title="Tổng quan"
         actions={<MonthStatusBadge status={ctx.month.status} />}
         tabs={<MonthTabs />}
       />
