@@ -9,8 +9,8 @@ export default function Loading() {
       </CardSkeleton>
       <CardSkeleton title>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <Skeleton className="h-15 rounded-xl" />
-          <Skeleton className="h-15 rounded-xl" />
+          <Skeleton className="h-18 rounded-lg" />
+          <Skeleton className="h-18 rounded-lg" />
         </div>
       </CardSkeleton>
     </LoadingPage>

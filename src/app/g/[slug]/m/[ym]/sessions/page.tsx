@@ -58,12 +58,12 @@ export default async function SessionsPage({ params }: { params: Promise<{ slug:
       }
     >
       <FcForm action={createSession.bind(null, slug, ym)} closePopup submitLabel="Thêm buổi" pendingLabel="Đang thêm…">
-        <div className="grid gap-3 sm:grid-cols-2">
-          <DateField name="playDate" label="Ngày chơi" defaultValue={defaultDay} />
-          <TimeFields {...usualTime} />
+        <div className="grid gap-x-4 gap-y-5 sm:grid-cols-2">
+          <DateField required name="playDate" label="Ngày chơi" defaultValue={defaultDay} />
+          <TimeFields required {...usualTime} />
           <TextField name="courtFee" label="Giá sân" placeholder={`Để trống: ${formatVND(ctx.month.courtFeeDefault)}`} />
-          <TextField name="courtName" label="Tên sân (không bắt buộc)" placeholder="Ví dụ: Sân A" />
-          <div className="grid grid-cols-1 gap-3 sm:col-span-2">
+          <TextField name="courtName" label="Tên sân" placeholder="Ví dụ: Sân A" />
+          <div className="grid grid-cols-1 gap-5 sm:col-span-2">
             <SelectField name="hostMemberId" label="Host buổi này" options={memberOptions} defaultValue={ctx.month.hostMemberId ?? ""} placeholder="Chọn host" />
             <SplitFields defaultMode={prefill.mode} defaultPrice={prefill.male} defaultMale={prefill.male} defaultFemale={prefill.female} />
             <MemberPickerField label="Ai tham gia" members={pickable} />

@@ -4,7 +4,8 @@ import { ArrowRight, ChevronLeft, Layers, LogOut, Plus, Settings } from "lucide-
 
 import { Status } from "@/components/fc/badge";
 import { Card, SectionTitle } from "@/components/fc/card";
-import { FcForm, TextField } from "@/components/fc/form";
+import { FcForm, FormActions, TextField } from "@/components/fc/form";
+import { SubmitButton } from "@/components/form-parts";
 import { PopupDialog } from "@/components/fc/popup-dialog";
 import { PageHeader } from "@/components/page-header";
 import { SiteFrame, barIcon, siteMain } from "@/components/site-frame";
@@ -47,16 +48,17 @@ export default async function AdminHome() {
         </Button>
       }
     >
-      <div className="grid grid-cols-1 gap-6">
-        <FcForm action={createGroup} submitLabel="Tạo nhóm">
-          <TextField name="name" label="Tên nhóm" placeholder="Ví dụ: Cầu lông thứ 2-4-6" />
-          <TextField name="slug" label="Đường dẫn (tuỳ chọn)" hint="Để trống sẽ lấy từ tên nhóm." />
-          <div className="grid gap-3 sm:grid-cols-2">
-            <TextField name="pin" label="Mã nhóm (6 số)" inputMode="numeric" maxLength={6} hint="Mọi thành viên nhập để vào nhóm." />
-            <TextField name="hostPin" label="Mã host (6 số)" inputMode="numeric" maxLength={6} hint="Giao cho người phụ trách." />
-          </div>
-        </FcForm>
-      </div>
+      <FcForm action={createGroup} noSubmit>
+        <TextField required name="name" label="Tên nhóm" placeholder="Ví dụ: Cầu lông thứ 2-4-6" />
+        <TextField name="slug" label="Đường dẫn" hint="Để trống sẽ lấy từ tên nhóm." />
+        <div className="grid gap-x-4 gap-y-5 sm:grid-cols-2">
+          <TextField required name="pin" label="Mã nhóm (6 số)" inputMode="numeric" maxLength={6} hint="Mọi thành viên nhập để vào nhóm." />
+          <TextField required name="hostPin" label="Mã host (6 số)" inputMode="numeric" maxLength={6} hint="Giao cho người phụ trách." />
+        </div>
+        <FormActions sticky>
+          <SubmitButton>Tạo nhóm</SubmitButton>
+        </FormActions>
+      </FcForm>
     </PopupDialog>
   );
 

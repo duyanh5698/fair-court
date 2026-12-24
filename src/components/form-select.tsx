@@ -43,8 +43,7 @@ export function FormSelect({ id, name, options, defaultValue = "", invalid, desc
           className={cn(
             "w-full",
             className,
-            // The arrow sits in the middle of the tile, not on the line of the value
-            "relative pr-11 data-[size=default]:h-15 *:data-[slot=select-value]:block *:data-[slot=select-value]:truncate [&>svg]:absolute [&>svg]:top-1/2 [&>svg]:right-3.5 [&>svg]:size-5 [&>svg]:-translate-y-1/2",
+            "*:data-[slot=select-value]:block *:data-[slot=select-value]:truncate",
           )}
         >
           <SelectValue placeholder={placeholder} />

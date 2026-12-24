@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 
+import { fieldBox, fieldFocus } from "@/lib/field";
 import { cn } from "@/lib/utils";
 
 const LENGTH = 6;
@@ -19,7 +20,7 @@ type PinCodeInputProps = {
   className?: string;
 };
 
-/** Six one-digit boxes for a numeric PIN: typing moves on, Backspace moves back, pasting fills them all. */
+/** Six one-digit boxes for a numeric PIN, together as wide as the form: typing moves on, Backspace moves back, pasting fills them all. */
 export function PinCodeInput({ name, label, autoFocus, invalid, describedBy, onComplete, className }: PinCodeInputProps) {
   const [digits, setDigits] = useState<string[]>(() => Array(LENGTH).fill(""));
   const refs = useRef<(HTMLInputElement | null)[]>([]);
@@ -101,10 +102,11 @@ export function PinCodeInput({ name, label, autoFocus, invalid, describedBy, onC
             fill(index, e.clipboardData.getData("text"));
           }}
           className={cn(
-            "fc-numeral aspect-[5/6] min-w-0 max-w-14 flex-1 rounded-xl border border-input bg-field text-center text-[1.625rem] outline-none transition-[background-color,border-color,box-shadow] hover:border-foreground/45",
-            "focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/20",
+            fieldBox,
+            fieldFocus,
+            "fc-numeral h-13 min-w-0 flex-1 text-center text-2xl",
             digit && "border-primary/60 bg-brand-soft",
-            invalid && "border-destructive bg-negative-soft",
+            invalid && "border-destructive bg-negative-soft outline-destructive",
           )}
         />
       ))}

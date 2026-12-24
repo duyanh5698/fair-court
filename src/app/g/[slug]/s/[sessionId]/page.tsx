@@ -90,21 +90,25 @@ export default async function SessionDetail({ params }: { params: Promise<{ slug
       <FcForm action={updateSession.bind(null, slug, sessionId)} noSubmit closePopup>
         <input type="hidden" name="ym" value={ym} />
         <input type="hidden" name="seen" value={sessionStamp(s)} />
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid gap-x-4 gap-y-5 sm:grid-cols-2">
           <TimeFields {...splitPlayTime(s.timeLabel)} />
           <SelectField name="status" label="Trạng thái" options={["planned", "played", "cancelled"].map((value) => ({ value, label: STATUS_LABEL[value] }))} defaultValue={s.status} />
-          <TextField name="courtFee" label="Giá sân" defaultValue={String(s.courtFee)} />
+          <TextField required name="courtFee" label="Giá sân" defaultValue={String(s.courtFee)} />
           <TextField name="courtName" label="Tên sân" defaultValue={s.courtName ?? ""} />
           <div className="sm:col-span-2">
             <SelectField name="hostMemberId" label="Host" options={memberOptions} defaultValue={s.hostMemberId ?? ""} placeholder="Chưa có host" />
           </div>
         </div>
         <SplitFields defaultMode={s.splitMode as SplitMode} defaultPrice={s.maleFee} defaultMale={s.maleFee} defaultFemale={s.femaleFee} />
-        <FormActions sticky>
+        <FormActions
+          sticky
+          aside={
+            <ConfirmSubmitButton form="session-delete" confirmLabel={attended.length ? `Xoá cả điểm danh ${attended.length} người?` : "Xoá hẳn buổi này?"}>
+              Xoá buổi
+            </ConfirmSubmitButton>
+          }
+        >
           <SubmitButton>Lưu buổi</SubmitButton>
-          <ConfirmSubmitButton form="session-delete" confirmLabel={attended.length ? `Xoá cả điểm danh ${attended.length} người?` : "Xoá hẳn buổi này?"}>
-            Xoá buổi
-          </ConfirmSubmitButton>
         </FormActions>
       </FcForm>
       <FcForm id="session-delete" action={deleteSession.bind(null, slug, sessionId)} noSubmit className="mt-9 not-has-[[role=alert]]:hidden">

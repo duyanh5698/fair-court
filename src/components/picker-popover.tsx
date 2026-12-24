@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import type { LucideIcon } from "lucide-react";
 
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { fieldBox, fieldFocus } from "@/lib/field";
 import { cn } from "@/lib/utils";
 
 /** What the date and time pickers both take */
@@ -50,16 +51,17 @@ export function PickerPopover({ id, name, value, text, placeholder, icon: Icon, 
             // The field's label names the button, which hides its text from screen readers
             aria-describedby={cn(valueId, describedBy)}
             className={cn(
-              "relative flex h-12 w-full items-center rounded-xl border border-input bg-field px-3.5 text-left text-base transition-[background-color,border-color,box-shadow] outline-none hover:border-foreground/45 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/20 data-invalid:border-destructive data-invalid:bg-negative-soft data-invalid:focus-visible:ring-destructive/25",
+              fieldBox,
+              fieldFocus,
+              "flex h-11 w-full items-center gap-2 px-3.5 text-left data-invalid:border-destructive data-invalid:bg-negative-soft data-invalid:outline-destructive",
               !value && "text-muted-foreground",
               className,
-              "pr-11",
             )}
           >
             <span id={valueId} className="flex-1 truncate tabular">
               {value ? text : placeholder}
             </span>
-            <Icon className="absolute top-1/2 right-3.5 size-5 -translate-y-1/2 text-muted-foreground" aria-hidden />
+            <Icon className="size-5 shrink-0 text-muted-foreground" aria-hidden />
           </button>
         </PopoverTrigger>
         <PopoverContent

@@ -66,8 +66,8 @@ export function GroupManage({
                 <div className="mt-2 mb-2">
                   <FcForm action={updateMonthSettings} submitLabel="Lưu cài đặt tháng">
                     <input type="hidden" name="monthId" value={m.id} />
-                    <div className="grid gap-3 sm:grid-cols-2">
-                      <TextField name="courtFee" label="Giá sân mặc định" defaultValue={String(m.courtFeeDefault)} />
+                    <div className="grid gap-x-4 gap-y-5 sm:grid-cols-2">
+                      <TextField required name="courtFee" label="Giá sân mặc định" defaultValue={String(m.courtFeeDefault)} />
                     </div>
                   </FcForm>
                 </div>
@@ -81,9 +81,9 @@ export function GroupManage({
         <SectionTitle icon={KeyRound}>Đổi mã nhóm và mã host</SectionTitle>
         <FcForm action={updateGroupPins} submitLabel="Đổi mã">
           <input type="hidden" name="slug" value={slug} />
-          <div className="grid gap-3 sm:grid-cols-2">
-            <TextField name="pin" label="Mã nhóm mới (để trống nếu giữ)" inputMode="numeric" maxLength={6} />
-            <TextField name="hostPin" label="Mã host mới (để trống nếu giữ)" inputMode="numeric" maxLength={6} />
+          <div className="grid gap-x-4 gap-y-5 sm:grid-cols-2">
+            <TextField name="pin" label="Mã nhóm mới" hint="Để trống nếu giữ mã cũ." inputMode="numeric" maxLength={6} />
+            <TextField name="hostPin" label="Mã host mới" hint="Để trống nếu giữ mã cũ." inputMode="numeric" maxLength={6} />
           </div>
         </FcForm>
       </Block>

@@ -37,8 +37,8 @@ export default async function MembersPage({ params }: { params: Promise<{ slug: 
           <SectionTitle icon={UserPlus}>Thêm thành viên</SectionTitle>
           <FcForm action={addMember} submitLabel="Thêm vào nhóm" pendingLabel="Đang thêm…">
             <input type="hidden" name="slug" value={slug} />
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-[1fr_auto] sm:items-start">
-              <TextField name="name" label="Họ và tên" placeholder="Ví dụ: Nguyễn Văn An" />
+            <div className="grid grid-cols-1 gap-x-4 gap-y-5 sm:grid-cols-[1fr_auto] sm:items-start">
+              <TextField required name="name" label="Họ và tên" placeholder="Ví dụ: Nguyễn Văn An" />
               <div className="sm:w-56">
                 <GenderPicker />
               </div>

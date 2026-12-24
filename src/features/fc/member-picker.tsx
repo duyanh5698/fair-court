@@ -5,6 +5,7 @@ import { Check } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { GENDER_LABEL } from "@/lib/fc-format";
+import { fieldLabel } from "@/lib/field";
 import { cn } from "@/lib/utils";
 
 export type PickableMember = { id: string; name: string; gender: string };
@@ -13,7 +14,7 @@ export type PickableMember = { id: string; name: string; gender: string };
 export const tickBox = "flex size-6 shrink-0 items-center justify-center rounded-full";
 
 /** A person on such a list: a tile with a line, tinted once ticked */
-export const tickTile = "rounded-xl border border-input bg-field";
+export const tickTile = "rounded-lg border border-input bg-field";
 export const tickTileOn = "border-primary/70 bg-brand-soft";
 
 /** Tick people: a live count, select all, and one checkbox per member, sent as m_<memberId>. */
@@ -64,8 +65,8 @@ export function MemberPickerField({ label, members }: { label: string; members: 
   const [chosen, setChosen] = useState<ReadonlySet<string>>(new Set());
   if (members.length === 0) return null;
   return (
-    <fieldset className="mt-3 grid min-w-0 grid-cols-1 gap-3">
-      <legend className="mb-1 text-sm font-bold">{label}</legend>
+    <fieldset className="grid min-w-0 grid-cols-1 gap-3">
+      <legend className={fieldLabel}>{label}</legend>
       <MemberPicker members={members} chosen={chosen} onChange={setChosen} />
     </fieldset>
   );

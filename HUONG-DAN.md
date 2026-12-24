@@ -69,7 +69,7 @@ Vào tab **Buổi chơi**, bấm **+ Thêm buổi**, rồi điền trong popup:
 - **Giá sân buổi này**: để trống sẽ dùng giá mặc định của tháng.
 - **Host buổi này**: người phụ trách buổi.
 - **Cách chia tiền của buổi**, chọn một trong ba:
-  - **Chia đều**: một ô **Tiền mỗi người mỗi buổi**. Ai cũng đóng cùng một số tiền.
+  - **Chia đều**: một ô **Tiền mỗi người**. Ai cũng đóng cùng một số tiền.
   - **Chia theo giới tính**: hai ô **Tiền mỗi bạn nam** và **Tiền mỗi bạn nữ**.
   - **Chia đều tổng chi**: tiền sân cộng các khoản chi của buổi, chia đều cho người có mặt.
   - Form mặc định lấy cách chia của buổi gần nhất trong tháng.
@@ -107,7 +107,7 @@ Khi tiền đã chuyển, host chạm vào tên người đó. App lưu ngay, kh
 Nếu sau đó tiền của buổi thay đổi (thêm khoản chi, sửa điểm danh), app giữ số đã chuyển và chỉ hiện phần chênh. Ví dụ đã chuyển 20.000 đ mà nay phải đóng 25.000 đ thì còn 5.000 đ. Buổi đã có đánh dấu thì phải bỏ đánh dấu trước khi đổi host hoặc xoá buổi. Tháng đã khoá thì không đánh dấu được.
 
 ### Thêm chi phí ngay trong buổi (host)
-Trong trang buổi, bấm **Thêm chi** ở khung **Tiền của buổi này**. Form hiện lên ngay trên trang, không chuyển sang trang khác. Khoản chi được ghi vào đúng buổi đang mở, ngày mua là ngày chơi. Buổi đã huỷ không có nút này. Điền xong bấm lưu, popup tự đóng. Đã nhập dở thì chỉ nút **X** mới bỏ và đóng popup.
+Trong trang buổi, bấm **Thêm chi** ở khung **Tiền của buổi này**. Form hiện lên ngay trên trang, không chuyển sang trang khác. Khoản chi được ghi vào đúng buổi đang mở, ngày mua là ngày chơi. Buổi đã huỷ không có nút này. Điền xong bấm lưu, popup tự đóng. Đã nhập dở thì chỉ nút **Huỷ** hoặc **X** mới bỏ và đóng popup.
 
 ---
 
@@ -135,9 +135,11 @@ Mỗi dòng là một buổi. Nếu cột **Thu được** thấp hơn **Tổng 
 ## 8. Thành viên, tài khoản và QR
 
 Ở trang **Thành viên**, ai có mã nhóm cũng bấm **Sửa** ở dòng của mình được, không cần chế độ host, để:
-- Đổi tên, giới tính, hoặc đánh dấu **đã nghỉ** (người đã nghỉ không hiện ở buổi mới, nhưng vẫn còn trong các buổi họ đã chơi).
+- Đổi tên, giới tính, hoặc gạt công tắc **Tình trạng** giữa **Đang chơi** và **Đã nghỉ** (người đã nghỉ không hiện ở buổi mới, nhưng vẫn còn trong các buổi họ đã chơi).
 - Điền **tài khoản ngân hàng** để mọi người chuyển tiền bằng mã VietQR.
-- Tải **QR nhận phí** và **QR hoàn trả**. Ảnh được thu nhỏ tự động trên máy.
+- Chọn ảnh **QR nhận phí** và **QR hoàn trả**. Ảnh được thu nhỏ tự động trên máy.
+
+Tất cả nằm trong một form, sửa xong bấm **Lưu thành viên** một lần. Riêng nút **Xoá** cạnh ảnh QR xoá ảnh ngay, sau khi bấm xác nhận.
 
 Chỉ host thêm được thành viên mới, bằng form ở đầu trang: nhập họ tên, chọn giới tính, bấm **Thêm vào nhóm**.
 

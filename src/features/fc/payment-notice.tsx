@@ -67,19 +67,23 @@ function AskToPay({ slug, sessionId, ym, due, today }: Pick<Props, "slug" | "ses
   return (
     <PopupDialog
       title={due ? "Đổi hạn thanh toán" : "Yêu cầu thanh toán"}
-      className="sm:w-[min(94vw,440px)]"
+      className="sm:w-[min(94vw,560px)]"
       trigger={<Button size="sm" variant={due ? "outline" : "default"}>{due ? "Đổi hạn" : "Yêu cầu thanh toán"}</Button>}
     >
       <FcForm action={action} noSubmit closePopup>
         <input type="hidden" name="ym" value={ym} />
         <DateField name="paymentDue" label="Hạn thanh toán" defaultValue={due && due >= today ? due : addDays(today, 3)} />
-        <FormActions sticky>
+        <FormActions
+          sticky
+          aside={
+            due ? (
+              <Button type="submit" form="payment-cancel" size="touch" variant="outline">
+                Bỏ yêu cầu
+              </Button>
+            ) : null
+          }
+        >
           <SubmitButton>{due ? "Lưu hạn" : "Báo cần thanh toán"}</SubmitButton>
-          {due ? (
-            <Button type="submit" form="payment-cancel" size="touch" variant="outline">
-              Bỏ yêu cầu
-            </Button>
-          ) : null}
         </FormActions>
       </FcForm>
       {due ? (

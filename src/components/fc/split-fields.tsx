@@ -29,25 +29,24 @@ export function SplitFields({ defaultMode = "equal", defaultPrice, defaultMale, 
   const [male, setMale] = useState(() => priceText(defaultMale));
   const [female, setFemale] = useState(() => priceText(defaultFemale));
   return (
-    <div className="grid grid-cols-1 gap-3">
-      <div className="grid grid-cols-1 gap-2">
+    <div className="grid grid-cols-1 gap-5">
+      <div className="grid grid-cols-1 gap-1.5">
         <Segmented
           name="split"
           legend="Cách chia tiền"
-          showLegend
           options={WAYS}
           value={mode}
           onChange={(value) => setMode(value as Mode)}
           className="max-sm:grid-flow-row"
         />
-        <p className="px-1 text-sm text-muted-foreground" aria-live="polite">{WAYS.find((w) => w.value === mode)?.hint}</p>
+        <p className="text-xs text-muted-foreground" aria-live="polite">{WAYS.find((w) => w.value === mode)?.hint}</p>
       </div>
       {mode === "total" ? null : mode === "equal" ? (
-        <TextField name="price" label="Tiền mỗi người mỗi buổi" value={price} onChange={(e) => setPrice(e.target.value)} placeholder="Ví dụ: 40k" />
+        <TextField required name="price" label="Tiền mỗi người" value={price} onChange={(e) => setPrice(e.target.value)} placeholder="Ví dụ: 40k" />
       ) : (
-        <div className="grid gap-3 sm:grid-cols-2">
-          <TextField name="maleFee" label="Tiền mỗi bạn nam mỗi buổi" value={male} onChange={(e) => setMale(e.target.value)} placeholder="Ví dụ: 40k" />
-          <TextField name="femaleFee" label="Tiền mỗi bạn nữ mỗi buổi" value={female} onChange={(e) => setFemale(e.target.value)} placeholder="Ví dụ: 30k" />
+        <div className="grid gap-x-4 gap-y-5 sm:grid-cols-2">
+          <TextField required name="maleFee" label="Tiền mỗi bạn nam" value={male} onChange={(e) => setMale(e.target.value)} placeholder="Ví dụ: 40k" />
+          <TextField required name="femaleFee" label="Tiền mỗi bạn nữ" value={female} onChange={(e) => setFemale(e.target.value)} placeholder="Ví dụ: 30k" />
         </div>
       )}
     </div>

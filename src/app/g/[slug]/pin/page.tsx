@@ -1,12 +1,10 @@
 import { notFound, redirect } from "next/navigation";
 
-import { CourtMat } from "@/components/court-lines";
+import { Door } from "@/components/fc/door";
 import { FcForm, PinField } from "@/components/fc/form";
 import { SubmitButton } from "@/components/form-parts";
 import { BackLink } from "@/components/page-header";
 import { ThemeToggle } from "@/components/theme-toggle";
-import { pageTitle } from "@/lib/fonts";
-import { cn } from "@/lib/utils";
 import { getViewer } from "@/server/access";
 import { findGroupBySlug } from "@/server/data";
 import { enterGroup } from "@/server/actions/group";
@@ -28,19 +26,14 @@ export default async function PinPage({ params }: { params: Promise<{ slug: stri
       </header>
 
       <main className="@container flex flex-1 flex-col">
-        <div className="mx-auto grid w-full max-w-md overflow-hidden rounded-3xl bg-card p-2 shadow-card sm:my-auto @3xl:max-w-4xl @3xl:grid-cols-2">
-          <CourtMat className="flex min-h-44 items-end rounded-2xl p-5 @md:p-8 @3xl:min-h-[460px] @3xl:p-10" lines="w-[118%] [mask-image:linear-gradient(to_bottom,#000_15%,transparent_70%)] @3xl:w-[205%] @3xl:rotate-90 @3xl:[mask-image:linear-gradient(to_left,#000_40%,transparent_88%)]">
-            <h1 className={cn(pageTitle, "line-clamp-3")}>{group.name}</h1>
-          </CourtMat>
-          <div className="flex min-w-0 flex-col justify-center p-5 @md:p-8 @3xl:p-10">
-            <FcForm action={enterGroup.bind(null, slug)} noSubmit className="grid-cols-1 gap-6">
-              <PinField name="pin" label="Nhập mã nhóm" />
-              <SubmitButton pendingLabel="Đang kiểm tra…" className="w-full">
-                Vào xem
-              </SubmitButton>
-            </FcForm>
-          </div>
-        </div>
+        <Door name={group.name} title="Vào nhóm" description="Nhập mã nhóm gồm 6 số." className="max-sm:my-0">
+          <FcForm action={enterGroup.bind(null, slug)} noSubmit>
+            <PinField name="pin" label="Mã nhóm" />
+            <SubmitButton pendingLabel="Đang kiểm tra…" className="w-full">
+              Vào xem
+            </SubmitButton>
+          </FcForm>
+        </Door>
       </main>
     </div>
   );
