@@ -133,7 +133,7 @@ export default async function SessionDetail({ params }: { params: Promise<{ slug
             ) : attended.length ? (
               <ul className="flex flex-wrap gap-2">
                 {attended.map((m) => (
-                  <li key={m.id} className="rounded-full bg-tile px-3.5 py-1.5 text-sm">
+                  <li key={m.id} className="max-w-full rounded-full bg-tile px-3.5 py-1.5 text-sm wrap-anywhere">
                     {m.name} <span className="text-xs text-muted-foreground">{GENDER_LABEL[m.gender]}</span>
                   </li>
                 ))}
@@ -246,7 +246,15 @@ export default async function SessionDetail({ params }: { params: Promise<{ slug
                 <QrTile slug={slug} memberId={host.id} kind="host" title="Tài khoản nhận phí của host" version={0} hasImage={false} bank={{ code: host.bankCode, account: host.bankAccount, holder: host.bankHolder }} />
               </div>
             ) : (
-              host ? <p className="mt-3 text-sm text-muted-foreground">Host chưa có QR hoặc tài khoản.</p> : null
+              host ? (
+                <p className="mt-3 text-sm text-muted-foreground">
+                  Host chưa có QR hoặc tài khoản. Vào{" "}
+                  <Link href={`/g/${slug}/members`} className="rounded-sm font-medium text-primary underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
+                    Thành viên
+                  </Link>{" "}
+                  → Sửa để thêm STK.
+                </p>
+              ) : null
             )}
           </Card>
 
