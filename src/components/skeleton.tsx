@@ -1,3 +1,4 @@
+import { headerRoom } from "@/components/header-tools";
 import { cn } from "@/lib/utils";
 
 /** Grey block standing in for content that is still loading */
@@ -15,29 +16,50 @@ export function LoadingPage({ children }: { children: React.ReactNode }) {
   );
 }
 
-/** Page heading: `context` for the small line above the title, `action` for the button beside it, then the real tab bar if the page has one. */
+/** Page heading: `context` for the small line above the title, `action` for the button under it, then the real tab bar if the page has one. */
 export function HeaderSkeleton({ context = false, action = false, tabs }: { context?: boolean; action?: boolean; tabs?: React.ReactNode }) {
   return (
-    <div className="space-y-1">
-      <div className="flex items-end justify-between gap-4">
-        {/* As tall as the lines of PageHeader, so nothing below moves when the page arrives */}
-        <div className="min-w-0 flex-1 space-y-1">
-          {context ? <div className="flex h-5 items-center"><Skeleton className="h-3.5 w-28" /></div> : null}
-          <div className="flex h-[2.065rem] items-center sm:h-[2.655rem]"><Skeleton className="h-8 w-56 max-w-full" /></div>
-        </div>
-        {action ? <Skeleton className="h-11 w-32" /> : null}
+    <div>
+      {/* As tall as the lines of PageHeader, so nothing below moves when the page arrives */}
+      <div className={cn("flex flex-col justify-center", headerRoom)}>
+        {context ? <div className="flex h-5 items-center"><Skeleton className="h-3.5 w-28" /></div> : null}
+        <div className="flex h-[1.95rem] items-center sm:h-[2.4375rem]"><Skeleton className="h-7 w-56 max-w-full" /></div>
       </div>
-      {tabs ? <div className="pt-4">{tabs}</div> : null}
+      {tabs || action ? (
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 pt-5">
+          {tabs}
+          {action ? <Skeleton className="h-12 w-36 rounded-full" /> : null}
+        </div>
+      ) : null}
     </div>
   );
 }
 
-/** The same white surface the real content sits on */
+/** The same white card the real content sits on */
 export function CardSkeleton({ title = false, className, children }: { title?: boolean; className?: string; children: React.ReactNode }) {
   return (
     <div className={cn("rounded-3xl bg-card p-5 shadow-card sm:p-6", className)}>
-      {title ? <Skeleton className="mb-5 h-6 w-44 max-w-full" /> : null}
+      {title ? <div className="mb-4 border-b border-dashed border-input pb-3"><Skeleton className="h-6 w-44 max-w-full" /></div> : null}
       {children}
+    </div>
+  );
+}
+
+/** A stat card: the icon disc, two lines beside it, a rule and the smaller facts */
+export function StatSkeleton() {
+  return (
+    <div className="rounded-3xl bg-card p-5 shadow-card">
+      <div className="flex items-center gap-4">
+        <Skeleton className="size-14 shrink-0 rounded-full" />
+        <div className="grid flex-1 gap-2.5">
+          <Skeleton className="h-3.5 w-24" />
+          <Skeleton className="h-7 w-36 max-w-full" />
+        </div>
+      </div>
+      <div className="mt-4 flex gap-6 border-t pt-3">
+        <Skeleton className="h-9 w-16" />
+        <Skeleton className="h-9 w-20" />
+      </div>
     </div>
   );
 }

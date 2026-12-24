@@ -1,11 +1,13 @@
 import Link from "next/link";
-import { Plus } from "lucide-react";
+import { ChevronRight, Plus } from "lucide-react";
 
+import { Badge } from "@/components/fc/badge";
 import { Card } from "@/components/fc/card";
 import { DateStub } from "@/components/fc/date-stub";
 import { DateField, FcForm, SelectField, TextField, TimeFields } from "@/components/fc/form";
 import { HostNotice } from "@/components/fc/host-notice";
 import { PopupDialog } from "@/components/fc/popup-dialog";
+import { rowArrow, rowLink } from "@/components/fc/row-list";
 import { SplitFields } from "@/components/fc/split-fields";
 import { MoneyAmount } from "@/components/money-amount";
 import { PageHeader } from "@/components/page-header";
@@ -93,16 +95,19 @@ export default async function SessionsPage({ params }: { params: Promise<{ slug:
                 <li key={s.id}>
                   <Link
                     href={`/g/${slug}/s/${s.id}`}
-                    className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 gap-y-2 px-4 py-4 transition-colors hover:bg-tile focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:px-6"
+                    className={cn(rowLink, "grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 gap-y-2 px-4 py-4 sm:grid-cols-[auto_minmax(0,1fr)_auto_auto] sm:px-6")}
                   >
-                    <DateStub iso={s.playDate} className="max-sm:self-start" />
+                    <DateStub iso={s.playDate} today={today} className="max-sm:self-start" />
                     <div className="min-w-0">
-                      <p className={cn("text-[1.0625rem] leading-snug font-medium wrap-anywhere", cancelled && "text-muted-foreground line-through decoration-1")}>
+                      <p className={cn("text-[1.0625rem] leading-snug font-bold wrap-anywhere", cancelled && "text-muted-foreground line-through decoration-1")}>
                         {s.timeLabel || s.courtName || "Buổi chơi"}
                         {s.timeLabel && s.courtName ? <span className="ml-2.5 font-normal text-muted-foreground">{s.courtName}</span> : null}
                       </p>
-                      <p className="mt-0.5 text-sm text-muted-foreground wrap-anywhere">
-                        {STATUS_LABEL[s.status]}, {s.attendeeIds.length} người, sân {formatVND(s.courtFee)}, {host ? `host ${host}` : "chưa có host"}
+                      <p className="mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-sm text-muted-foreground">
+                        <Badge tone={s.status === "played" ? "positive" : "neutral"}>{STATUS_LABEL[s.status]}</Badge>
+                        <span className="wrap-anywhere">
+                          {s.attendeeIds.length} người, sân {formatVND(s.courtFee)}, {host ? `host ${host}` : "chưa có host"}
+                        </span>
                       </p>
                       {cancelled ? null : (
                         <PaymentBadge state={paymentState(s.paymentDue, sessionMoney(ctx, s).transfers, today)} due={s.paymentDue} today={today} className="mt-2" />
@@ -110,12 +115,13 @@ export default async function SessionsPage({ params }: { params: Promise<{ slug:
                     </div>
                     {day && day.attendeeCount ? (
                       <div className="col-start-2 text-sm sm:col-start-3 sm:text-right">
-                        <p className="font-medium">{perPersonLabel(s, day)}</p>
+                        <p className="font-semibold">{perPersonLabel(s, day)}</p>
                         <p className="text-muted-foreground">
-                          Thu − Chi <MoneyAmount amount={day.feeIncome - day.dayCost} signed className="font-medium" />
+                          Thu − Chi <MoneyAmount amount={day.feeIncome - day.dayCost} signed className="font-semibold" />
                         </p>
                       </div>
                     ) : null}
+                    <ChevronRight className={cn(rowArrow, "col-start-4 row-start-1 max-sm:hidden")} aria-hidden />
                   </Link>
                 </li>
               );

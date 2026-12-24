@@ -2,14 +2,13 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ChevronLeft, Settings, Shield, ShieldCheck } from "lucide-react";
+import { ChevronLeft, LogIn, LogOut, Settings } from "lucide-react";
+import { motion } from "motion/react";
 
 import { Highlight, HighlightItem } from "@/components/animate-ui/primitives/effects/highlight";
-import { AccentPicker } from "@/components/accent-picker";
 import { Wordmark } from "@/components/brand-mark";
-import { ThemeToggle } from "@/components/theme-toggle";
 import { Badge } from "@/components/fc/badge";
-import { sideHighlight, sideItem, sideSetting } from "@/lib/side";
+import { sideHighlight, sideItem, sideLink, sideLinkIcon, sidePanel, sideRule } from "@/lib/side";
 import { cn } from "@/lib/utils";
 import { leaveHostMode } from "@/server/actions/group";
 
@@ -17,34 +16,46 @@ import { groupNav } from "./nav";
 
 export type ShellViewer = { admin: boolean; hostPass: boolean };
 
-/** Desktop navigation (lg and up): the group on the paper itself, the open page on a white key. */
+/** What this device may do in the group, in one or two words */
+export function RoleTag({ viewer }: { viewer: ShellViewer }) {
+  if (viewer.admin) return <Badge tone="brand">Admin</Badge>;
+  if (viewer.hostPass) return <Badge tone="brand">Chế độ host</Badge>;
+  return <Badge>Chỉ xem</Badge>;
+}
+
+/** Desktop navigation (lg and up): a white panel, the group on a card of its own, the open page on a bar that slides. */
 export function AppSidebar({ slug, groupName, viewer }: { slug: string; groupName: string; viewer: ShellViewer }) {
   const pathname = usePathname();
   const items = groupNav(slug);
   const activeHref = items.find((item) => item.match(pathname))?.href ?? null;
 
   return (
-    <aside className="sticky top-0 hidden h-dvh w-66 shrink-0 flex-col overflow-y-auto px-4 py-6 lg:flex">
-      <Link href="/" className="self-start rounded-lg px-2 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
+    <aside className={sidePanel}>
+      <Link href="/" className="mx-5 self-start rounded-lg focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
         <Wordmark />
       </Link>
 
-      <div className="mt-8 px-3">
+      <div className="mx-4 mt-7 rounded-xl bg-card px-4 pt-4 pb-1 text-center shadow-card">
+        <p className="fc-title line-clamp-3 leading-snug wrap-anywhere" title={groupName}>
+          {groupName}
+        </p>
+        <p className="mt-2 flex justify-center">
+          <RoleTag viewer={viewer} />
+        </p>
         <Link
           href="/"
-          className="-ml-1 inline-flex min-h-8 items-center gap-0.5 rounded-md pr-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+          className="mt-3.5 flex min-h-10 items-center justify-center gap-1 border-t text-sm text-muted-foreground transition-colors hover:text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
         >
           <ChevronLeft className="size-4 shrink-0" aria-hidden />
           Tất cả nhóm
         </Link>
-        <p className="fc-title mt-1 line-clamp-3 text-[1.0625rem] leading-snug wrap-anywhere" title={groupName}>
-          {groupName}
-        </p>
       </div>
 
-      <nav aria-label="Điều hướng nhóm" className="mt-4 shrink-0">
+      <nav aria-label="Điều hướng nhóm" className="mt-5 shrink-0">
+        {/* The panel stays put while the page scrolls, so the bar's place is counted from here, not from the page's top */}
+        <motion.div layout layoutRoot>
         <Highlight controlledItems value={activeHref} className={sideHighlight}>
-          <ul className="space-y-0.5">
+          <ul className="space-y-1">
             {items.map(({ label, href, icon: Icon, match }) => {
               const active = match(pathname);
               return (
@@ -52,12 +63,11 @@ export function AppSidebar({ slug, groupName, viewer }: { slug: string; groupNam
                   <Link
                     href={href}
                     aria-current={active ? "page" : undefined}
-                    className={cn(
-                      "flex min-h-11 items-center gap-3 rounded-xl px-3 transition-colors duration-300 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
-                      active ? "font-medium" : "text-muted-foreground hover:bg-foreground/5 hover:text-foreground",
-                    )}
+                    className={cn(sideLink, active ? "font-semibold text-accent-foreground" : "hover:text-primary")}
                   >
-                    <Icon className={cn("size-4.5 shrink-0", active && "text-primary")} aria-hidden />
+                    <span className={cn(sideLinkIcon, "transition-colors duration-300", active ? "text-solid-foreground" : "text-muted-foreground")}>
+                      <Icon aria-hidden />
+                    </span>
                     {label}
                   </Link>
                 </HighlightItem>
@@ -65,13 +75,12 @@ export function AppSidebar({ slug, groupName, viewer }: { slug: string; groupNam
             })}
           </ul>
         </Highlight>
+        </motion.div>
       </nav>
 
-      <div className="mt-auto space-y-0.5 pt-8">
-        <ShellFooter slug={slug} viewer={viewer} className="flex" />
-        <AccentPicker withLabel className={sideSetting} />
-        <ThemeToggle withLabel className={sideSetting} />
-      </div>
+      <hr className={sideRule} />
+      <ShellFooter slug={slug} viewer={viewer} itemClass={sideItem} />
+      <p className="mt-auto px-6 pt-8 text-xs text-muted-foreground">© Fair Court</p>
     </aside>
   );
 }
@@ -83,7 +92,7 @@ export function AppBottomBar({ slug }: { slug: string }) {
   return (
     <nav
       aria-label="Điều hướng nhóm"
-      className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 mx-auto max-w-md rounded-[1.25rem] bg-card/92 p-1.5 shadow-float backdrop-blur-xl lg:hidden dark:bg-tile/92"
+      className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 mx-auto max-w-md rounded-full bg-card/94 p-1.5 shadow-float backdrop-blur-xl lg:hidden dark:bg-tile/94"
     >
       <ul className="grid auto-cols-fr grid-flow-col gap-1">
         {items.map(({ label, href, icon: Icon, match }) => {
@@ -94,8 +103,8 @@ export function AppBottomBar({ slug }: { slug: string }) {
                 href={href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "flex min-h-13 flex-col items-center justify-center gap-0.5 rounded-[0.875rem] px-1 text-xs transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset",
-                  active ? "bg-brand-soft font-medium text-primary" : "text-muted-foreground",
+                  "flex min-h-13 flex-col items-center justify-center gap-0.5 rounded-full px-1 text-xs transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset",
+                  active ? "bg-brand-mint font-semibold text-accent-foreground" : "text-muted-foreground",
                 )}
               >
                 <Icon className="size-5" aria-hidden />
@@ -109,34 +118,28 @@ export function AppBottomBar({ slug }: { slug: string }) {
   );
 }
 
-/** Host status on this device, with the one button that changes it. Visible to everyone. */
-export function ShellFooter({ slug, viewer, className }: { slug: string; viewer: ShellViewer; className?: string }) {
+/** What a host can open or leave on this device. Visible to everyone: a viewer gets the way in. */
+export function ShellFooter({ slug, viewer, itemClass, className }: { slug: string; viewer: ShellViewer; /** How one line looks: a sidebar line or a menu line */ itemClass: string; className?: string }) {
   return (
-    <div className={cn("flex-col gap-0.5", className)}>
+    <div className={cn("flex flex-col", className)}>
       {viewer.hostPass ? (
         <>
-          <p className="flex px-3 pb-1.5">
-            <Badge tone="brand">
-              <ShieldCheck className="size-3.5" aria-hidden />
-              {viewer.admin ? "Admin" : "Chế độ host"}
-            </Badge>
-          </p>
-          <Link href={`/g/${slug}/manage`} className={sideItem}>
-            <Settings className="size-4.5 shrink-0" aria-hidden />
+          <Link href={`/g/${slug}/manage`} className={itemClass}>
+            <Settings aria-hidden />
             Quản lý nhóm
           </Link>
           {viewer.admin ? null : (
             <form action={leaveHostMode.bind(null, slug)}>
-              <button type="submit" className={sideItem}>
-                <Shield className="size-4.5 shrink-0" aria-hidden />
+              <button type="submit" className={itemClass}>
+                <LogOut aria-hidden />
                 Thoát chế độ host
               </button>
             </form>
           )}
         </>
       ) : (
-        <Link href={`/g/${slug}/host`} className={sideItem}>
-          <Shield className="size-4.5 shrink-0" aria-hidden />
+        <Link href={`/g/${slug}/host`} className={itemClass}>
+          <LogIn aria-hidden />
           Vào chế độ host
         </Link>
       )}

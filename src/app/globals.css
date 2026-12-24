@@ -10,9 +10,6 @@
   --font-sans: var(--font-sans);
   --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
   --font-heading: var(--font-sans);
-  /* The typeface is a little light at 500 and a little loud at 600 */
-  --font-weight-medium: 540;
-  --font-weight-semibold: 620;
   --color-ring: var(--ring);
   --color-input: var(--input);
   --color-border: var(--border);
@@ -44,45 +41,51 @@
   --color-brand-soft: var(--brand-soft);
   --color-brand-deep: var(--brand-deep);
   --color-brand-mint: var(--brand-mint);
-  /* A sheet is told from the page by one hairline (shadow-card). Shade only lifts what floats: menus, popups, the phone navigation */
+  --color-solid: var(--solid);
+  --color-solid-foreground: var(--solid-foreground);
+  --color-today: var(--today);
+  /* Everything that holds content floats a little: one soft, wide shade (shadow-card). Menus and popups float higher */
   --shadow-card: var(--card-shadow);
   --shadow-thumb: var(--thumb-shadow);
   --shadow-float: var(--float-shadow);
-  /* sm = ticks and tags, lg and xl = buttons and fields, 2xl = rows and tiles, 3xl = sheets, 4xl = popups. Only people and colour dots are round */
-  --radius-sm: 6px;
-  --radius-md: 8px;
-  --radius-lg: 10px;
-  --radius-xl: 12px;
-  --radius-2xl: 16px;
-  --radius-3xl: 22px;
-  --radius-4xl: 28px;
+  /* sm = small tags, md and lg = cells, xl = fields and tiles, 2xl and 3xl = cards, 4xl = popups. Buttons, status tags and icon discs are fully round */
+  --radius-sm: 4px;
+  --radius-md: 5px;
+  --radius-lg: 6px;
+  --radius-xl: 8px;
+  --radius-2xl: 10px;
+  --radius-3xl: 12px;
+  --radius-4xl: 18px;
 }
 
 /*
  * Accent palettes (src/lib/accents.ts). The device's own choice sets
  * data-accent on <html> and wins through the doubled :root (higher specificity).
  * Only interface tints follow the accent: money colors (positive/negative) stay fixed.
+ * --ac-solid fills what only carries a white glyph (the top band, icon discs, the open entry of a sidebar):
+ * the default sage keeps its soft mid tone there, every other accent uses its deep tone.
  */
 :root {
-  --ac-primary: #0B7F59;
-  --ac-brand: #17C58B;
-  --ac-soft: #E3F8F0;
-  --ac-mint: #B9F4E0;
-  --ac-ink: #0B5C41;
-  --ac-primary-dark: #17C58B;
-  --ac-on-primary-dark: #06291C;
-  --ac-ink-dark: #A7EFD5;
+  --ac-solid: #5A9F8C;
+  --ac-primary: #2B7765;
+  --ac-brand: #5A9F8C;
+  --ac-soft: #E6F2EE;
+  --ac-mint: #CDE4DC;
+  --ac-ink: #1F5F50;
+  --ac-primary-dark: #7CC4B0;
+  --ac-on-primary-dark: #0B2A23;
+  --ac-ink-dark: #BFE6DA;
 }
 
 :root:root[data-accent="green"] {
-  --ac-primary: #0B7F59;
-  --ac-brand: #17C58B;
-  --ac-soft: #E3F8F0;
-  --ac-mint: #B9F4E0;
-  --ac-ink: #0B5C41;
-  --ac-primary-dark: #17C58B;
-  --ac-on-primary-dark: #06291C;
-  --ac-ink-dark: #A7EFD5;
+  --ac-primary: #2B7765;
+  --ac-brand: #5A9F8C;
+  --ac-soft: #E6F2EE;
+  --ac-mint: #CDE4DC;
+  --ac-ink: #1F5F50;
+  --ac-primary-dark: #7CC4B0;
+  --ac-on-primary-dark: #0B2A23;
+  --ac-ink-dark: #BFE6DA;
 }
 
 :root:root[data-accent="lime"] {
@@ -239,82 +242,99 @@
   --ac-ink-dark: #E2E8F0;
 }
 
+:root:root[data-accent]:not([data-accent="green"]) {
+  --ac-solid: var(--ac-primary);
+}
+
 /*
- * Paper, sheets and wash: the page is paper grey, what holds content is a white sheet with a hairline,
- * and a piece on a sheet (a field, a row, a date) is a light wash. The accent only colours what can be pressed or is chosen.
+ * A cool, almost white page; white cards with a soft shade; one band of the interface colour across the top.
+ * The accent comes in three strengths: deep for text and buttons, mid for discs and the band, pale for tints.
  */
 :root {
-  --radius: 12px;
-  --card-shadow: 0 0 0 1px var(--border);
-  --thumb-shadow: 0 0 0 1px rgb(20 22 26 / 0.05), 0 1px 2px rgb(20 22 26 / 0.12);
-  --float-shadow: 0 0 0 1px rgb(20 22 26 / 0.06), 0 22px 44px -18px rgb(20 22 26 / 0.28), 0 4px 12px -6px rgb(20 22 26 / 0.1);
-  --background: #F1F1ED;
-  --foreground: #14161A;
+  --radius: 8px;
+  /* The coloured band across the top of every page */
+  --band: 6px;
+  --card-shadow: 0 0 0 1px rgb(38 50 56 / 0.04), 0 1px 2px rgb(38 50 56 / 0.04), 0 6px 18px -6px rgb(38 50 56 / 0.1);
+  --thumb-shadow: 0 1px 2px rgb(38 50 56 / 0.14), 0 2px 6px rgb(38 50 56 / 0.08);
+  --float-shadow: 0 0 0 1px rgb(38 50 56 / 0.05), 0 24px 48px -18px rgb(38 50 56 / 0.28), 0 6px 16px -8px rgb(38 50 56 / 0.12);
+  --background: #F6F8F9;
+  --foreground: #2E3438;
   --card: #FFFFFF;
-  --card-foreground: #14161A;
-  /* A quiet piece on a sheet or in a popup: rows, date stubs, fields */
-  --tile: #F3F3EF;
-  --field: var(--tile);
+  --card-foreground: #2E3438;
+  /* A quiet piece on a card or in a popup: table heads, total rows, hovered rows */
+  --tile: #F3F6F7;
+  /* Fields are white with a line around them */
+  --field: #FFFFFF;
   /* The chosen segment of a switch */
   --thumb: #FFFFFF;
   --popup: #FFFFFF;
   --popover: #FFFFFF;
-  --popover-foreground: #14161A;
+  --popover-foreground: #2E3438;
   --primary: var(--ac-primary);
   --primary-foreground: #FFFFFF;
-  /* Away from the text colour, so hovering never lowers the contrast (6:1 or more on every accent) */
+  /* Away from the text colour, so hovering never lowers the contrast */
   --primary-hover: color-mix(in oklab, var(--primary), black 12%);
   --brand: var(--ac-brand);
   /* The deep accent in both themes, behind white text */
   --brand-deep: var(--ac-primary);
   --brand-soft: var(--ac-soft);
   --brand-mint: var(--ac-mint);
-  --secondary: #E9E9E3;
-  --secondary-foreground: #14161A;
-  --muted: #E9E9E3;
-  --muted-foreground: #5A5F64;
+  /* A fill that only carries a white glyph */
+  --solid: var(--ac-solid);
+  --solid-foreground: #FFFFFF;
+  /* The cell of today in a row of dates */
+  --today: #FFF4D6;
+  --secondary: #EDF1F3;
+  --secondary-foreground: #2E3438;
+  --muted: #EDF1F3;
+  --muted-foreground: #5C656C;
   --accent: var(--ac-soft);
   --accent-foreground: var(--ac-ink);
-  --destructive: #C02A20;
-  --border: #E1E1DA;
-  --input: #C6C6BD;
+  --destructive: #CF1F27;
+  --border: #E3E8EB;
+  --input: #BCC5CB;
   --ring: var(--ac-primary);
-  /* Readable (4.5:1) on every accent's soft tint */
+  /* Readable (4.5:1) on white and on their own soft tints */
   --positive: #0A7450;
-  --positive-soft: #E3F8F0;
-  --negative: #C02A20;
-  --negative-soft: #FCEBE9;
-  --warning: #9A4A12;
-  --warning-soft: #FFF0E6;
+  --positive-soft: #E4F5EE;
+  --negative: #CF1F27;
+  --negative-soft: #FDECEC;
+  --warning: #A8500F;
+  --warning-soft: #FFF1E4;
 }
 
 .dark {
+  --card-shadow: 0 0 0 1px rgb(255 255 255 / 0.07);
   --thumb-shadow: 0 0 0 1px rgb(255 255 255 / 0.06), 0 1px 2px rgb(0 0 0 / 0.5);
   --float-shadow: 0 0 0 1px rgb(255 255 255 / 0.08), 0 24px 48px -16px rgb(0 0 0 / 0.7);
-  --background: #0E0F10;
-  --foreground: #EDEDE9;
-  --card: #17181A;
-  --card-foreground: #EDEDE9;
-  --tile: #222427;
-  --thumb: #3A3D41;
-  --popup: #1A1B1D;
-  --popover: #1D1F21;
-  --popover-foreground: #EDEDE9;
+  --background: #121618;
+  --foreground: #E9EDEE;
+  --card: #1A1F22;
+  --card-foreground: #E9EDEE;
+  --tile: #232A2D;
+  --field: #161B1D;
+  --thumb: #3A4246;
+  --popup: #1C2124;
+  --popover: #1F2528;
+  --popover-foreground: #E9EDEE;
   /* On dark surfaces the bright accent itself is readable, with dark text on it */
   --primary: var(--ac-primary-dark);
   --primary-foreground: var(--ac-on-primary-dark);
   --primary-hover: color-mix(in oklab, var(--primary), white 12%);
-  --brand-soft: color-mix(in oklab, var(--ac-brand) 22%, #0E0F10);
-  --brand-mint: color-mix(in oklab, var(--ac-brand) 32%, #0E0F10);
-  --secondary: #2A2C2F;
-  --secondary-foreground: #EDEDE9;
-  --muted: #2A2C2F;
-  --muted-foreground: #A3A7AB;
-  --accent: color-mix(in oklab, var(--ac-brand) 22%, #0E0F10);
+  --brand-soft: color-mix(in oklab, var(--ac-brand) 20%, #121618);
+  --brand-mint: color-mix(in oklab, var(--ac-brand) 32%, #121618);
+  --solid: var(--ac-primary-dark);
+  --solid-foreground: var(--ac-on-primary-dark);
+  --today: #3A3320;
+  --secondary: #2A3134;
+  --secondary-foreground: #E9EDEE;
+  --muted: #2A3134;
+  --muted-foreground: #A4ADB1;
+  --accent: color-mix(in oklab, var(--ac-brand) 20%, #121618);
   --accent-foreground: var(--ac-ink-dark);
   --destructive: #F08A80;
-  --border: #2B2D30;
-  --input: #3D4044;
+  --border: #2B3336;
+  --input: #465054;
   --ring: var(--ac-primary-dark);
   --positive: #4FD9A8;
   --positive-soft: #143A2C;
@@ -330,43 +350,37 @@
   }
   body {
     @apply bg-background text-foreground;
+    /* Room for the band, which stays in place while the page scrolls */
+    padding-top: var(--band);
     /* Money, dates and times are everywhere: digits keep one width in pages, tables and popups alike */
     font-variant-numeric: tabular-nums lining-nums;
   }
   html {
     @apply font-sans;
-    font-optical-sizing: auto;
     -webkit-tap-highlight-color: transparent;
   }
 }
 
-/*
- * One typeface, three voices, set by its width axis: narrow and heavy for what a page is called and for amounts,
- * a little wider for the name of a section, full width for everything that is read.
- */
+/* One typeface at full width; weight alone tells a title and an amount from what is read */
 @utility fc-display {
-  font-variation-settings: "wdth" 84;
-  font-weight: 650;
-  letter-spacing: -0.02em;
+  font-weight: 700;
+  letter-spacing: 0;
 }
 @utility fc-title {
-  font-variation-settings: "wdth" 90;
-  font-weight: 620;
-  letter-spacing: -0.012em;
+  font-weight: 700;
+  letter-spacing: 0;
 }
 @utility fc-numeral {
-  font-variation-settings: "wdth" 82;
-  font-weight: 650;
-  letter-spacing: -0.02em;
+  font-weight: 700;
+  letter-spacing: -0.005em;
   font-variant-numeric: tabular-nums lining-nums;
 }
-/* Dots that lead the eye from what was bought to what it cost, as on a paper bill. Sits on the text baseline between the two */
-@utility leader {
-  position: relative;
-  top: -0.28em;
-  min-width: 1.5rem;
-  margin-inline: 0.5rem;
-  border-bottom: 2px dotted color-mix(in oklab, var(--foreground) 22%, transparent);
+/* The height of a page under the band: a frame fills it, a sidebar stays as tall as it */
+@utility min-h-page {
+  min-height: calc(100dvh - var(--band));
+}
+@utility h-page {
+  height: calc(100dvh - var(--band));
 }
 
 @layer utilities {

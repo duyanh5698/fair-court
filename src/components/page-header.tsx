@@ -1,42 +1,66 @@
 import Link from "next/link";
-import { ChevronLeft } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 
+import { headerRoom } from "@/components/header-tools";
 import { pageTitle } from "@/lib/fonts";
+import { cn } from "@/lib/utils";
+
+/** The way back from a page, in the interface colour, above everything else on it */
+export function BackLink({ href, children, className }: { href: string; children: React.ReactNode; className?: string }) {
+  return (
+    <Link
+      href={href}
+      className={cn(
+        "-ml-1 inline-flex min-h-11 items-center gap-2 rounded-lg pr-2 pl-1 font-semibold text-primary underline-offset-4 transition-colors hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
+        className,
+      )}
+    >
+      <ArrowLeft className="size-4.5 shrink-0" aria-hidden />
+      {children}
+    </Link>
+  );
+}
 
 type PageHeaderProps = {
   title: React.ReactNode;
   /** Small line above the title: where this page belongs (the group, the month) */
   context?: React.ReactNode;
+  /** A tag beside the title: what one is here */
+  tag?: React.ReactNode;
   description?: React.ReactNode;
   backHref?: string;
   backLabel?: string;
   actions?: React.ReactNode;
-  /** Tab bar right under the title */
+  /** Tab bar under the title */
   tabs?: React.ReactNode;
 };
 
-/** The one page heading: optional way back, context, title, and the page's main actions. */
-export function PageHeader({ title, context, description, backHref, backLabel = "Quay lại", actions, tabs }: PageHeaderProps) {
+/**
+ * The one page heading: optional way back, context, title and a line about it; under them the tabs and the page's
+ * main actions. On laptops the frame's tools sit to the right of the first lines.
+ */
+export function PageHeader({ title, context, tag, description, backHref, backLabel = "Quay lại", actions, tabs }: PageHeaderProps) {
   return (
-    <header className="space-y-1">
-      {backHref ? (
-        <Link
-          href={backHref}
-          className="-ml-1.5 inline-flex min-h-11 items-center gap-0.5 rounded-lg pr-2.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-        >
-          <ChevronLeft className="size-5" aria-hidden />
-          {backLabel}
-        </Link>
-      ) : null}
-      <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-4">
-        <div className="min-w-0 space-y-1">
-          {context ? <p className="text-sm font-medium text-muted-foreground">{context}</p> : null}
+    <header>
+      <div className={cn("flex flex-col justify-center", headerRoom)}>
+        {backHref ? (
+          <p>
+            <BackLink href={backHref}>{backLabel}</BackLink>
+          </p>
+        ) : null}
+        {context ? <p className="text-sm font-semibold text-primary">{context}</p> : null}
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
           <h1 className={pageTitle}>{title}</h1>
-          {description ? <p className="pt-0.5 text-sm text-muted-foreground">{description}</p> : null}
+          {tag}
         </div>
-        {actions ? <div className="flex flex-wrap items-center gap-2">{actions}</div> : null}
+        {description ? <p className="mt-1 text-sm text-muted-foreground">{description}</p> : null}
       </div>
-      {tabs ? <div className="pt-4">{tabs}</div> : null}
+      {tabs || actions ? (
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 pt-5">
+          {tabs}
+          {actions ? <div className="flex flex-wrap items-center gap-2">{actions}</div> : null}
+        </div>
+      ) : null}
     </header>
   );
 }

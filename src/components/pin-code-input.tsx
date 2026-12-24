@@ -101,9 +101,9 @@ export function PinCodeInput({ name, label, autoFocus, invalid, describedBy, onC
             fill(index, e.clipboardData.getData("text"));
           }}
           className={cn(
-            "fc-numeral aspect-[5/6] min-w-0 max-w-14 flex-1 rounded-xl border border-transparent bg-field text-center text-[1.625rem] outline-none transition-[background-color,border-color,box-shadow] hover:border-input",
+            "fc-numeral aspect-[5/6] min-w-0 max-w-14 flex-1 rounded-xl border border-input bg-field text-center text-[1.625rem] outline-none transition-[background-color,border-color,box-shadow] hover:border-foreground/45",
             "focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/20",
-            digit && "bg-brand-soft",
+            digit && "border-primary/60 bg-brand-soft",
             invalid && "border-destructive bg-negative-soft",
           )}
         />

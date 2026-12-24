@@ -4,7 +4,7 @@
  * in globals.css, keyed by these ids. Money colors (dư xanh, nợ đỏ) never change.
  */
 export const ACCENTS = [
-  { id: "green", label: "Xanh lá", swatch: "#17C58B" },
+  { id: "green", label: "Xanh lá", swatch: "#5A9F8C" },
   { id: "lime", label: "Xanh nõn chuối", swatch: "#84CC16" },
   { id: "teal", label: "Xanh ngọc", swatch: "#14B8A6" },
   { id: "cyan", label: "Xanh lơ", swatch: "#06B6D4" },

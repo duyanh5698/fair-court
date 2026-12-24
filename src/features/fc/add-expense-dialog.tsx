@@ -19,7 +19,7 @@ export function AddExpenseDialog({ slug, ym, members, session }: Props) {
       title="Thêm khoản chi"
       className="sm:w-[min(94vw,600px)]"
       trigger={
-        <Button size="sm" variant="secondary">
+        <Button size="sm" variant="outline">
           <Plus className="size-4" aria-hidden />
           Thêm chi
         </Button>

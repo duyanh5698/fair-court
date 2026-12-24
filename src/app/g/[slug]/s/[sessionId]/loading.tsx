@@ -1,9 +1,12 @@
-import { CardSkeleton, HeaderSkeleton, LoadingPage, RowsSkeleton, Skeleton } from "@/components/skeleton";
+import { CardSkeleton, LoadingPage, RowsSkeleton, Skeleton } from "@/components/skeleton";
 
 export default function Loading() {
   return (
     <LoadingPage>
-      <HeaderSkeleton context />
+      <div className="grid grid-cols-1 gap-2">
+        <div className="flex h-11 items-center lg:h-12"><Skeleton className="h-4 w-40" /></div>
+        <Skeleton className="h-28 rounded-3xl sm:h-30" />
+      </div>
       <div className="grid grid-cols-1 gap-6 @4xl:grid-cols-[1.6fr_1fr]">
         <div className="grid grid-cols-1 content-start gap-6">
           <CardSkeleton title>

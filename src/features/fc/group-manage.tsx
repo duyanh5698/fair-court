@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { CalendarDays, KeyRound } from "lucide-react";
 
 import { MonthStatusBadge } from "@/components/fc/badge";
 import { Card, SectionTitle } from "@/components/fc/card";
@@ -39,16 +40,16 @@ export function GroupManage({
       {bare ? null : <PageHeader title="Quản lý nhóm" actions={createMonth} />}
 
       <Block>
-        <SectionTitle aside={bare ? createMonth : null}>Các tháng</SectionTitle>
+        <SectionTitle icon={CalendarDays} aside={bare ? createMonth : null}>Các tháng</SectionTitle>
         {months.length === 0 ? <p className="text-muted-foreground">Chưa có tháng nào. Bấm “Tạo tháng mới” ở trên cùng.</p> : null}
         <RowList>
           {months.map((m) => (
-            <li key={m.id} className="py-3 first:pt-0 last:pb-0">
+            <li key={m.id} className="py-3.5 first:pt-0 last:pb-0">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <Link href={`/g/${slug}/m/${m.year}-${String(m.month).padStart(2, "0")}`} className="fc-title inline-flex min-h-11 items-center rounded-sm text-lg underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
+                <Link href={`/g/${slug}/m/${m.year}-${String(m.month).padStart(2, "0")}`} className="fc-title inline-flex min-h-11 items-center rounded-sm text-lg text-primary underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
                   {monthTitle(m.year, m.month)}
                 </Link>
-                <div className="flex items-center gap-4">
+                <div className="flex items-center gap-3">
                   <MonthStatusBadge status={m.status} />
                   <FcForm action={setMonthLock} noSubmit>
                     <input type="hidden" name="monthId" value={m.id} />
@@ -61,7 +62,7 @@ export function GroupManage({
                 Giá sân mặc định {formatVND(m.courtFeeDefault)}. {SHORTFALL_LABEL[m.shortfallMode]}.
               </p>
               <details>
-                <summary className="min-h-11 w-fit cursor-pointer content-center rounded-sm text-sm font-medium underline-offset-4 marker:text-primary hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">Sửa giá sân mặc định</summary>
+                <summary className="min-h-11 w-fit cursor-pointer content-center rounded-sm text-sm font-semibold text-primary underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">Sửa giá sân mặc định</summary>
                 <div className="mt-2 mb-2">
                   <FcForm action={updateMonthSettings} submitLabel="Lưu cài đặt tháng">
                     <input type="hidden" name="monthId" value={m.id} />
@@ -77,7 +78,7 @@ export function GroupManage({
       </Block>
 
       <Block className={bare ? "pt-2" : undefined}>
-        <SectionTitle>Đổi mã nhóm và mã host</SectionTitle>
+        <SectionTitle icon={KeyRound}>Đổi mã nhóm và mã host</SectionTitle>
         <FcForm action={updateGroupPins} submitLabel="Đổi mã">
           <input type="hidden" name="slug" value={slug} />
           <div className="grid gap-3 sm:grid-cols-2">

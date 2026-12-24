@@ -18,7 +18,9 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="vi" suppressHydrationWarning className={bodyFont.variable}>
-      <body className="min-h-screen bg-background font-sans text-foreground antialiased">
+      <body className="min-h-dvh bg-background font-sans text-foreground antialiased">
+        {/* The band of the interface colour across the top of every page */}
+        <div aria-hidden className="fixed inset-x-0 top-0 z-40 h-(--band) bg-solid" />
         {/* The device's own accent, applied before the first paint */}
         <script dangerouslySetInnerHTML={{ __html: ACCENT_SCRIPT }} />
         <ThemeProvider>

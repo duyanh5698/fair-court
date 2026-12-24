@@ -9,8 +9,12 @@ import { cn } from "@/lib/utils";
 
 export type PickableMember = { id: string; name: string; gender: string };
 
-/** The square a tick goes in, on every list where people are ticked off */
-export const tickBox = "flex size-5.5 shrink-0 items-center justify-center rounded-md";
+/** The round badge a tick goes in, on every list where people are ticked off */
+export const tickBox = "flex size-6 shrink-0 items-center justify-center rounded-full";
+
+/** A person on such a list: a tile with a line, tinted once ticked */
+export const tickTile = "rounded-xl border border-input bg-field";
+export const tickTileOn = "border-primary/70 bg-brand-soft";
 
 /** Tick people: a live count, select all, and one checkbox per member, sent as m_<memberId>. */
 export function MemberPicker({ members, chosen, onChange }: { members: PickableMember[]; chosen: ReadonlySet<string>; onChange: (next: ReadonlySet<string>) => void }) {
@@ -27,7 +31,7 @@ export function MemberPicker({ members, chosen, onChange }: { members: PickableM
     <>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-sm text-muted-foreground" aria-live="polite">
-          <span className="font-medium text-foreground">{chosen.size} người</span>
+          <span className="font-bold text-foreground">{chosen.size} người</span>
           {chosen.size ? ` (${men} nam, ${chosen.size - men} nữ)` : ""}
         </p>
         <Button type="button" size="sm" variant="outline" onClick={() => onChange(all ? new Set() : new Set(members.map((m) => m.id)))}>
@@ -37,13 +41,13 @@ export function MemberPicker({ members, chosen, onChange }: { members: PickableM
       <ul className="grid gap-2 sm:grid-cols-2">
         {members.map((m) => (
           <li key={m.id} className="min-w-0">
-            <label className="relative flex min-h-12 cursor-pointer items-center gap-3 rounded-xl bg-field pr-3.5 pl-3 transition-colors hover:bg-[color-mix(in_oklab,var(--field),var(--foreground)_4%)] has-checked:bg-brand-soft has-focus-visible:ring-2 has-focus-visible:ring-ring">
+            <label className={cn(tickTile, "relative flex min-h-12 cursor-pointer items-center gap-3 pr-3.5 pl-3 transition-colors hover:border-foreground/45 has-checked:border-primary/70 has-checked:bg-brand-soft has-focus-visible:ring-2 has-focus-visible:ring-ring")}>
               <input type="checkbox" name={`m_${m.id}`} value="1" checked={chosen.has(m.id)} onChange={() => toggle(m.id)} className="peer sr-only" />
               <span
                 aria-hidden
-                className={cn(tickBox, "bg-card text-transparent ring-1 ring-foreground/50 transition-colors ring-inset peer-checked:bg-primary peer-checked:text-primary-foreground peer-checked:ring-0 dark:bg-transparent")}
+                className={cn(tickBox, "bg-field text-transparent ring-1 ring-foreground/45 transition-colors ring-inset peer-checked:bg-solid peer-checked:text-solid-foreground peer-checked:ring-0")}
               >
-                <Check className="size-4" strokeWidth={3} />
+                <Check className="size-3.5" strokeWidth={3.5} />
               </span>
               <span className="min-w-0 truncate">{m.name}</span>
               <span className="ml-auto text-sm text-muted-foreground">{GENDER_LABEL[m.gender]}</span>
@@ -61,7 +65,7 @@ export function MemberPickerField({ label, members }: { label: string; members: 
   if (members.length === 0) return null;
   return (
     <fieldset className="mt-3 grid min-w-0 grid-cols-1 gap-3">
-      <legend className="mb-1 text-sm font-medium">{label}</legend>
+      <legend className="mb-1 text-sm font-bold">{label}</legend>
       <MemberPicker members={members} chosen={chosen} onChange={setChosen} />
     </fieldset>
   );

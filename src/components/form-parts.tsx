@@ -23,7 +23,7 @@ export function keepValuesAfterSubmit(event: FormEvent<HTMLFormElement>) {
 export function FormMessage({ error, success }: { error?: string; success?: string }) {
   if (error) {
     return (
-      <p role="alert" className="rounded-xl bg-negative-soft px-4 py-3 text-sm text-destructive">
+      <p role="alert" className="rounded-xl border border-dashed border-negative bg-negative-soft px-4 py-3 text-sm font-semibold text-destructive">
         {error}
       </p>
     );
@@ -73,7 +73,7 @@ export function ConfirmSubmitButton({
         event.currentTarget.form?.requestSubmit();
       }}
       onBlur={() => setArmed(false)}
-      className={cn(armed && "bg-destructive text-white hover:bg-destructive dark:text-background", className)}
+      className={cn(armed && "border-destructive bg-destructive text-white hover:bg-destructive dark:bg-destructive dark:text-background", className)}
       {...props}
     >
       {pending ? "Đang xử lý…" : armed ? confirmLabel : children}

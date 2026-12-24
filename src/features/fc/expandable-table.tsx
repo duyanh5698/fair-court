@@ -12,7 +12,7 @@ import { Button } from "@/components/ui/button";
  * The table never widens the page around it. On laptops the box is at most one screen tall, so a sticky
  * header row stays in view; phones use the full-screen view for that.
  */
-export function ExpandableTable({ title, heading, children }: { title: string; /** Section title shown on the same line as the button */ heading?: string; children: React.ReactNode }) {
+export function ExpandableTable({ title, heading, children }: { title: string; /** Section title shown on the same line as the button: words, or an icon and words */ heading?: React.ReactNode; children: React.ReactNode }) {
   const [open, setOpen] = useState(false);
   const expand = (
     <Button size="sm" variant="outline" onClick={() => setOpen(true)}>
@@ -27,11 +27,11 @@ export function ExpandableTable({ title, heading, children }: { title: string; /
 
       <RadixDialog.Root open={open} onOpenChange={setOpen}>
         <RadixDialog.Portal>
-          <RadixDialog.Overlay className="fixed inset-0 z-50 bg-[#14161A]/45 backdrop-blur-[3px]" />
+          <RadixDialog.Overlay className="fixed inset-0 z-50 bg-[#1F2A2E]/45 backdrop-blur-[3px]" />
           <RadixDialog.Content className="fixed inset-2 z-50 flex flex-col gap-4 overflow-hidden rounded-3xl bg-card p-4 shadow-float outline-none sm:inset-4 md:p-6">
             <div className="flex shrink-0 items-center justify-between gap-3">
-              <RadixDialog.Title className="fc-title text-xl sm:text-[1.375rem]">{title}</RadixDialog.Title>
-              <RadixDialog.Close className="inline-flex size-11 shrink-0 items-center justify-center rounded-xl text-muted-foreground transition-colors hover:bg-tile hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none" aria-label="Đóng">
+              <RadixDialog.Title className="fc-title text-xl">{title}</RadixDialog.Title>
+              <RadixDialog.Close className="inline-flex size-11 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-brand-soft hover:text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none" aria-label="Đóng">
                 <X className="size-5" aria-hidden />
               </RadixDialog.Close>
             </div>

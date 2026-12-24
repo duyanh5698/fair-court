@@ -1,16 +1,15 @@
-import { Bricolage_Grotesque } from "next/font/google";
+import { Noto_Sans } from "next/font/google";
 
 /**
- * The one typeface. Its width axis sets the voices (see fc-display, fc-title, fc-numeral in globals.css):
- * narrow and heavy for titles and amounts, full width for reading. Full Vietnamese marks, digits of one width.
+ * The one typeface, at its full width. Weight alone sets the voices (see fc-display, fc-title, fc-numeral in globals.css).
+ * Full Vietnamese marks, digits of one width.
  */
-export const bodyFont = Bricolage_Grotesque({
+export const bodyFont = Noto_Sans({
   subsets: ["latin", "vietnamese"],
-  axes: ["opsz", "wdth"],
   display: "swap",
   fallback: ["system-ui", "sans-serif"],
   variable: "--font-sans",
 });
 
 /** Class for a page title (h1). The line height leaves room for stacked Vietnamese marks. */
-export const pageTitle = "fc-display text-[1.75rem] leading-[1.18] wrap-anywhere text-balance sm:text-[2.25rem]";
+export const pageTitle = "fc-display text-[1.5rem] leading-[1.3] wrap-anywhere text-balance sm:text-[1.875rem]";

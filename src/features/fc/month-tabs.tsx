@@ -14,7 +14,7 @@ import { monthNav } from "./nav";
 const SLIDE: Transition = { type: "spring", stiffness: 350, damping: 35 };
 
 /**
- * The white key under the open tab. Every page of the month, and its loading screen, draws its own tab bar,
+ * The key under the open tab. Every page of the month, and its loading screen, draws its own tab bar,
  * so the pill's place is kept out here: the next bar goes on from where the last one was.
  */
 const pill = { x: motionValue(0), width: motionValue(0), href: null as string | null, left: 0, size: 0 };
@@ -70,9 +70,9 @@ export function MonthTabs() {
   }, [activeHref, reduceMotion]);
 
   return (
-    <nav aria-label="Các trang của tháng" className="-m-px overflow-x-auto rounded-xl p-px">
-      <ul ref={list} className="relative flex w-max min-w-max gap-1 rounded-xl bg-muted p-1">
-        <motion.li aria-hidden role="presentation" style={{ x: pill.x, width: pill.width }} className="absolute inset-y-1 left-0 rounded-lg bg-thumb shadow-thumb" />
+    <nav aria-label="Các trang của tháng" className="-m-2 max-w-[calc(100%+1rem)] overflow-x-auto p-2">
+      <ul ref={list} className="relative flex w-max min-w-max gap-1 rounded-full bg-card p-1 shadow-card">
+        <motion.li aria-hidden role="presentation" style={{ x: pill.x, width: pill.width }} className="absolute inset-y-1 left-0 rounded-full bg-primary" />
         {items.map(({ label, href }) => {
           const active = href === activeHref;
           return (
@@ -81,10 +81,10 @@ export function MonthTabs() {
                 href={href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "relative inline-flex min-h-10 items-center rounded-lg px-3.5 text-sm font-medium transition-colors duration-300 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset pointer-coarse:min-h-11 sm:px-4",
-                  active ? "text-foreground" : "text-muted-foreground hover:text-foreground",
+                  "relative inline-flex min-h-10 items-center rounded-full px-4 text-sm font-semibold transition-colors duration-300 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card focus-visible:outline-none pointer-coarse:min-h-11 sm:px-5",
+                  active ? "text-primary-foreground" : "text-foreground/75 hover:text-primary",
                   // Until the key has been measured
-                  active && !hydrated && "bg-thumb shadow-thumb",
+                  active && !hydrated && "bg-primary",
                 )}
               >
                 {label}

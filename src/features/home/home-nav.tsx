@@ -2,9 +2,10 @@
 
 import { useEffect, useState } from "react";
 import { Layers, House, type LucideIcon } from "lucide-react";
+import { motion } from "motion/react";
 
 import { Highlight, HighlightItem } from "@/components/animate-ui/primitives/effects/highlight";
-import { sideHighlight } from "@/lib/side";
+import { sideHighlight, sideLink, sideLinkIcon } from "@/lib/side";
 import { cn } from "@/lib/utils";
 
 const ITEMS: { id: string; label: string; icon: LucideIcon }[] = [
@@ -25,9 +26,12 @@ export function HomeNav({ sections }: { sections: string[] }) {
     function update() {
       frame = 0;
       let current = "top";
-      for (const id of ids) {
-        const el = document.getElementById(id);
-        if (el && el.getBoundingClientRect().top <= OFFSET) current = id;
+      // At the very top the page itself is what is being read, however near its first part starts
+      if (window.scrollY > 0) {
+        for (const id of ids) {
+          const el = document.getElementById(id);
+          if (el && el.getBoundingClientRect().top <= OFFSET) current = id;
+        }
       }
       setActive(current);
     }
@@ -56,9 +60,11 @@ export function HomeNav({ sections }: { sections: string[] }) {
   }
 
   return (
-    <nav aria-label="Trang chủ" className="mt-8 shrink-0">
+    <nav aria-label="Trang chủ" className="shrink-0">
+      {/* The panel stays put while the page scrolls, so the bar's place is counted from here, not from the page's top */}
+      <motion.div layout layoutRoot>
       <Highlight controlledItems value={active} click={false} className={sideHighlight}>
-        <ul className="space-y-0.5">
+        <ul className="space-y-1">
           {items.map(({ id, label, icon: Icon }) => {
             const current = active === id;
             return (
@@ -67,12 +73,11 @@ export function HomeNav({ sections }: { sections: string[] }) {
                   href={id === "top" ? "/" : `#${id}`}
                   onClick={(event) => go(event, id)}
                   aria-current={current ? "location" : undefined}
-                  className={cn(
-                    "flex min-h-11 items-center gap-3 rounded-xl px-3 transition-colors duration-300 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
-                    current ? "font-medium" : "text-muted-foreground hover:bg-foreground/5 hover:text-foreground",
-                  )}
+                  className={cn(sideLink, current ? "font-semibold text-accent-foreground" : "hover:text-primary")}
                 >
-                  <Icon className={cn("size-4.5 shrink-0", current && "text-primary")} aria-hidden />
+                  <span className={cn(sideLinkIcon, "transition-colors duration-300", current ? "text-solid-foreground" : "text-muted-foreground")}>
+                    <Icon aria-hidden />
+                  </span>
                   {label}
                 </a>
               </HighlightItem>
@@ -80,6 +85,7 @@ export function HomeNav({ sections }: { sections: string[] }) {
           })}
         </ul>
       </Highlight>
+      </motion.div>
     </nav>
   );
 }

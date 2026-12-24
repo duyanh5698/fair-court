@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Eye, Lock } from "lucide-react";
+import { ArrowRight, Eye, Lock } from "lucide-react";
 
 import { Notice } from "@/components/fc/notice";
 import { Button } from "@/components/ui/button";
@@ -11,8 +11,11 @@ export function HostNotice({ slug, what, closed }: { slug: string; what: string;
       icon={closed ? Lock : Eye}
       action={
         closed ? null : (
-          <Button asChild variant="secondary" size="sm">
-            <Link href={`/g/${slug}/host`}>Vào chế độ host</Link>
+          <Button asChild variant="outline" size="sm">
+            <Link href={`/g/${slug}/host`}>
+              Vào chế độ host
+              <ArrowRight aria-hidden />
+            </Link>
           </Button>
         )
       }

@@ -42,8 +42,8 @@ export function QrUploader({ title, memberId, kind, action, removeAction, hasIma
   }
 
   return (
-    <div className="grid grid-cols-1 gap-3 rounded-2xl bg-tile p-4">
-      <p className="font-medium">{title}</p>
+    <div className="grid grid-cols-1 gap-3 rounded-2xl border p-4">
+      <p className="font-bold">{title}</p>
       <p className="-mt-2 text-sm text-muted-foreground">{hasImage ? "Đã có ảnh QR. Tải ảnh mới để thay." : "Chưa có ảnh QR."}</p>
       <div className="flex min-w-0 flex-wrap items-center gap-3">
         <label className={buttonVariants({ variant: "outline", className: "relative cursor-pointer has-focus-visible:ring-2 has-focus-visible:ring-ring" })}>

@@ -2,13 +2,14 @@ import Link from "next/link";
 
 import { AccentPicker } from "@/components/accent-picker";
 import { Wordmark } from "@/components/brand-mark";
+import { HeaderTools } from "@/components/header-tools";
 import { ThemeToggle } from "@/components/theme-toggle";
-import { sideSetting } from "@/lib/side";
+import { sidePanel, sideRule } from "@/lib/side";
 
 type Props = {
   /** Under the name in the sidebar: where one can go from here */
   nav?: React.ReactNode;
-  /** The sidebar's last lines, after the colour and light settings (laptops) */
+  /** The sidebar's last lines, under its rule (laptops) */
   foot?: React.ReactNode;
   /** The same as icons, at the end of the top bar (phones) */
   bar?: React.ReactNode;
@@ -18,20 +19,22 @@ type Props = {
 /** The frame of the pages outside a group (all groups, admin, sign in): the group frame without a group. */
 export function SiteFrame({ nav, foot, bar, children }: Props) {
   return (
-    <div className="flex min-h-dvh flex-1">
-      <aside className="sticky top-0 hidden h-dvh w-66 shrink-0 flex-col overflow-y-auto px-4 py-6 lg:flex">
-        <Link href="/" className="self-start rounded-lg px-2 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
+    <div className="flex min-h-page flex-1">
+      <aside className={sidePanel}>
+        <Link href="/" className="mx-5 self-start rounded-lg focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
           <Wordmark />
         </Link>
-        {nav}
-        <div className="mt-auto space-y-0.5 pt-8">
-          <AccentPicker withLabel className={sideSetting} />
-          <ThemeToggle withLabel className={sideSetting} />
-          {foot}
-        </div>
+        <div className="mt-8">{nav}</div>
+        {foot ? (
+          <>
+            <hr className={sideRule} />
+            {foot}
+          </>
+        ) : null}
+        <p className="mt-auto px-6 pt-8 text-xs text-muted-foreground">© Fair Court</p>
       </aside>
 
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className="relative flex min-w-0 flex-1 flex-col">
         <header className="flex h-16 shrink-0 items-center justify-between gap-4 px-4 md:px-8 lg:hidden">
           <Link href="/" className="rounded-lg focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
             <Wordmark />
@@ -42,6 +45,7 @@ export function SiteFrame({ nav, foot, bar, children }: Props) {
             {bar}
           </div>
         </header>
+        <HeaderTools className="right-8" />
         {children}
       </div>
     </div>
@@ -50,7 +54,7 @@ export function SiteFrame({ nav, foot, bar, children }: Props) {
 
 /** An icon at the end of the phone top bar */
 export const barIcon =
-  "inline-flex size-11 items-center justify-center rounded-xl text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none";
+  "inline-flex size-11 items-center justify-center rounded-full text-muted-foreground transition-colors hover:text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none";
 
 /** Where a page of this frame puts its content */
-export const siteMain = "@container w-full max-w-[1240px] min-w-0 flex-1 px-4 pt-2 pb-10 md:px-8 md:pt-4 lg:px-6 lg:pt-9 lg:pb-16";
+export const siteMain = "@container w-full max-w-[1280px] min-w-0 flex-1 px-4 pt-2 pb-10 md:px-8 md:pt-4 lg:pt-7 lg:pb-16";

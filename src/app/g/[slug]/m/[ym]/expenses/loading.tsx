@@ -9,8 +9,7 @@ export default function Loading() {
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           {[0, 1, 2, 3, 4, 5].map((i) => (
             <div key={i} className="grid gap-2">
-              <Skeleton className="h-4 w-24" />
-              <Skeleton className="h-11" />
+              <Skeleton className="h-15 rounded-xl" />
             </div>
           ))}
         </div>

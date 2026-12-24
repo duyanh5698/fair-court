@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BellOff, BellRing, CircleCheck } from "lucide-react";
+import { ArrowRight, BellOff, BellRing, CircleCheck } from "lucide-react";
 
 import { DateField, FcForm, FormActions } from "@/components/fc/form";
 import { Notice } from "@/components/fc/notice";
@@ -45,13 +45,16 @@ export function PaymentNotice({ slug, sessionId, ym, due, today, state, canAsk, 
           <AskToPay slug={slug} sessionId={sessionId} ym={ym} due={due} today={today} />
         ) : asked ? (
           <Button asChild variant="outline" size="sm">
-            <Link href={amountsHref}>Xem số tiền</Link>
+            <Link href={amountsHref}>
+              Xem số tiền
+              <ArrowRight aria-hidden />
+            </Link>
           </Button>
         ) : null
       }
     >
       {asked && due ? (
-        <p>
+        <p className="font-semibold">
           Hạn {due === today ? "hôm nay" : dayLabel(due)}, còn {state.waiting} người chưa chuyển ({formatVND(state.amount)})
         </p>
       ) : null}

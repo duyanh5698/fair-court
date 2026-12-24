@@ -8,7 +8,7 @@ import { formatVND } from "@/lib/money";
 import type { HostTransfer } from "@/lib/session-money";
 import { cn } from "@/lib/utils";
 
-import { tickBox } from "./member-picker";
+import { tickBox, tickTile, tickTileOn } from "./member-picker";
 
 type Line = HostTransfer & { name: string };
 type Action = (state: ActionState, formData: FormData) => Promise<ActionState>;
@@ -39,9 +39,9 @@ export function TransferList({ hostName, transfers, ...row }: Props) {
         return (
           <section key={verb} className="grid grid-cols-1 gap-3">
             <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-              <h3 className="font-medium">{title}</h3>
+              <h3 className="flex items-center gap-2.5 font-bold before:h-4 before:w-1 before:rounded-full before:bg-solid">{title}</h3>
               <p className="text-sm text-muted-foreground" aria-live="polite">
-                <span className={cn("font-medium", left ? "text-foreground" : "text-positive")}>
+                <span className={cn("font-bold", left ? "text-foreground" : "text-positive")}>
                   {done}/{lines.length} đã {verb}
                 </span>
                 {left ? `, còn ${formatVND(left)}` : ""}
@@ -66,13 +66,13 @@ function TransferRow({ ym, transfer: t, verb, canMark, action }: Pick<Props, "ym
   const done = isDone(t);
   // The cost or the attendance changed after the mark
   const earlier = !done && t.paid ? `trước đó đã ${t.paid > 0 ? "chuyển" : "nhận"} ${formatVND(Math.abs(t.paid))}` : null;
-  const tile = cn("flex min-h-15 w-full items-center gap-3 rounded-xl py-2 pr-3.5 text-left", done ? "bg-brand-soft" : "bg-field", canMark ? "pl-3" : "pl-3.5");
+  const tile = cn(tickTile, "flex min-h-15 w-full items-center gap-3 py-2 pr-3.5 text-left", done && tickTileOn, canMark ? "pl-3" : "pl-3.5");
   const text = (
     // The amount goes under the name: names must stay readable when two tiles share a row
     <span className="min-w-0 flex-1">
       <span className="line-clamp-2 wrap-anywhere">{t.name}</span>
       <span className="flex flex-wrap gap-x-2 text-sm text-muted-foreground">
-        <span className="font-medium text-foreground tabular">{formatVND(Math.abs(done ? t.paid : t.need - t.paid))}</span>
+        <span className="font-bold text-foreground tabular">{formatVND(Math.abs(done ? t.paid : t.need - t.paid))}</span>
         {/* On a button the pressed state already says it */}
         <span aria-hidden={canMark && !earlier}>{earlier ?? `${done ? "đã" : "chưa"} ${verb}`}</span>
       </span>
@@ -93,13 +93,13 @@ function TransferRow({ ym, transfer: t, verb, canMark, action }: Pick<Props, "ym
         // Not `disabled`: that would drop the keyboard focus on every mark
         aria-disabled={pending}
         onClick={(event) => pending && event.preventDefault()}
-        className={cn(tile, "transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none", !done && "hover:bg-[color-mix(in_oklab,var(--field),var(--foreground)_4%)]")}
+        className={cn(tile, "transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none", !done && "hover:border-foreground/45")}
       >
         <span
           aria-hidden
-          className={cn(tickBox, pending ? "text-muted-foreground" : done ? "bg-primary text-primary-foreground" : "bg-card ring-1 ring-foreground/50 ring-inset dark:bg-transparent")}
+          className={cn(tickBox, pending ? "text-muted-foreground" : done ? "bg-solid text-solid-foreground" : "bg-field ring-1 ring-foreground/45 ring-inset")}
         >
-          {pending ? <LoaderCircle className="size-5 animate-spin" /> : done ? <Check className="size-4" strokeWidth={3} /> : null}
+          {pending ? <LoaderCircle className="size-5 animate-spin" /> : done ? <Check className="size-3.5" strokeWidth={3.5} /> : null}
         </span>
         {text}
       </button>

@@ -1,6 +1,8 @@
 import { desc, eq } from "drizzle-orm";
+import { History } from "lucide-react";
 
 import { getDb, schema } from "@/db";
+import { Status } from "@/components/fc/badge";
 import { Card, SectionTitle } from "@/components/fc/card";
 import { Row, RowList } from "@/components/fc/row-list";
 import { PageHeader } from "@/components/page-header";
@@ -24,18 +26,21 @@ export default async function LogPage({ params }: { params: Promise<{ slug: stri
     <div className="grid grid-cols-1 gap-6">
       <PageHeader title="Nhật ký" />
       <Card>
-        <SectionTitle>200 thao tác gần nhất</SectionTitle>
+        <SectionTitle icon={History}>200 thao tác gần nhất</SectionTitle>
         {rows.length === 0 ? (
           <p className="text-muted-foreground">Chưa có thao tác nào.</p>
         ) : (
           <RowList>
             {rows.map((r) => (
-              <Row key={r.id} className="min-h-0 flex-col items-start gap-x-6 gap-y-0.5 py-3 sm:flex-row sm:items-baseline sm:justify-between">
+              <Row key={r.id} className="min-h-0 flex-col items-start gap-1.5 py-3.5">
+                <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                  <Status tone="brand" className="max-w-full wrap-anywhere">{r.actorName}</Status>
+                  <span className="text-sm text-muted-foreground">{dateTimeLabel(r.createdAt)}</span>
+                </span>
                 <span className="min-w-0 wrap-anywhere">
-                  <span className="font-medium">{r.actorName}</span> {logActionLabel(r.action)}
+                  <span className="inline-block font-semibold first-letter:uppercase">{logActionLabel(r.action)}</span>
                   {r.detail ? <span className="text-muted-foreground">: {logDetail(r.action, r.detail)}</span> : null}
                 </span>
-                <span className="shrink-0 text-sm text-muted-foreground">{dateTimeLabel(r.createdAt)}</span>
               </Row>
             ))}
           </RowList>

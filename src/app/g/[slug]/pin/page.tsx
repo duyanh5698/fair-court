@@ -1,10 +1,9 @@
-import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { ChevronLeft } from "lucide-react";
 
 import { CourtMat } from "@/components/court-lines";
 import { FcForm, PinField } from "@/components/fc/form";
 import { SubmitButton } from "@/components/form-parts";
+import { BackLink } from "@/components/page-header";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { pageTitle } from "@/lib/fonts";
 import { cn } from "@/lib/utils";
@@ -22,16 +21,10 @@ export default async function PinPage({ params }: { params: Promise<{ slug: stri
   const viewer = await getViewer(group);
   if (viewer.groupPass) redirect(`/g/${slug}`);
   return (
-    <div className="flex min-h-dvh flex-col px-4 pb-8 md:px-8">
-      <header className="flex h-16 shrink-0 items-center justify-between">
-        <Link
-          href="/"
-          className="-ml-1.5 inline-flex min-h-11 items-center gap-0.5 rounded-lg pr-2.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-        >
-          <ChevronLeft className="size-5" aria-hidden />
-          Tất cả nhóm
-        </Link>
-        <ThemeToggle className="-mr-2" />
+    <div className="flex min-h-page flex-col px-4 pb-8 md:px-8">
+      <header className="flex h-18 shrink-0 items-center justify-between">
+        <BackLink href="/">Tất cả nhóm</BackLink>
+        <ThemeToggle round className="size-11" />
       </header>
 
       <main className="@container flex flex-1 flex-col">

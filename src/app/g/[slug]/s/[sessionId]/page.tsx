@@ -1,13 +1,16 @@
 import Link from "next/link";
-import { Pencil } from "lucide-react";
+import { ArrowLeftRight, CalendarDays, Info, Pencil, QrCode, ReceiptText, Undo2, Users } from "lucide-react";
 import { notFound } from "next/navigation";
 
-import { Bill, BillRow } from "@/components/fc/bill";
-import { Card, SectionTitle } from "@/components/fc/card";
+import { Badge, KindTag, Status } from "@/components/fc/badge";
+import { Banner } from "@/components/fc/banner";
+import { InfoRow, InfoTable } from "@/components/fc/bill";
+import { Card, SectionTitle, SubTitle } from "@/components/fc/card";
 import { FcForm, FormActions, SelectField, TextField, TimeFields } from "@/components/fc/form";
 import { HostNotice } from "@/components/fc/host-notice";
 import { PopupDialog } from "@/components/fc/popup-dialog";
-import { PageHeader } from "@/components/page-header";
+import { headerRoom } from "@/components/header-tools";
+import { BackLink } from "@/components/page-header";
 import { AttendanceForm } from "@/features/fc/attendance-form";
 import { AddExpenseDialog } from "@/features/fc/add-expense-dialog";
 import { PaymentNotice } from "@/features/fc/payment-notice";
@@ -25,6 +28,7 @@ import { paymentState, sessionMoney } from "@/lib/session-money";
 import { sessionStamp } from "@/lib/session-stamp";
 import { canWriteMonth } from "@/lib/rules";
 import { monthTitle, ymLabel, type SplitMode } from "@/lib/form";
+import { cn } from "@/lib/utils";
 import { deleteSession, markTransfer, saveAttendance, updateSession } from "@/server/actions/money";
 import { findMonthById, findSession, loadGroupQrScope } from "@/server/data";
 import { loadMonthPage } from "@/server/month-page";
@@ -109,21 +113,37 @@ export default async function SessionDetail({ params }: { params: Promise<{ slug
     </PopupDialog>
   ) : null;
 
+  const splitText =
+    s.splitMode === "gender"
+      ? `Nam ${formatVND(s.maleFee)}, nữ ${formatVND(s.femaleFee)}`
+      : s.splitMode === "total"
+        ? "Chia đều tổng chi của buổi (tiền sân + các khoản chi của buổi), chia cho người có mặt"
+        : `Chia đều, mỗi người ${formatVND(s.maleFee)}`;
+
   return (
     <div className="grid grid-cols-1 gap-6">
-      <PageHeader
-        backHref={`/g/${slug}/m/${ym}/sessions`}
-        backLabel={`Các buổi ${monthTitle(ctx.month.year, ctx.month.month).toLowerCase()}`}
-        title={
-          <>
-            {weekdayDate(s.playDate)}
-            {s.timeLabel ? <>, <span className="inline-block">{s.timeLabel}</span></> : null}
-            {s.courtName ? <span className="ml-3 font-normal text-muted-foreground">{s.courtName}</span> : null}
-          </>
-        }
-        description={`${STATUS_LABEL[s.status]}, host ${host?.name ?? "chưa có"}, giá sân ${formatVND(s.courtFee)}`}
-        actions={editSession}
-      />
+      <header className="grid grid-cols-1 gap-2">
+        <p className={cn("flex items-center", headerRoom)}>
+          <BackLink href={`/g/${slug}/m/${ym}/sessions`}>Các buổi {monthTitle(ctx.month.year, ctx.month.month).toLowerCase()}</BackLink>
+        </p>
+        <Banner
+          icon={CalendarDays}
+          eyebrow={
+            <>
+              {monthTitle(ctx.month.year, ctx.month.month)}
+              <Status tone={s.status === "played" ? "positive" : s.status === "cancelled" ? "neutral" : "brand"}>{STATUS_LABEL[s.status]}</Status>
+            </>
+          }
+          title={
+            <>
+              {weekdayDate(s.playDate)}
+              {s.timeLabel ? <>, <span className="inline-block">{s.timeLabel}</span></> : null}
+            </>
+          }
+          sub={s.courtName}
+          action={editSession}
+        />
+      </header>
 
       {/* Before the host asks, there is only something to say while people owe money and the month is open */}
       {host && (s.paymentDue ? payment.kind !== "none" : payment.waiting && ctx.month.status === "open") ? (
@@ -135,13 +155,13 @@ export default async function SessionDetail({ params }: { params: Promise<{ slug
       <div className="grid grid-cols-1 gap-6 @4xl:grid-cols-[1.6fr_1fr]">
         <div className="grid min-w-0 grid-cols-1 content-start gap-6">
           <Card>
-            <SectionTitle>Ai có mặt</SectionTitle>
+            <SectionTitle icon={Users}>Ai có mặt</SectionTitle>
             {canWrite ? (
               <AttendanceForm key={[...attendeeIds].sort().join()} ym={ym} action={saveAttendance.bind(null, slug, sessionId)} members={rollCall} attendeeIds={s.attendeeIds} />
             ) : attended.length ? (
               <ul className="flex flex-wrap gap-2">
                 {attended.map((m) => (
-                  <li key={m.id} className="max-w-full rounded-lg bg-tile px-3 py-1.5 text-sm wrap-anywhere">
+                  <li key={m.id} className="max-w-full rounded-full border border-input bg-card px-3.5 py-1.5 text-sm wrap-anywhere">
                     {m.name} <span className="ml-1 text-muted-foreground">{GENDER_LABEL[m.gender]}</span>
                   </li>
                 ))}
@@ -152,75 +172,67 @@ export default async function SessionDetail({ params }: { params: Promise<{ slug
           </Card>
 
           <Card>
-            <SectionTitle>Tiền của buổi này</SectionTitle>
-            <p className="mb-5 text-sm">
-              <span className="text-muted-foreground">Cách chia: </span>
-              {s.splitMode === "gender"
-                ? `nam ${formatVND(s.maleFee)}, nữ ${formatVND(s.femaleFee)}`
-                : s.splitMode === "total"
-                  ? "chia đều tổng chi của buổi (tiền sân + các khoản chi của buổi), chia cho người có mặt"
-                  : `chia đều, mỗi người ${formatVND(s.maleFee)}`}
-            </p>
+            <SectionTitle icon={ReceiptText}>Tiền của buổi này</SectionTitle>
 
-            <div className="mb-3 flex items-center justify-between gap-3">
-              <h3 className="font-medium">Chi phí của buổi (ai đã ứng)</h3>
-              {/* A cancelled session takes no expenses */}
-              {canWrite && ctx.month.status === "open" && s.status !== "cancelled" ? (
-                <AddExpenseDialog slug={slug} ym={ym} members={members.filter((m) => m.active)} session={{ id: sessionId, playDate: s.playDate }} />
-              ) : null}
-            </div>
-            <Bill className="mb-7 gap-3.5">
-              <BillRow label="Tiền sân" note={`đã ứng: ${host ? host.name : "chưa có host"}`}>
-                {formatVND(s.courtFee)}
-              </BillRow>
+            <SubTitle
+              aside={
+                // A cancelled session takes no expenses
+                canWrite && ctx.month.status === "open" && s.status !== "cancelled" ? (
+                  <AddExpenseDialog slug={slug} ym={ym} members={members.filter((m) => m.active)} session={{ id: sessionId, playDate: s.playDate }} />
+                ) : null
+              }
+            >
+              Chi phí của buổi (ai đã ứng)
+            </SubTitle>
+            <ul className="mb-7 grid grid-cols-1 divide-y divide-dashed divide-input">
+              <CostLine kind="san" title="Tiền sân" payer={host ? host.name : "chưa có host"} amount={s.courtFee} />
               {sessionExpenses.map((e) => (
-                <BillRow
+                <CostLine
                   key={e.id}
-                  className="relative"
-                  label={
-                    <Link href={`/g/${slug}/m/${ym}/expenses/${e.id}`} className="group outline-none after:absolute after:-inset-x-2 after:-inset-y-1.5 after:rounded-lg focus-visible:after:ring-2 focus-visible:after:ring-ring">
-                      <span className="underline decoration-foreground/25 underline-offset-4 transition-colors group-hover:decoration-foreground">{e.title}</span>
-                    </Link>
-                  }
-                  note={`${CATEGORY_LABEL[e.category]}, đã ứng: ${nameOf(e.payerMemberId) || "chưa rõ"}`}
-                >
-                  {formatVND(e.amount)}
-                </BillRow>
+                  kind={e.category}
+                  href={`/g/${slug}/m/${ym}/expenses/${e.id}`}
+                  title={e.title}
+                  payer={nameOf(e.payerMemberId) || "chưa rõ"}
+                  amount={e.amount}
+                />
               ))}
-            </Bill>
+            </ul>
 
-            <h3 className="mb-2 font-medium">Mỗi người</h3>
+            <SubTitle>Mỗi người</SubTitle>
             {day && day.attendeeCount ? (
-              <>
-                <div tabIndex={0} role="region" aria-label="Tiền của từng người" className="overflow-auto overscroll-x-contain rounded-xl focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none lg:max-h-[calc(100dvh-4rem)]">
-                  <table className="w-full text-sm sm:min-w-[420px]">
-                    <thead className="text-left text-xs text-muted-foreground [&_th]:sticky [&_th]:top-0 [&_th]:z-10 [&_th]:border-b [&_th]:bg-card [&_th]:font-medium">
-                      <tr>
-                        <th className="px-2.5 py-2.5 sm:px-4">Người</th>
-                        <th className="px-1.5 py-2.5 text-right sm:px-3">Phải đóng</th>
-                        <th className="px-1.5 py-2.5 text-right sm:px-3">Đã ứng</th>
-                        <th className="px-2.5 py-2.5 text-right sm:px-4">Chênh lệch</th>
+              <div tabIndex={0} role="region" aria-label="Tiền của từng người" className="overflow-auto overscroll-x-contain rounded-xl border focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none lg:max-h-[calc(100dvh-4rem)]">
+                <table className="w-full text-sm sm:min-w-[420px]">
+                  <thead className="text-left text-xs text-muted-foreground [&_th]:sticky [&_th]:top-0 [&_th]:z-10 [&_th]:border-b [&_th]:bg-tile [&_th]:font-semibold">
+                    <tr>
+                      <th className="px-2.5 py-2.5 sm:px-4">Người</th>
+                      <th className="px-1.5 py-2.5 text-right sm:px-3">Phải đóng</th>
+                      <th className="px-1.5 py-2.5 text-right sm:px-3">Đã ứng</th>
+                      <th className="px-2.5 py-2.5 text-right sm:px-4">Chênh lệch</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y">
+                    {spendRows.map((r) => (
+                      <tr key={r.id} className="transition-colors hover:bg-brand-soft/50">
+                        <td className="px-2.5 py-3 font-semibold sm:px-4">
+                          <span className="flex min-w-20 flex-wrap items-center gap-x-2 gap-y-1 wrap-anywhere">
+                            {nameOf(r.id)}
+                            {r.id === s.hostMemberId ? <Badge tone="brand">Host</Badge> : null}
+                          </span>
+                        </td>
+                        <td className="px-1.5 py-3 text-right whitespace-nowrap sm:px-3">{r.owed ? formatVND(r.owed) : "—"}</td>
+                        <td className="px-1.5 py-3 text-right whitespace-nowrap sm:px-3">{r.spent ? formatVND(r.spent) : "—"}</td>
+                        <td className="px-2.5 py-3 text-right font-semibold sm:px-4"><MoneyAmount amount={r.diff} signed /></td>
                       </tr>
-                    </thead>
-                    <tbody className="divide-y">
-                      {spendRows.map((r) => (
-                        <tr key={r.id} className="transition-colors hover:bg-tile">
-                          <td className="px-2.5 sm:px-4 py-3 font-medium"><span className="block min-w-20 wrap-anywhere">{nameOf(r.id)}{r.id === s.hostMemberId ? " (host)" : ""}</span></td>
-                          <td className="px-1.5 sm:px-3 py-3 text-right whitespace-nowrap">{r.owed ? formatVND(r.owed) : "—"}</td>
-                          <td className="px-1.5 sm:px-3 py-3 text-right whitespace-nowrap">{r.spent ? formatVND(r.spent) : "—"}</td>
-                          <td className="px-2.5 sm:px-4 py-3 text-right"><MoneyAmount amount={r.diff} signed /></td>
-                        </tr>
-                      ))}
-                      <tr className="bg-tile font-medium">
-                        <td className="px-2.5 sm:px-4 py-3">Cả buổi</td>
-                        <td className="px-1.5 sm:px-3 py-3 text-right whitespace-nowrap">{formatVND(totalOwed)}</td>
-                        <td className="px-1.5 sm:px-3 py-3 text-right whitespace-nowrap">{formatVND(totalSpent)}</td>
-                        <td className="px-2.5 sm:px-4 py-3" />
-                      </tr>
-                    </tbody>
-                  </table>
-                </div>
-              </>
+                    ))}
+                    <tr className="bg-brand-soft font-bold">
+                      <td className="px-2.5 py-3 sm:px-4">Cả buổi</td>
+                      <td className="px-1.5 py-3 text-right whitespace-nowrap sm:px-3">{formatVND(totalOwed)}</td>
+                      <td className="px-1.5 py-3 text-right whitespace-nowrap sm:px-3">{formatVND(totalSpent)}</td>
+                      <td className="px-2.5 py-3 sm:px-4" />
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
             ) : (
               <p className="text-sm text-muted-foreground">Chưa có ai điểm danh nên chưa tính tiền từng người.</p>
             )}
@@ -228,7 +240,7 @@ export default async function SessionDetail({ params }: { params: Promise<{ slug
 
           {transfers.length ? (
             <Card id="chuyen-tien" className="scroll-mt-20 lg:scroll-mt-6">
-              <SectionTitle>Chuyển tiền</SectionTitle>
+              <SectionTitle icon={ArrowLeftRight}>Chuyển tiền</SectionTitle>
               {host ? (
                 <TransferList ym={ym} hostName={host.name} transfers={transfers} canMark={canWrite} action={markTransfer.bind(null, slug, sessionId)} />
               ) : (
@@ -236,13 +248,25 @@ export default async function SessionDetail({ params }: { params: Promise<{ slug
               )}
             </Card>
           ) : null}
-
         </div>
 
         <div className="grid min-w-0 grid-cols-1 content-start gap-6">
           <Card>
-            <SectionTitle>Host buổi</SectionTitle>
-            <p className="font-medium">{host?.name ?? "Chưa có host"}</p>
+            <SectionTitle icon={Info}>Thông tin buổi</SectionTitle>
+            <InfoTable>
+              <InfoRow label="Trạng thái">{STATUS_LABEL[s.status]}</InfoRow>
+              <InfoRow label="Host">{host?.name ?? "Chưa có host"}</InfoRow>
+              <InfoRow label="Giá sân">{formatVND(s.courtFee)}</InfoRow>
+              <InfoRow label="Có mặt">{s.attendeeIds.length} người</InfoRow>
+              <InfoRow label="Cách chia">
+                <span className="font-normal">{splitText}</span>
+              </InfoRow>
+            </InfoTable>
+          </Card>
+
+          <Card>
+            <SectionTitle icon={QrCode}>Host buổi</SectionTitle>
+            <p className="font-bold">{host?.name ?? "Chưa có host"}</p>
             {host && (hostQr?.hasImage || (host.bankCode && host.bankAccount)) ? (
               <p className="mt-1 text-sm text-muted-foreground">Mọi người chuyển phí buổi cho host theo QR dưới đây.</p>
             ) : null}
@@ -258,7 +282,7 @@ export default async function SessionDetail({ params }: { params: Promise<{ slug
               host ? (
                 <p className="mt-3 text-sm text-muted-foreground">
                   Host chưa có QR hoặc tài khoản. Vào{" "}
-                  <Link href={`/g/${slug}/members`} className="rounded-sm font-medium text-primary underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
+                  <Link href={`/g/${slug}/members`} className="rounded-sm font-semibold text-primary underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
                     Thành viên
                   </Link>{" "}
                   → Sửa để thêm STK.
@@ -269,7 +293,7 @@ export default async function SessionDetail({ params }: { params: Promise<{ slug
 
           {canSeePayerQr && payerIds.length ? (
             <Card>
-              <SectionTitle>Hoàn tiền cho người đã ứng</SectionTitle>
+              <SectionTitle icon={Undo2}>Hoàn tiền cho người đã ứng</SectionTitle>
               <div className="grid grid-cols-1 gap-3">
                 {payerIds.map((id) => {
                   const m = ctx.memberById.get(id);
@@ -288,5 +312,25 @@ export default async function SessionDetail({ params }: { params: Promise<{ slug
         </div>
       </div>
     </div>
+  );
+}
+
+/** One cost of the session: what kind, what for and who paid, how much. With `href` its name opens the expense. */
+function CostLine({ kind, title, payer, amount, href }: { kind: string; title: string; payer: string; amount: number; href?: string }) {
+  return (
+    <li className="relative flex items-center gap-3 py-3 first:pt-0 last:pb-0">
+      <KindTag kind={kind}>{CATEGORY_LABEL[kind] ?? CATEGORY_LABEL.khac}</KindTag>
+      <div className="min-w-0 flex-1">
+        {href ? (
+          <Link href={href} className="group outline-none after:absolute after:-inset-x-2 after:inset-y-0 after:rounded-lg focus-visible:after:ring-2 focus-visible:after:ring-ring">
+            <span className="font-semibold wrap-anywhere underline decoration-foreground/25 underline-offset-4 transition-colors group-hover:text-primary group-hover:decoration-primary">{title}</span>
+          </Link>
+        ) : (
+          <p className="font-semibold wrap-anywhere">{title}</p>
+        )}
+        <p className="text-sm text-muted-foreground wrap-anywhere">đã ứng: {payer}</p>
+      </div>
+      <p className="font-bold whitespace-nowrap tabular">{formatVND(amount)}</p>
+    </li>
   );
 }

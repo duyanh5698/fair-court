@@ -1,8 +1,8 @@
 import Link from "next/link";
-import { Plus, ShieldCheck } from "lucide-react";
+import { Layers, Plus, ShieldCheck } from "lucide-react";
 
-import { CourtMat } from "@/components/court-lines";
-import { Card } from "@/components/fc/card";
+import { Card, SectionTitle } from "@/components/fc/card";
+import { PageHeader } from "@/components/page-header";
 import { SiteFrame, barIcon, siteMain } from "@/components/site-frame";
 import { HomeNav } from "@/features/home/home-nav";
 import { GroupCard } from "@/features/home/group-card";
@@ -28,8 +28,8 @@ export default async function HomePage() {
         <>
           <HomeNav sections={["groups"]} />
           {admin ? (
-            <Link href="/admin" className={`${sideItem} mt-0.5`}>
-              <Plus className="size-4.5 shrink-0" aria-hidden />
+            <Link href="/admin" className={`${sideItem} mt-1`}>
+              <Plus aria-hidden />
               Tạo nhóm mới
             </Link>
           ) : null}
@@ -37,7 +37,7 @@ export default async function HomePage() {
       }
       foot={
         <Link href={adminHref} className={sideItem}>
-          <ShieldCheck className="size-4.5 shrink-0" aria-hidden />
+          <ShieldCheck aria-hidden />
           {adminLabel}
         </Link>
       }
@@ -47,11 +47,8 @@ export default async function HomePage() {
         </Link>
       }
     >
-      <main className={`${siteMain} space-y-8`}>
-        <CourtMat className="rounded-3xl px-6 pt-24 pb-7 sm:px-10 sm:pt-28 sm:pb-10" lines="left-auto right-[-18%] w-[118%] translate-x-0 [mask-image:linear-gradient(to_bottom,#000_20%,transparent_62%)] @2xl:right-[-6%] @2xl:w-[64%] @2xl:[mask-image:linear-gradient(to_right,transparent,#000_38%)]">
-          <h1 className="fc-display max-w-[17ch] text-[2rem] leading-[1.12] text-balance sm:text-[2.75rem]">Chia tiền chơi chung, rõ ràng từng buổi</h1>
-          <p className="mt-3 max-w-md">Chọn nhóm của bạn để xem các buổi chơi, tiền từng buổi và chi phí chung.</p>
-        </CourtMat>
+      <main className={`${siteMain} space-y-7`}>
+        <PageHeader title="Chia tiền chơi chung, rõ ràng từng buổi" description="Chọn nhóm của bạn để xem các buổi chơi, tiền từng buổi và chi phí chung." />
 
         {groups.length === 0 ? (
           <Card>
@@ -59,21 +56,16 @@ export default async function HomePage() {
           </Card>
         ) : (
           <section id="groups" aria-labelledby="groups-heading" className="scroll-mt-6">
-            <div className="mb-4 flex items-baseline gap-3">
-              <h2 id="groups-heading" className="fc-title text-lg">
-                Các nhóm
-              </h2>
-              <p className="text-sm text-muted-foreground">{groups.length} nhóm</p>
-            </div>
-            <Card className="overflow-hidden p-0 sm:p-0">
-              <ul className="grid grid-cols-1 divide-y">
-                {list.map((summary) => (
-                  <li key={summary.group.id}>
-                    <GroupCard summary={summary} />
-                  </li>
-                ))}
-              </ul>
-            </Card>
+            <SectionTitle icon={Layers} aside={<p className="text-sm text-muted-foreground">{groups.length} nhóm</p>}>
+              <span id="groups-heading">Các nhóm</span>
+            </SectionTitle>
+            <ul className="grid grid-cols-1 gap-4 @2xl:grid-cols-2 @5xl:grid-cols-3">
+              {list.map((summary) => (
+                <li key={summary.group.id}>
+                  <GroupCard summary={summary} />
+                </li>
+              ))}
+            </ul>
           </section>
         )}
 

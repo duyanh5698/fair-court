@@ -65,7 +65,7 @@ export function FcForm({ id, action, className, children, submitLabel = "Lưu", 
         className={cn("grid grid-cols-1 gap-3", className)}
       >
         {state?.error ? (
-          <p role="alert" className="rounded-xl bg-negative-soft px-4 py-3 text-sm text-destructive">
+          <p role="alert" className="rounded-xl border border-dashed border-negative bg-negative-soft px-4 py-3 text-sm font-semibold text-destructive">
             {state.error}
           </p>
         ) : null}
@@ -113,7 +113,7 @@ export function Field({ id, name, label, hint, children }: { id?: string; name: 
     <div className="grid grid-cols-1 content-start gap-1.5">
       <div className="relative">
         {/* Taps fall through to the control, which fills the whole tile */}
-        <label htmlFor={controlId} className="pointer-events-none absolute inset-x-3.5 top-2.5 z-10 truncate text-xs font-medium text-muted-foreground">
+        <label htmlFor={controlId} className="pointer-events-none absolute inset-x-3.5 top-2.5 z-10 truncate text-xs font-semibold text-muted-foreground">
           {label}
         </label>
         {children}
@@ -191,7 +191,7 @@ export function FixedField({ name, value }: { name: string; value: string }) {
     <>
       <input type="hidden" name={name} value={value} />
       {error ? (
-        <p role="alert" tabIndex={-1} data-invalid="true" className="rounded-xl bg-negative-soft px-4 py-3 text-sm text-destructive outline-none">
+        <p role="alert" tabIndex={-1} data-invalid="true" className="rounded-xl border border-dashed border-negative bg-negative-soft px-4 py-3 text-sm font-semibold text-destructive outline-none">
           {error}
         </p>
       ) : null}
@@ -212,7 +212,7 @@ export function PinField({ name, label }: { name: string; label: string }) {
   }
   return (
     <div ref={box} className="grid min-w-0 grid-cols-1 gap-2">
-      <p aria-hidden className="text-sm font-medium">{label}</p>
+      <p aria-hidden className="text-sm font-bold">{label}</p>
       <PinCodeInput
         key={round}
         name={name}

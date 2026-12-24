@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { ChevronLeft, LogOut, Plus, Settings } from "lucide-react";
+import { ArrowRight, ChevronLeft, Layers, LogOut, Plus, Settings } from "lucide-react";
 
-import { Card } from "@/components/fc/card";
+import { Status } from "@/components/fc/badge";
+import { Card, SectionTitle } from "@/components/fc/card";
 import { FcForm, TextField } from "@/components/fc/form";
 import { PopupDialog } from "@/components/fc/popup-dialog";
 import { PageHeader } from "@/components/page-header";
@@ -62,15 +63,15 @@ export default async function AdminHome() {
   return (
     <SiteFrame
       nav={
-        <Link href="/" className={`${sideItem} mt-8`}>
-          <ChevronLeft className="size-4.5 shrink-0" aria-hidden />
+        <Link href="/" className={sideItem}>
+          <ChevronLeft aria-hidden />
           Trang chủ
         </Link>
       }
       foot={
         <form action={logoutAdmin}>
           <button type="submit" className={sideItem}>
-            <LogOut className="size-4.5 shrink-0" aria-hidden />
+            <LogOut aria-hidden />
             Đăng xuất admin
           </button>
         </form>
@@ -83,8 +84,8 @@ export default async function AdminHome() {
         </form>
       }
     >
-      <main className={`${siteMain} space-y-8`}>
-        <PageHeader title="Quản trị" description="Tạo nhóm, khoá tháng và đổi mã của mọi nhóm." actions={createGroupDialog} />
+      <main className={`${siteMain} space-y-7`}>
+        <PageHeader title="Quản trị" tag={<Status tone="brand">Admin</Status>} description="Tạo nhóm, khoá tháng và đổi mã của mọi nhóm." actions={createGroupDialog} />
 
         {groups.length === 0 ? (
           <Card>
@@ -92,43 +93,41 @@ export default async function AdminHome() {
           </Card>
         ) : (
           <section aria-labelledby="groups-heading">
-            <div className="mb-4 flex items-baseline gap-3">
-              <h2 id="groups-heading" className="fc-title text-lg">
-                Các nhóm
-              </h2>
-              <p className="text-sm text-muted-foreground">{groups.length} nhóm</p>
-            </div>
-            <Card className="overflow-hidden p-0 sm:p-0">
-              <ul className="grid grid-cols-1 divide-y">
-                {rows.map(({ summary, members, months }) => (
-                  <li key={summary.group.id}>
-                    <GroupCard
-                      summary={summary}
-                      actions={
-                        <>
-                          <PopupDialog
-                            title={summary.group.name}
-                            description="Các tháng, khoá tháng, giá sân mặc định và mã của nhóm."
-                            className="sm:w-[min(94vw,760px)]"
-                            trigger={
-                              <Button variant="outline" size="sm">
-                                <Settings aria-hidden />
-                                Quản lý
-                              </Button>
-                            }
-                          >
-                            <GroupManage bare slug={summary.group.slug} members={members} months={months} />
-                          </PopupDialog>
-                          <Button asChild variant="secondary" size="sm">
-                            <Link href={`/g/${summary.group.slug}`}>Mở nhóm</Link>
-                          </Button>
-                        </>
-                      }
-                    />
-                  </li>
-                ))}
-              </ul>
-            </Card>
+            <SectionTitle icon={Layers} aside={<p className="text-sm text-muted-foreground">{groups.length} nhóm</p>}>
+              <span id="groups-heading">Các nhóm</span>
+            </SectionTitle>
+            <ul className="grid grid-cols-1 gap-4 @2xl:grid-cols-2 @5xl:grid-cols-3">
+              {rows.map(({ summary, members, months }) => (
+                <li key={summary.group.id}>
+                  <GroupCard
+                    summary={summary}
+                    actions={
+                      <>
+                        <PopupDialog
+                          title={summary.group.name}
+                          description="Các tháng, khoá tháng, giá sân mặc định và mã của nhóm."
+                          className="sm:w-[min(94vw,760px)]"
+                          trigger={
+                            <Button variant="outline" size="sm">
+                              <Settings aria-hidden />
+                              Quản lý
+                            </Button>
+                          }
+                        >
+                          <GroupManage bare slug={summary.group.slug} members={members} months={months} />
+                        </PopupDialog>
+                        <Button asChild size="sm">
+                          <Link href={`/g/${summary.group.slug}`}>
+                            Mở nhóm
+                            <ArrowRight aria-hidden />
+                          </Link>
+                        </Button>
+                      </>
+                    }
+                  />
+                </li>
+              ))}
+            </ul>
           </section>
         )}
 

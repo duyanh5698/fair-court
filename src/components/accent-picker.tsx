@@ -5,6 +5,7 @@ import { Check, Palette } from "lucide-react";
 
 import { Popover, PopoverContent, PopoverDescription, PopoverHeader, PopoverTitle, PopoverTrigger } from "@/components/ui/popover";
 import { ACCENT_STORAGE_KEY, ACCENTS, isAccentId, type AccentId } from "@/lib/accents";
+import { roundKey } from "@/lib/side";
 import { cn } from "@/lib/utils";
 
 const listeners = new Set<() => void>();
@@ -51,7 +52,7 @@ function setDeviceAccent(accent: AccentId | null) {
  * The interface colour, chosen per device. The choice is applied before
  * paint by the script in the root layout; this only changes and shows it.
  */
-export function AccentPicker({ withLabel = false, className }: { withLabel?: boolean; className?: string }) {
+export function AccentPicker({ withLabel = false, round = false, className }: { withLabel?: boolean; /** A round white key, as in a frame's header */ round?: boolean; className?: string }) {
   const current = useSyncExternalStore(subscribe, readDeviceAccent, () => null);
   const name = useId();
 
@@ -60,20 +61,22 @@ export function AccentPicker({ withLabel = false, className }: { withLabel?: boo
       <PopoverTrigger
         aria-label={withLabel ? undefined : "Đổi màu giao diện"}
         className={cn(
-          "inline-flex min-h-11 items-center justify-center gap-3 rounded-xl text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
-          withLabel ? "w-full justify-start px-3 text-left text-sm hover:bg-foreground/5" : "size-11",
+          round
+            ? roundKey
+            : "inline-flex min-h-11 items-center justify-center gap-3 rounded-full text-muted-foreground transition-colors hover:text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
+          withLabel ? "w-full justify-start px-3 text-left text-sm" : round ? null : "size-11",
           className,
         )}
       >
         <Palette className="size-5 shrink-0" aria-hidden />
         {withLabel && (
           <>
-            <span className="flex-1">Màu giao diện</span>
-            <span aria-hidden className="size-4 shrink-0 rounded-full bg-brand ring-2 ring-background" />
+            <span className="flex-1 text-foreground">Màu giao diện</span>
+            <span aria-hidden className="size-4 shrink-0 rounded-full bg-solid ring-2 ring-background" />
           </>
         )}
       </PopoverTrigger>
-      <PopoverContent align="start" className="w-80 gap-4 p-5">
+      <PopoverContent align={round ? "end" : "start"} className="w-80 gap-4 p-5">
         <PopoverHeader>
           <PopoverTitle className="fc-title text-lg">Màu giao diện</PopoverTitle>
           <PopoverDescription>Chỉ đổi trên máy này. Tiền dư vẫn xanh, tiền nợ vẫn đỏ.</PopoverDescription>
@@ -81,9 +84,9 @@ export function AccentPicker({ withLabel = false, className }: { withLabel?: boo
         <div role="radiogroup" aria-label="Màu giao diện" className="space-y-3">
           <label className="block cursor-pointer">
             <input type="radio" name={name} checked={current === null} onChange={() => setDeviceAccent(null)} className="peer sr-only" />
-            <span className="flex min-h-11 w-full items-center justify-between gap-2 rounded-xl bg-muted px-4 transition-colors peer-checked:bg-brand-soft peer-checked:text-primary peer-focus-visible:ring-2 peer-focus-visible:ring-ring">
+            <span className="flex min-h-11 w-full items-center justify-between gap-2 rounded-full border border-input px-4.5 transition-colors peer-checked:border-primary peer-checked:bg-brand-soft peer-checked:font-semibold peer-checked:text-accent-foreground peer-focus-visible:ring-2 peer-focus-visible:ring-ring">
               Mặc định
-              {current === null && <Check className="size-4 text-primary" aria-hidden />}
+              {current === null && <Check className="size-4" strokeWidth={3} aria-hidden />}
             </span>
           </label>
           <div className="grid grid-cols-5 gap-2">

@@ -50,7 +50,7 @@ export function PickerPopover({ id, name, value, text, placeholder, icon: Icon, 
             // The field's label names the button, which hides its text from screen readers
             aria-describedby={cn(valueId, describedBy)}
             className={cn(
-              "relative flex h-12 w-full items-center rounded-xl border border-transparent bg-field px-3.5 text-left text-base transition-[background-color,border-color,box-shadow] outline-none hover:border-input focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/20 data-invalid:border-destructive data-invalid:bg-negative-soft data-invalid:focus-visible:ring-destructive/25",
+              "relative flex h-12 w-full items-center rounded-xl border border-input bg-field px-3.5 text-left text-base transition-[background-color,border-color,box-shadow] outline-none hover:border-foreground/45 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/20 data-invalid:border-destructive data-invalid:bg-negative-soft data-invalid:focus-visible:ring-destructive/25",
               !value && "text-muted-foreground",
               className,
               "pr-11",
@@ -85,7 +85,7 @@ export function PickerAction(props: Omit<React.ComponentProps<"button">, "type" 
     <button
       {...props}
       type="button"
-      className="min-h-11 flex-1 rounded-xl bg-muted px-4 text-sm font-medium transition-colors hover:bg-brand-soft dark:bg-foreground/10 dark:hover:bg-brand-soft focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50"
+      className="min-h-11 flex-1 rounded-full border border-primary/55 px-4 text-sm font-semibold text-primary transition-colors hover:bg-brand-soft focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50"
     />
   );
 }

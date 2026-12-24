@@ -1,6 +1,7 @@
 import Link from "next/link";
-import { Eye } from "lucide-react";
+import { ArrowRight, Eye, UserPlus, Users } from "lucide-react";
 
+import { Badge } from "@/components/fc/badge";
 import { Card, SectionTitle } from "@/components/fc/card";
 import { FcForm, TextField } from "@/components/fc/form";
 import { GenderPicker } from "@/components/fc/gender-picker";
@@ -33,7 +34,7 @@ export default async function MembersPage({ params }: { params: Promise<{ slug: 
 
       {viewer.hostPass ? (
         <Card>
-          <SectionTitle>Thêm thành viên</SectionTitle>
+          <SectionTitle icon={UserPlus}>Thêm thành viên</SectionTitle>
           <FcForm action={addMember} submitLabel="Thêm vào nhóm" pendingLabel="Đang thêm…">
             <input type="hidden" name="slug" value={slug} />
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-[1fr_auto] sm:items-start">
@@ -48,8 +49,11 @@ export default async function MembersPage({ params }: { params: Promise<{ slug: 
         <Notice
           icon={Eye}
           action={
-            <Button asChild variant="secondary" size="sm">
-              <Link href={`/g/${slug}/host`}>Vào chế độ host</Link>
+            <Button asChild variant="outline" size="sm">
+              <Link href={`/g/${slug}/host`}>
+                Vào chế độ host
+                <ArrowRight aria-hidden />
+              </Link>
             </Button>
           }
         >
@@ -58,27 +62,27 @@ export default async function MembersPage({ params }: { params: Promise<{ slug: 
       )}
 
       <Card>
-        <SectionTitle>Danh sách</SectionTitle>
+        <SectionTitle icon={Users}>Danh sách</SectionTitle>
         {members.length === 0 ? <p className="text-sm text-muted-foreground">Chưa có thành viên nào.</p> : null}
         <RowList>
           {members.map((m) => (
             <Row key={m.id}>
-                <MemberAvatar name={m.name} />
-                <div className="min-w-0 flex-1">
-                  <p className={m.active ? "truncate font-medium" : "truncate font-medium text-muted-foreground"}>{m.name}</p>
-                  <p className="text-sm text-muted-foreground">
-                    {GENDER_LABEL[m.gender]}
-                    {!m.active ? ", đã nghỉ" : ""}
-                    {m.bankCode && m.bankAccount ? ", có tài khoản nhận tiền" : ""}
-                    {qrFor(m.id, "host")?.hasImage ? ", có QR nhận phí" : ""}
-                  </p>
-                </div>
-                <MemberEditDialog
-                  slug={slug}
-                  member={{ id: m.id, name: m.name, gender: m.gender, active: m.active, bankCode: m.bankCode, bankAccount: m.bankAccount, bankHolder: m.bankHolder }}
-                  qr={{ host: !!qrFor(m.id, "host")?.hasImage, payer: !!qrFor(m.id, "payer")?.hasImage }}
-                  bankOptions={bankOptions}
-                />
+              <MemberAvatar name={m.name} />
+              <div className="min-w-0 flex-1">
+                <p className={m.active ? "truncate font-bold" : "truncate font-bold text-muted-foreground"}>{m.name}</p>
+                <p className="mt-1 flex flex-wrap items-center gap-1.5">
+                  <Badge>{GENDER_LABEL[m.gender]}</Badge>
+                  {!m.active ? <Badge tone="warning">Đã nghỉ</Badge> : null}
+                  {m.bankCode && m.bankAccount ? <Badge tone="positive">Có tài khoản nhận tiền</Badge> : null}
+                  {qrFor(m.id, "host")?.hasImage ? <Badge tone="positive">Có QR nhận phí</Badge> : null}
+                </p>
+              </div>
+              <MemberEditDialog
+                slug={slug}
+                member={{ id: m.id, name: m.name, gender: m.gender, active: m.active, bankCode: m.bankCode, bankAccount: m.bankAccount, bankHolder: m.bankHolder }}
+                qr={{ host: !!qrFor(m.id, "host")?.hasImage, payer: !!qrFor(m.id, "payer")?.hasImage }}
+                bankOptions={bankOptions}
+              />
             </Row>
           ))}
         </RowList>

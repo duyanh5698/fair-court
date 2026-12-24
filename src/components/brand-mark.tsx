@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
  */
 export function BrandMark({ className }: { className?: string }) {
   return (
-    <span aria-hidden className={cn("inline-flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground", className)}>
+    <span aria-hidden className={cn("inline-flex size-9 shrink-0 items-center justify-center rounded-xl bg-solid text-solid-foreground", className)}>
       <svg viewBox="0 0 24 24" className="size-[62%]" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
         <rect x="5.5" y="2" width="13" height="20" rx="1.6" />
         <path d="M5.5 12h13M5.5 8h13M5.5 16h13M12 2v6M12 16v6" />
@@ -20,7 +20,7 @@ export function Wordmark({ className }: { className?: string }) {
   return (
     <span className={cn("inline-flex items-center gap-2.5", className)}>
       <BrandMark />
-      <span className="fc-display text-xl">Fair Court</span>
+      <span className="fc-display text-xl tracking-[0.01em]">Fair Court</span>
     </span>
   );
 }
