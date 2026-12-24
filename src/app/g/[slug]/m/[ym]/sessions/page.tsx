@@ -106,7 +106,9 @@ export default async function SessionsPage({ params }: { params: Promise<{ slug:
                       <p className="text-sm text-muted-foreground">
                         {STATUS_LABEL[s.status]} · {s.attendeeIds.length} người · sân {formatVND(s.courtFee)} · {host ? `host ${host}` : "chưa có host"}
                       </p>
-                      <PaymentBadge state={paymentState(s.paymentDue, sessionMoney(ctx, s).transfers, today)} due={s.paymentDue} today={today} className="mt-1.5" />
+                      {s.status === "cancelled" ? null : (
+                        <PaymentBadge state={paymentState(s.paymentDue, sessionMoney(ctx, s).transfers, today)} due={s.paymentDue} today={today} className="mt-1.5" />
+                      )}
                     </div>
                     {day && day.attendeeCount ? (
                       <div className="col-start-2 text-sm sm:col-start-3 sm:text-right">

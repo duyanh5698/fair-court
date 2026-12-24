@@ -45,7 +45,7 @@ export function sessionMoney(month: Month, session: Session): { lines: SessionLi
 }
 
 export type PaymentState = {
-  /** none: the host has not asked yet; paid: asked, and everyone has paid */
+  /** none: nothing to pay yet, the host has not asked; paid: everyone who owed the host has paid, asked or not */
   kind: "none" | "due" | "overdue" | "paid";
   /** People who still have to pay the host, and how much in all */
   waiting: number;
@@ -56,7 +56,7 @@ export type PaymentState = {
 export function paymentState(due: string | null, transfers: HostTransfer[], today: string): PaymentState {
   const open = transfers.filter((t) => t.need > t.paid);
   const rest = { waiting: open.length, amount: open.reduce((sum, t) => sum + t.need - t.paid, 0) };
-  if (!due || transfers.length === 0) return { kind: "none", ...rest };
-  if (open.length === 0) return { kind: "paid", ...rest };
+  if (open.length === 0) return { kind: (due ? transfers.length > 0 : transfers.some((t) => t.need > 0)) ? "paid" : "none", ...rest };
+  if (!due) return { kind: "none", ...rest };
   return { kind: due < today ? "overdue" : "due", ...rest };
 }

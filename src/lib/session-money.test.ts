@@ -73,4 +73,8 @@ test("payment is due through its last day, then overdue, and done once everyone 
   const all = money({ expense: 80000, paid: { an: 50000, mai: 50000 } }).transfers;
   assert.deepEqual(paymentState("2026-12-24", all, "2026-12-25"), { kind: "paid", waiting: 0, amount: 0 });
   assert.equal(paymentState("2026-12-24", [], "2026-12-25").kind, "none");
+  // Paid without being asked is still paid; nobody owing anything is not
+  assert.equal(paymentState(null, all, "2026-12-25").kind, "paid");
+  assert.equal(paymentState(null, all.filter((t) => t.need < 0), "2026-12-25").kind, "none");
+  assert.equal(paymentState(null, [], "2026-12-25").kind, "none");
 });

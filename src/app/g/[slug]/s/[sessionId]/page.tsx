@@ -127,7 +127,7 @@ export default async function SessionDetail({ params }: { params: Promise<{ slug
       />
 
       {/* Before the host asks, there is only something to say while people owe money and the month is open */}
-      {host && (payment.kind !== "none" || (payment.waiting && ctx.month.status === "open")) ? (
+      {host && (s.paymentDue ? payment.kind !== "none" : payment.waiting && ctx.month.status === "open") ? (
         <PaymentNotice slug={slug} sessionId={sessionId} ym={ym} due={s.paymentDue} today={today} state={payment} canAsk={canWrite} amountsHref="#chuyen-tien" />
       ) : null}
 

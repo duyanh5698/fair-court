@@ -93,7 +93,7 @@ Trang chi tiết buổi cho biết:
 ### Yêu cầu thanh toán (host)
 Khi đã chốt xong tiền của buổi, host bấm **Yêu cầu thanh toán** ở đầu trang buổi, chọn hạn rồi bấm **Báo cần thanh toán**. Mọi người thấy ngay:
 - Đầu trang buổi: **Cần thanh toán**, hạn đến ngày nào, còn mấy người chưa chuyển.
-- Tab **Buổi chơi**: nhãn **Cần thanh toán** ở dòng của buổi đó.
+- Tab **Buổi chơi**: nhãn ở dòng của buổi đó đổi từ **Chưa cần thanh toán** sang **Cần thanh toán**.
 
 Qua hạn mà còn người chưa chuyển thì đổi thành **Quá hạn thanh toán**. Khi host đánh dấu hết mọi người, buổi đổi thành **Đã thanh toán đủ**. Host đổi hạn hoặc bỏ yêu cầu bằng nút **Đổi hạn**. App không tự gửi tin nhắn, nên hãy gửi link buổi vào nhóm chat.
 
