@@ -10,6 +10,7 @@ import { PopupDialog } from "@/components/fc/popup-dialog";
 import { PageHeader } from "@/components/page-header";
 import { AttendanceForm } from "@/features/fc/attendance-form";
 import { AddExpenseDialog } from "@/features/fc/add-expense-dialog";
+import { PaymentNotice } from "@/features/fc/payment-notice";
 import { TransferList } from "@/features/fc/transfer-list";
 import { QrTile } from "@/components/fc/qr-tile";
 import { ConfirmSubmitButton, SubmitButton } from "@/components/form-parts";
@@ -17,9 +18,10 @@ import { Button } from "@/components/ui/button";
 import { SplitFields } from "@/components/fc/split-fields";
 import { MoneyAmount } from "@/components/money-amount";
 import { GENDER_LABEL, CATEGORY_LABEL, STATUS_LABEL, weekdayDate } from "@/lib/fc-format";
+import { todayInVietnam } from "@/lib/dates";
 import { formatVND } from "@/lib/money";
 import { splitPlayTime } from "@/lib/play-time";
-import { sessionMoney } from "@/lib/session-money";
+import { paymentState, sessionMoney } from "@/lib/session-money";
 import { sessionStamp } from "@/lib/session-stamp";
 import { canWriteMonth } from "@/lib/rules";
 import { monthTitle, ymLabel, type SplitMode } from "@/lib/form";
@@ -51,6 +53,8 @@ export default async function SessionDetail({ params }: { params: Promise<{ slug
   const transfers = money.transfers
     .map((t) => ({ ...t, name: nameOf(t.memberId) }))
     .sort((a, b) => a.name.localeCompare(b.name, "vi"));
+  const today = todayInVietnam();
+  const payment = paymentState(s.paymentDue, money.transfers, today);
   const spendRows = money.lines
     .map((l) => ({ ...l, diff: l.spent - l.owed }))
     // Host first, then everyone else by name
@@ -121,6 +125,11 @@ export default async function SessionDetail({ params }: { params: Promise<{ slug
         description={`${STATUS_LABEL[s.status]} · host: ${host?.name ?? "chưa có"} · giá sân ${formatVND(s.courtFee)}`}
         actions={editSession}
       />
+
+      {/* Before the host asks, there is only something to say while people owe money and the month is open */}
+      {host && (payment.kind !== "none" || (payment.waiting && ctx.month.status === "open")) ? (
+        <PaymentNotice slug={slug} sessionId={sessionId} ym={ym} due={s.paymentDue} today={today} state={payment} canAsk={canWrite} amountsHref="#chuyen-tien" />
+      ) : null}
 
       {!canWrite ? <HostNotice slug={slug} what="Điểm danh và ghi chi" closed={ctx.month.status !== "open"} /> : null}
 
@@ -218,7 +227,7 @@ export default async function SessionDetail({ params }: { params: Promise<{ slug
           </Card>
 
           {transfers.length ? (
-            <Card>
+            <Card id="chuyen-tien" className="scroll-mt-20 lg:scroll-mt-6">
               <SectionTitle>Chuyển tiền</SectionTitle>
               {host ? (
                 <TransferList ym={ym} hostName={host.name} transfers={transfers} canMark={canWrite} action={markTransfer.bind(null, slug, sessionId)} />

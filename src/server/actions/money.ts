@@ -10,9 +10,10 @@ import { requireMonthWrite } from "@/server/guard";
 import { logActivity } from "@/server/log";
 import { flash } from "@/server/flash";
 import type { ActionState } from "@/lib/action-state";
+import { dayLabel, todayInVietnam } from "@/lib/dates";
 import { MAX_AMOUNT, formInt, formMoney, formStr, isIsoDate, readSplit, ymLabel } from "@/lib/form";
 import { readPlayTime, splitPlayTime } from "@/lib/play-time";
-import { sessionMoney } from "@/lib/session-money";
+import { paymentState, sessionMoney } from "@/lib/session-money";
 import { sessionStamp } from "@/lib/session-stamp";
 
 const SESSION_STATUSES = ["planned", "played", "cancelled"] as const;
@@ -190,6 +191,27 @@ export async function saveAttendance(slug: string, sessionId: string, _: ActionS
 }
 
 // ---------- Transfers with the host ----------
+
+/** The host asks people to pay by a day (`paymentDue`), or takes the request back (empty). */
+export async function setPaymentDue(slug: string, sessionId: string, _: ActionState, formData: FormData): Promise<ActionState> {
+  const access = await hostMonth(slug, formStr(formData, "ym"));
+  if (!access.ok) return { error: access.error };
+  const { ctx, viewer } = access;
+  const session = ctx.sessions.find((s) => s.id === sessionId);
+  if (!session) return { error: "Không tìm thấy buổi." };
+  const due = formStr(formData, "paymentDue") || null;
+  if (due) {
+    const today = todayInVietnam();
+    if (!isIsoDate(due)) return { fieldErrors: { paymentDue: "Chọn hạn thanh toán." } };
+    if (due < today) return { fieldErrors: { paymentDue: "Hạn phải từ hôm nay trở đi." } };
+    if (!session.hostMemberId) return { error: "Buổi chưa có host nên chưa biết chuyển tiền cho ai." };
+    if (!paymentState(due, sessionMoney(ctx, session).transfers, today).waiting) return { error: "Buổi này không còn ai phải chuyển tiền cho host." };
+  }
+  const db = await getDb();
+  await db.update(schema.sessions).set({ paymentDue: due }).where(eq(schema.sessions.id, sessionId));
+  await logActivity(ctx.group.id, actorName(viewer), due ? "payment.request" : "payment.cancel", due ? `buổi ${session.playDate}, hạn ${due}` : `buổi ${session.playDate}`);
+  return { success: due ? `Đã báo cần thanh toán, hạn ${dayLabel(due)}.` : "Đã bỏ yêu cầu thanh toán." };
+}
 
 /** The host marks that a person settled with them for this session (`done` = "1"), or takes the mark back. */
 export async function markTransfer(slug: string, sessionId: string, _: ActionState, formData: FormData): Promise<ActionState> {

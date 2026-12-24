@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { computeMonth, type LedgerInput } from "./ledger.ts";
-import { sessionMoney } from "./session-money.ts";
+import { paymentState, sessionMoney } from "./session-money.ts";
 
 type Over = { attendeeIds?: string[]; hostId?: string | null; status?: "played" | "cancelled"; expense?: number; paid?: Record<string, number>; reported?: boolean };
 
@@ -62,4 +62,15 @@ test("nothing to move without attendance; reported payments are not marks", () =
 test("once all is marked, the month's ledger has every balance at zero", () => {
   const { ledger } = money({ expense: 80000, paid: { tung: -30000, an: 50000, mai: 50000 } });
   assert.deepEqual(ledger.members.map((m) => m.balance), [0, 0, 0, 0]);
+});
+
+test("payment is due through its last day, then overdue, and done once everyone paid the host", () => {
+  const { transfers } = money({ expense: 80000, paid: { an: 50000 } });
+  assert.deepEqual(paymentState(null, transfers, "2026-12-24"), { kind: "none", waiting: 1, amount: 50000 });
+  assert.equal(paymentState("2026-12-24", transfers, "2026-12-24").kind, "due");
+  assert.equal(paymentState("2026-12-24", transfers, "2026-12-25").kind, "overdue");
+  // Tùng still gets money back from the host: that is not a payment people are late with
+  const all = money({ expense: 80000, paid: { an: 50000, mai: 50000 } }).transfers;
+  assert.deepEqual(paymentState("2026-12-24", all, "2026-12-25"), { kind: "paid", waiting: 0, amount: 0 });
+  assert.equal(paymentState("2026-12-24", [], "2026-12-25").kind, "none");
 });

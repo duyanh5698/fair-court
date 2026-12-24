@@ -5,6 +5,7 @@ const tones = {
   brand: "bg-brand-mint text-accent-foreground",
   positive: "bg-positive-soft text-positive",
   warning: "bg-warning-soft text-warning",
+  negative: "bg-negative-soft text-negative",
 };
 
 /** Small pill for a state or a role. Not a button: nothing happens on tap. */

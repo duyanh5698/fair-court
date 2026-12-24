@@ -43,3 +43,20 @@ export function sessionMoney(month: Month, session: Session): { lines: SessionLi
     .filter((t) => t.need !== 0 || t.paid !== 0);
   return { lines, transfers };
 }
+
+export type PaymentState = {
+  /** none: the host has not asked yet; paid: asked, and everyone has paid */
+  kind: "none" | "due" | "overdue" | "paid";
+  /** People who still have to pay the host, and how much in all */
+  waiting: number;
+  amount: number;
+};
+
+/** Where a session stands for the people who have to pay its host. ISO dates compare as text. */
+export function paymentState(due: string | null, transfers: HostTransfer[], today: string): PaymentState {
+  const open = transfers.filter((t) => t.need > t.paid);
+  const rest = { waiting: open.length, amount: open.reduce((sum, t) => sum + t.need - t.paid, 0) };
+  if (!due || transfers.length === 0) return { kind: "none", ...rest };
+  if (open.length === 0) return { kind: "paid", ...rest };
+  return { kind: due < today ? "overdue" : "due", ...rest };
+}

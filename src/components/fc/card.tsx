@@ -1,9 +1,10 @@
 import { cn } from "@/lib/utils";
 
 /** One step lighter than the page; no line around it. Fields on it take the page's grey so they stay visible. */
-export function Card({ children, className }: { children: React.ReactNode; className?: string }) {
+export function Card({ id, children, className }: { id?: string; children: React.ReactNode; className?: string }) {
   return (
     <section
+      id={id}
       className={cn(
         "rounded-3xl bg-card p-5 text-card-foreground shadow-card [--field:var(--muted)] sm:p-7",
         className,

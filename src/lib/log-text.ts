@@ -15,6 +15,8 @@ const ACTION_LABEL: Record<string, string> = {
   "expense.update": "đã sửa khoản chi",
   "expense.delete": "đã xoá khoản chi",
   "fee.confirm": "đã ghi nhận phí",
+  "payment.request": "đã yêu cầu thanh toán",
+  "payment.cancel": "đã bỏ yêu cầu thanh toán",
   "transfer.mark": "đã đánh dấu chuyển tiền",
   "transfer.unmark": "đã bỏ đánh dấu chuyển tiền",
   "member.add": "đã thêm thành viên",

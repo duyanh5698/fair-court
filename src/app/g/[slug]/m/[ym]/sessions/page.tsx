@@ -11,11 +11,13 @@ import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
 import { MemberPickerField } from "@/features/fc/member-picker";
 import { MonthTabs } from "@/features/fc/month-tabs";
+import { PaymentBadge } from "@/features/fc/payment-badge";
 import { todayInVietnam } from "@/lib/dates";
 import { perPersonLabel, STATUS_LABEL, weekdayDate } from "@/lib/fc-format";
 import { monthTitle, type SplitMode } from "@/lib/form";
 import { formatVND } from "@/lib/money";
 import { splitPlayTime } from "@/lib/play-time";
+import { paymentState, sessionMoney } from "@/lib/session-money";
 import { canWriteMonth } from "@/lib/rules";
 import { createSession } from "@/server/actions/money";
 import { loadMonthPage } from "@/server/month-page";
@@ -104,6 +106,7 @@ export default async function SessionsPage({ params }: { params: Promise<{ slug:
                       <p className="text-sm text-muted-foreground">
                         {STATUS_LABEL[s.status]} · {s.attendeeIds.length} người · sân {formatVND(s.courtFee)} · {host ? `host ${host}` : "chưa có host"}
                       </p>
+                      <PaymentBadge state={paymentState(s.paymentDue, sessionMoney(ctx, s).transfers, today)} due={s.paymentDue} today={today} className="mt-1.5" />
                     </div>
                     {day && day.attendeeCount ? (
                       <div className="col-start-2 text-sm sm:col-start-3 sm:text-right">

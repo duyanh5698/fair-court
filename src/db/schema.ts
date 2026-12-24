@@ -101,6 +101,8 @@ export const sessions = pgTable(
     hostMemberId: uuid("host_member_id").references(() => members.id, { onDelete: "set null" }),
     /** "planned" | "played" | "cancelled" */
     status: text("status").notNull().default("planned"),
+    /** Last day to settle with the host. Null until the host asks people to pay. */
+    paymentDue: date("payment_due"),
     note: text("note"),
     createdAt: createdAt(),
   },

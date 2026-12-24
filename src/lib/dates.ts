@@ -13,6 +13,13 @@ export function dayLabel(iso: string): string {
   return `${WEEKDAYS[date.getUTCDay()]}, ${dd}/${mm}`;
 }
 
+/** The day `days` after an ISO date */
+export function addDays(iso: string, days: number): string {
+  const date = parseDay(iso);
+  date.setUTCDate(date.getUTCDate() + days);
+  return date.toISOString().slice(0, 10);
+}
+
 /** Today's date in Vietnam, as YYYY-MM-DD. */
 export function todayInVietnam(): string {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Ho_Chi_Minh" }).format(new Date());
