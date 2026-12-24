@@ -1,22 +1,22 @@
 import Link from "next/link";
-import { BellOff, BellRing, CalendarClock, CircleCheck } from "lucide-react";
+import { BellOff, BellRing, CircleCheck } from "lucide-react";
 
 import { DateField, FcForm, FormActions } from "@/components/fc/form";
+import { Notice } from "@/components/fc/notice";
 import { PopupDialog } from "@/components/fc/popup-dialog";
 import { SubmitButton } from "@/components/form-parts";
 import { Button } from "@/components/ui/button";
 import { addDays, dayLabel } from "@/lib/dates";
 import { formatVND } from "@/lib/money";
 import type { PaymentState } from "@/lib/session-money";
-import { cn } from "@/lib/utils";
 import { setPaymentDue } from "@/server/actions/money";
 
 const LOOK = {
-  none: { icon: BellOff, title: "Host chưa yêu cầu thanh toán", box: "bg-card shadow-card", tone: "text-muted-foreground" },
-  due: { icon: BellRing, title: "Cần thanh toán", box: "bg-warning-soft", tone: "text-warning" },
-  overdue: { icon: BellRing, title: "Quá hạn thanh toán", box: "bg-negative-soft", tone: "text-negative" },
-  paid: { icon: CircleCheck, title: "Mọi người đã thanh toán đủ", box: "bg-positive-soft", tone: "text-positive" },
-};
+  none: { icon: BellOff, title: "Host chưa yêu cầu thanh toán", tone: "neutral" },
+  due: { icon: BellRing, title: "Cần thanh toán", tone: "warning" },
+  overdue: { icon: BellRing, title: "Quá hạn thanh toán", tone: "negative" },
+  paid: { icon: CircleCheck, title: "Mọi người đã thanh toán đủ", tone: "positive" },
+} as const;
 
 type Props = {
   slug: string;
@@ -33,29 +33,29 @@ type Props = {
 
 /** Tells everyone, right under the session's title, whether it is time to pay the host and until when. */
 export function PaymentNotice({ slug, sessionId, ym, due, today, state, canAsk, amountsHref }: Props) {
-  const { icon: Icon, title, box, tone } = LOOK[state.kind];
+  const { icon, title, tone } = LOOK[state.kind];
   const asked = state.kind === "due" || state.kind === "overdue";
   return (
-    <div className={cn("flex flex-wrap items-center justify-between gap-x-4 gap-y-3 rounded-3xl px-5 py-4 sm:px-7", box)}>
-      <div className="flex min-w-0 items-start gap-3">
-        <Icon className={cn("mt-0.5 size-5 shrink-0", tone)} aria-hidden />
-        <div className="min-w-0">
-          <p className={cn("font-medium", asked && tone)}>{title}</p>
-          {asked && due ? (
-            <p className="text-sm">
-              Hạn {due === today ? "hôm nay" : dayLabel(due)}, còn {state.waiting} người chưa chuyển ({formatVND(state.amount)})
-            </p>
-          ) : null}
-        </div>
-      </div>
-      {canAsk && state.waiting ? (
-        <AskToPay slug={slug} sessionId={sessionId} ym={ym} due={due} today={today} />
-      ) : asked ? (
-        <Button asChild variant="outline">
-          <Link href={amountsHref}>Xem số tiền</Link>
-        </Button>
+    <Notice
+      tone={tone}
+      icon={icon}
+      title={title}
+      action={
+        canAsk && state.waiting ? (
+          <AskToPay slug={slug} sessionId={sessionId} ym={ym} due={due} today={today} />
+        ) : asked ? (
+          <Button asChild variant="outline" size="sm">
+            <Link href={amountsHref}>Xem số tiền</Link>
+          </Button>
+        ) : null
+      }
+    >
+      {asked && due ? (
+        <p>
+          Hạn {due === today ? "hôm nay" : dayLabel(due)}, còn {state.waiting} người chưa chuyển ({formatVND(state.amount)})
+        </p>
       ) : null}
-    </div>
+    </Notice>
   );
 }
 
@@ -64,9 +64,8 @@ function AskToPay({ slug, sessionId, ym, due, today }: Pick<Props, "slug" | "ses
   return (
     <PopupDialog
       title={due ? "Đổi hạn thanh toán" : "Yêu cầu thanh toán"}
-      icon={<CalendarClock />}
       className="sm:w-[min(94vw,440px)]"
-      trigger={<Button variant={due ? "outline" : "default"}>{due ? "Đổi hạn" : "Yêu cầu thanh toán"}</Button>}
+      trigger={<Button size="sm" variant={due ? "outline" : "default"}>{due ? "Đổi hạn" : "Yêu cầu thanh toán"}</Button>}
     >
       <FcForm action={action} noSubmit closePopup>
         <input type="hidden" name="ym" value={ym} />
@@ -81,7 +80,7 @@ function AskToPay({ slug, sessionId, ym, due, today }: Pick<Props, "slug" | "ses
         </FormActions>
       </FcForm>
       {due ? (
-        <FcForm id="payment-cancel" action={action} noSubmit closePopup className="mt-4 not-has-[[role=alert]]:hidden">
+        <FcForm id="payment-cancel" action={action} noSubmit closePopup className="mt-9 not-has-[[role=alert]]:hidden">
           <input type="hidden" name="ym" value={ym} />
           <input type="hidden" name="paymentDue" value="" />
         </FcForm>

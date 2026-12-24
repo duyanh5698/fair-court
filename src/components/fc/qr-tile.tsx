@@ -30,18 +30,18 @@ export function QrTile({
         }).toString()}`
       : null;
   return (
-    <div className="grid grid-cols-1 gap-2 rounded-2xl bg-muted p-4">
+    <div className="grid grid-cols-1 gap-3 rounded-2xl bg-tile p-4">
       <p className="text-sm font-medium">{title}</p>
       {src || vietqr ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={src ?? vietqr!} alt={`Mã QR: ${title}`} className="mx-auto w-full max-w-[220px] rounded-xl bg-white" />
+        <img src={src ?? vietqr!} alt={`Mã QR: ${title}`} className="mx-auto w-full max-w-[220px] rounded-lg bg-white" />
       ) : (
         <p className="text-sm text-muted-foreground">Chưa có mã QR.</p>
       )}
       {bank && !hasImage ? (
-        <p className="text-xs text-muted-foreground">
-          {bank.code} · {bank.account}
-          {bank.holder ? ` · ${bank.holder}` : ""}
+        <p className="text-center text-sm leading-snug">
+          <span className="text-muted-foreground">{bank.code}</span> <span className="font-medium tabular select-all">{bank.account}</span>
+          {bank.holder ? <span className="block text-muted-foreground wrap-anywhere">{bank.holder}</span> : null}
         </p>
       ) : null}
     </div>

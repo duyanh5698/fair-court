@@ -10,8 +10,8 @@ export function ErrorState({ error, retry }: { error: unknown; retry: () => void
     console.error(error);
   }, [error]);
   return (
-    <div role="alert" className="grid justify-items-start gap-3 rounded-3xl bg-card p-6 sm:p-8">
-      <h1 className="text-2xl tracking-tight">Không tải được trang này</h1>
+    <div role="alert" className="grid justify-items-start gap-3 rounded-3xl bg-card p-6 shadow-card sm:p-8">
+      <h1 className="fc-display text-2xl">Không tải được trang này</h1>
       <p className="text-muted-foreground">Kiểm tra kết nối mạng rồi thử lại.</p>
       <Button size="touch" className="mt-2" onClick={() => retry()}>
         Thử lại

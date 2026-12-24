@@ -23,20 +23,20 @@ export function ExpandableTable({ title, heading, children }: { title: string; /
   return (
     <>
       {heading ? <SectionTitle aside={expand}>{heading}</SectionTitle> : <div className="mb-3 flex justify-end">{expand}</div>}
-      <div tabIndex={0} role="region" aria-label={title} className="w-full max-w-full overflow-auto overscroll-x-contain rounded-2xl focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none lg:max-h-[calc(100dvh-4rem)]">{children}</div>
+      <div tabIndex={0} role="region" aria-label={title} className="w-full max-w-full overflow-auto overscroll-x-contain rounded-xl focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none lg:max-h-[calc(100dvh-4rem)]">{children}</div>
 
       <RadixDialog.Root open={open} onOpenChange={setOpen}>
         <RadixDialog.Portal>
-          <RadixDialog.Overlay className="fixed inset-0 z-50 bg-[#17191C]/30 backdrop-blur-sm" />
-          <RadixDialog.Content className="fixed inset-2 z-50 flex flex-col gap-4 overflow-hidden rounded-4xl bg-card p-4 shadow-float outline-none sm:inset-4 md:p-7">
+          <RadixDialog.Overlay className="fixed inset-0 z-50 bg-[#14161A]/45 backdrop-blur-[3px]" />
+          <RadixDialog.Content className="fixed inset-2 z-50 flex flex-col gap-4 overflow-hidden rounded-3xl bg-card p-4 shadow-float outline-none sm:inset-4 md:p-6">
             <div className="flex shrink-0 items-center justify-between gap-3">
-              <RadixDialog.Title className="text-2xl tracking-tight">{title}</RadixDialog.Title>
-              <RadixDialog.Close className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-muted text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none" aria-label="Đóng">
+              <RadixDialog.Title className="fc-title text-xl sm:text-[1.375rem]">{title}</RadixDialog.Title>
+              <RadixDialog.Close className="inline-flex size-11 shrink-0 items-center justify-center rounded-xl text-muted-foreground transition-colors hover:bg-tile hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none" aria-label="Đóng">
                 <X className="size-5" aria-hidden />
               </RadixDialog.Close>
             </div>
             <RadixDialog.Description className="sr-only">Bảng thống kê đầy đủ, cuộn ngang và cuộn dọc để xem hết.</RadixDialog.Description>
-            <div tabIndex={0} role="region" aria-label={title} className="min-h-0 flex-1 overflow-auto overscroll-contain rounded-2xl focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">{children}</div>
+            <div tabIndex={0} role="region" aria-label={title} className="min-h-0 flex-1 overflow-auto overscroll-contain rounded-xl focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">{children}</div>
           </RadixDialog.Content>
         </RadixDialog.Portal>
       </RadixDialog.Root>

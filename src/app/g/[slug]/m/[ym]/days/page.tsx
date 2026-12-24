@@ -1,6 +1,8 @@
 import Link from "next/link";
 
+import { Bill, BillRow } from "@/components/fc/bill";
 import { Card } from "@/components/fc/card";
+import { DateStub } from "@/components/fc/date-stub";
 import { MoneyAmount } from "@/components/money-amount";
 import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
@@ -29,43 +31,47 @@ export default async function SessionMoneyPage({ params }: { params: Promise<{ s
         </Card>
       ) : (
         <>
-        {/* Phones and tablets: one card per session instead of a table that scrolls sideways */}
+        {/* Phones and tablets: one bill per session instead of a table that scrolls sideways */}
         <ul className="grid grid-cols-1 gap-3 @xl:grid-cols-2 @4xl:hidden">
           {[...days].reverse().map((d) => {
             const s = sessionById.get(d.sessionId)!;
             return (
               <li key={d.sessionId}>
-                <Link href={`/g/${slug}/s/${d.sessionId}`} className="group grid h-full grid-cols-1 content-between gap-3 rounded-3xl bg-card p-5 text-sm shadow-card transition-colors hover:bg-tile focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
-                  <div>
-                    <p className="text-lg tracking-tight wrap-anywhere">
-                      {sessionWhen(s)}
-                      {s.courtName ? <span className="text-muted-foreground"> · {s.courtName}</span> : null}
-                    </p>
-                    <p>{perPersonLabel(s, d)}</p>
-                  </div>
-                  <dl className="flex flex-wrap justify-between gap-x-4 gap-y-2 rounded-2xl bg-tile px-4 py-3 transition-colors group-hover:bg-card">
-                    <div><dt className="text-muted-foreground">Số người</dt><dd className="font-medium">{d.attendeeCount}</dd></div>
-                    <div><dt className="text-muted-foreground">Tổng chi</dt><dd className="font-medium whitespace-nowrap">{formatVND(d.dayCost)}</dd></div>
-                    <div>
-                      <dt className="text-muted-foreground">Thu được</dt>
-                      <dd className="font-medium whitespace-nowrap">{formatVND(d.feeIncome)}</dd>
-                      {d.feeIncome < d.dayCost ? <dd className="text-xs text-negative">thiếu {formatVND(d.dayCost - d.feeIncome)}</dd> : null}
+                <Link href={`/g/${slug}/s/${d.sessionId}`} className="grid h-full grid-cols-1 content-start gap-4 rounded-3xl bg-card p-4 shadow-card transition-colors hover:bg-tile focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
+                  <div className="flex items-center gap-3.5">
+                    <DateStub iso={s.playDate} />
+                    <div className="min-w-0">
+                      <p className="leading-snug font-medium wrap-anywhere">
+                        {s.timeLabel || s.courtName || "Buổi chơi"}
+                        {s.timeLabel && s.courtName ? <span className="ml-2.5 font-normal text-muted-foreground">{s.courtName}</span> : null}
+                      </p>
+                      <p className="text-sm text-muted-foreground">{perPersonLabel(s, d)}</p>
                     </div>
-                  </dl>
+                  </div>
+                  <Bill className="gap-1.5 text-sm">
+                    <BillRow label="Số người">{d.attendeeCount}</BillRow>
+                    <BillRow label="Tổng chi">{formatVND(d.dayCost)}</BillRow>
+                    <BillRow label="Thu được" note={d.feeIncome < d.dayCost ? <span className="text-negative">thiếu {formatVND(d.dayCost - d.feeIncome)}</span> : null}>
+                      {formatVND(d.feeIncome)}
+                    </BillRow>
+                  </Bill>
                 </Link>
               </li>
             );
           })}
-          <li className="flex flex-wrap justify-between gap-x-4 gap-y-1 rounded-3xl bg-brand-soft p-5 text-sm font-medium @xl:col-span-2">
-            <span>Cả tháng ({totals.sessionsWithPlayers} buổi)</span>
-            <span>Thu − Chi: <MoneyAmount amount={totals.net} signed /></span>
+          <li className="rounded-3xl bg-card p-4 shadow-card @xl:col-span-2">
+            <Bill>
+              <BillRow total className="border-t-0 pt-0" label={`Cả tháng (${totals.sessionsWithPlayers} buổi), Thu − Chi`}>
+                <MoneyAmount amount={totals.net} signed />
+              </BillRow>
+            </Bill>
           </li>
         </ul>
         {/* "clip" rounds the corners without making a scroll box, so the header row can stick to the page */}
         <Card className="hidden @4xl:block">
-          <div className="overflow-clip rounded-2xl">
+          <div className="overflow-clip rounded-xl">
             <table className="w-full text-sm">
-              <thead className="text-left text-xs text-muted-foreground [&_th]:sticky [&_th]:top-0 [&_th]:z-10 [&_th]:bg-card [&_th]:font-normal">
+              <thead className="text-left text-xs text-muted-foreground [&_th]:sticky [&_th]:top-0 [&_th]:z-10 [&_th]:border-b [&_th]:bg-card [&_th]:font-medium">
                 <tr>
                   <th className="px-3 py-3">Buổi</th>
                   <th className="px-3 py-3 text-right">Số người</th>
@@ -85,7 +91,7 @@ export default async function SessionMoneyPage({ params }: { params: Promise<{ s
                         </Link>
                         {s.courtName ? <span className="block text-xs wrap-anywhere text-muted-foreground">{s.courtName}</span> : null}
                       </td>
-                      <td className="px-3 py-3.5 text-right whitespace-nowrap">{d.attendeeCount} <span className="text-xs text-muted-foreground">({d.males} nam · {d.females} nữ)</span></td>
+                      <td className="px-3 py-3.5 text-right whitespace-nowrap">{d.attendeeCount} <span className="text-xs text-muted-foreground">({d.males} nam, {d.females} nữ)</span></td>
                       <td className="px-3 py-3.5 text-right font-medium whitespace-nowrap">{formatVND(d.dayCost)}</td>
                       <td className="px-3 py-3.5 text-right">{perPersonLabel(s, d)}</td>
                       <td className="px-3 py-3.5 text-right whitespace-nowrap">
@@ -96,7 +102,7 @@ export default async function SessionMoneyPage({ params }: { params: Promise<{ s
                   );
                 })}
               </tbody>
-              <tfoot className="bg-brand-soft font-medium">
+              <tfoot className="bg-tile font-medium">
                 <tr>
                   <td className="px-3 py-4">Cả tháng ({totals.sessionsWithPlayers} buổi)</td>
                   <td className="px-3 py-4 text-right">{totals.lessons}</td>

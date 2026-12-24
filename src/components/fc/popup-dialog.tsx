@@ -29,15 +29,12 @@ export function usePopupDirty() {
 export function PopupDialog({
   trigger,
   title,
-  icon,
   description,
   className,
   children,
 }: {
   trigger: React.ReactNode;
   title: React.ReactNode;
-  /** A 20px icon shown in a round tile before the title */
-  icon?: React.ReactNode;
   description?: string;
   /** Extra classes for the panel, e.g. a wider "sm:w-[min(94vw,760px)]" */
   className?: string;
@@ -65,7 +62,7 @@ export function PopupDialog({
     <RadixDialog.Root open={open} onOpenChange={setOpen}>
       <RadixDialog.Trigger asChild>{trigger}</RadixDialog.Trigger>
       <RadixDialog.Portal>
-        <RadixDialog.Overlay className="fixed inset-0 z-50 bg-[#17191C]/30 backdrop-blur-sm duration-200 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0" />
+        <RadixDialog.Overlay className="fixed inset-0 z-50 bg-[#14161A]/45 backdrop-blur-[3px] duration-200 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0" />
         <RadixDialog.Content
           onOpenAutoFocus={() => { dirty.current = false; }}
           onInteractOutside={keepIfDirty}
@@ -79,22 +76,19 @@ export function PopupDialog({
             className,
           )}
         >
-          <div className="flex shrink-0 items-center gap-3 px-5 pt-5 pb-2 sm:px-7 sm:pt-6">
-            {icon ? (
-              <span aria-hidden className="flex size-11 shrink-0 items-center justify-center rounded-full bg-tile text-primary [&_svg]:size-5">
-                {icon}
-              </span>
-            ) : null}
-            <RadixDialog.Title className="line-clamp-2 min-w-0 flex-1 text-xl leading-tight tracking-tight wrap-anywhere min-[22.5rem]:text-2xl min-[22.5rem]:leading-tight">{title}</RadixDialog.Title>
+          {/* Phones: the sheet shows it can be put away */}
+          <span aria-hidden className="mx-auto mt-2.5 h-1 w-9 shrink-0 rounded-full bg-foreground/15 sm:hidden" />
+          <div className="flex shrink-0 items-center gap-3 px-5 pt-3 pb-2 sm:px-6 sm:pt-5">
+            <RadixDialog.Title className="fc-title line-clamp-2 min-w-0 flex-1 text-xl leading-tight wrap-anywhere sm:text-[1.375rem]">{title}</RadixDialog.Title>
             <RadixDialog.Close
-              className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-tile text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+              className="-mr-1 inline-flex size-11 shrink-0 items-center justify-center rounded-xl text-muted-foreground transition-colors hover:bg-tile hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
               aria-label="Đóng"
             >
               <X className="size-5" aria-hidden />
             </RadixDialog.Close>
           </div>
           {description ? <RadixDialog.Description className="sr-only">{description}</RadixDialog.Description> : null}
-          <div onChange={markDirty} className="scroll-fade min-h-0 scroll-py-24 overflow-y-auto overscroll-contain px-5 pt-4 pb-5 sm:px-7 sm:pb-7">
+          <div onChange={markDirty} className="scroll-fade min-h-0 scroll-py-24 overflow-y-auto overscroll-contain px-5 pt-4 pb-5 sm:px-6 sm:pb-6">
             <PopupDirtyContext.Provider value={markDirty}>
               <PopupCloseContext.Provider value={() => setOpen(false)}>{children}</PopupCloseContext.Provider>
             </PopupDirtyContext.Provider>

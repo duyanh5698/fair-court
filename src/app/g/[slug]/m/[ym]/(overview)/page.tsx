@@ -2,8 +2,10 @@ import Link from "next/link";
 import { AlertTriangle, Check } from "lucide-react";
 
 import { AnimatedMoney } from "@/components/animated-money";
-import { MonthStatusBadge } from "@/components/fc/badge";
+import { MonthStatusBadge, Status } from "@/components/fc/badge";
+import { Bill, BillRow } from "@/components/fc/bill";
 import { Card, SectionTitle } from "@/components/fc/card";
+import { Notice } from "@/components/fc/notice";
 import { ExpandableTable } from "@/features/fc/expandable-table";
 import { MonthTabs } from "@/features/fc/month-tabs";
 import { PageHeader } from "@/components/page-header";
@@ -12,35 +14,48 @@ import { MoneyAmount } from "@/components/money-amount";
 import { formatVND } from "@/lib/money";
 import { monthTitle } from "@/lib/form";
 import { weekdayDate } from "@/lib/fc-format";
-import { cn } from "@/lib/utils";
 import { loadMonthPage } from "@/server/month-page";
 
 export const metadata = { title: "Tổng quan tháng" };
 
-/** One figure of the month on its own white tile: what it is on the left, how much on the right. */
-function Stat({ label, children, note }: { label: string; children: React.ReactNode; note?: string }) {
+/**
+ * The month as a bill. The answer first (did the money collected cover what was spent),
+ * then the lines it adds up from.
+ */
+function MonthBill({ totals }: { totals: { net: number; totalFee: number; totalCost: number; courtCost: number; sessionsWithPlayers: number; lessons: number } }) {
+  const short = totals.net < 0;
   return (
-    <div className="flex flex-1 flex-wrap items-center justify-between gap-x-4 gap-y-0.5 rounded-2xl bg-tile px-5 py-3.5">
-      <dt className="text-sm text-muted-foreground">
-        {label}
-        {note ? <span className="block text-xs">{note}</span> : null}
-      </dt>
-      <dd className="ml-auto text-xl tracking-tight">{children}</dd>
-    </div>
-  );
-}
-
-/** The month's answer: did the money collected cover what was spent. Green light when it did, warm when it did not. */
-function NetCard({ net }: { net: number }) {
-  const short = net < 0;
-  return (
-    <section className={cn("flex min-h-52 flex-col justify-between gap-6 rounded-3xl p-6 text-white sm:p-7", short ? "cover-short" : "cover-even")}>
-      <h2 className="text-base">Thu − Chi</h2>
-      <div className="grid gap-1">
-        <p className="text-[clamp(1.5rem,9.5cqi,2.25rem)] leading-tight tracking-[-0.03em]"><AnimatedMoney amount={net} signed className="text-white" /></p>
-        <p className="text-sm">{short ? "Thu chưa đủ chi" : "Thu đủ hoặc dư tiền"}</p>
+    <Card className="grid grid-cols-1 gap-x-10 gap-y-6 @3xl:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] @3xl:p-8">
+      <div className="flex flex-col justify-between gap-5">
+        <h2 className="fc-title text-lg">Thu − Chi</h2>
+        <div>
+          <p className="fc-numeral text-[clamp(2rem,11cqi,3.25rem)] leading-none">
+            <AnimatedMoney amount={totals.net} signed />
+          </p>
+          <Status tone={short ? "negative" : "positive"} className="mt-3">
+            {short ? "Thu chưa đủ chi" : "Thu đủ hoặc dư tiền"}
+          </Status>
+        </div>
       </div>
-    </section>
+      <Bill className="content-center border-t pt-5 @3xl:border-t-0 @3xl:border-l @3xl:pt-0 @3xl:pl-10">
+        <BillRow label="Tổng thu (phí)">
+          <AnimatedMoney amount={totals.totalFee} />
+        </BillRow>
+        <BillRow label="Tổng chi">
+          <AnimatedMoney amount={totals.totalCost} />
+        </BillRow>
+        <BillRow sub label="Sân">
+          <MoneyAmount amount={totals.courtCost} />
+        </BillRow>
+        <BillRow sub label="Khoản khác">
+          <MoneyAmount amount={totals.totalCost - totals.courtCost} />
+        </BillRow>
+        <BillRow label="Buổi có người chơi" className="mt-1 border-t pt-3">
+          {totals.sessionsWithPlayers}
+        </BillRow>
+        <BillRow label="Lượt tham gia">{totals.lessons}</BillRow>
+      </Bill>
+    </Card>
   );
 }
 
@@ -91,32 +106,16 @@ export default async function MonthOverview({ params }: { params: Promise<{ slug
       />
 
       {warnings.length ? (
-        <div className="flex gap-3 rounded-3xl bg-warning-soft px-6 py-5">
-          <AlertTriangle className="mt-0.5 size-5 shrink-0 text-warning" aria-hidden />
-          <ul className="grid list-none gap-1 text-sm text-warning">
+        <Notice tone="warning" icon={AlertTriangle}>
+          <ul className="grid list-none gap-1 text-warning">
             {warnings.map((w) => (
               <li key={w}>{w}</li>
             ))}
           </ul>
-        </div>
+        </Notice>
       ) : null}
 
-      <div className="grid grid-cols-1 gap-4 @3xl:grid-cols-[1fr_1.15fr]">
-        <NetCard net={totals.net} />
-        <Card className="p-2 sm:p-2">
-          <dl className="flex h-full flex-col gap-2">
-            <Stat label="Tổng thu (phí)">
-              <AnimatedMoney amount={totals.totalFee} />
-            </Stat>
-            <Stat label="Tổng chi" note={`Sân ${formatVND(totals.courtCost)} · khoản khác ${formatVND(totals.totalCost - totals.courtCost)}`}>
-              <AnimatedMoney amount={totals.totalCost} />
-            </Stat>
-            <Stat label="Buổi / lượt chơi" note="Số buổi có người chơi / tổng lượt tham gia">
-              {totals.sessionsWithPlayers} <span className="text-muted-foreground">/ {totals.lessons}</span>
-            </Stat>
-          </dl>
-        </Card>
-      </div>
+      <MonthBill totals={totals} />
 
       <Card className="min-w-0">
         {attendanceDays.length === 0 ? (
@@ -128,9 +127,9 @@ export default async function MonthOverview({ params }: { params: Promise<{ slug
             </div>
           </>
         ) : (
-          <ExpandableTable heading="Bảng thống kê buổi chơi" title={`Bảng thống kê buổi chơi · ${monthTitle(ctx.month.year, ctx.month.month)}`}>
+          <ExpandableTable heading="Bảng thống kê buổi chơi" title={`Bảng thống kê buổi chơi ${monthTitle(ctx.month.year, ctx.month.month).toLowerCase()}`}>
           <div>
-            <table className="w-full min-w-max border-separate border-spacing-0 text-sm [&_tbody_tr+tr_td]:border-t [&_th]:bg-card [&_th]:font-normal">
+            <table className="w-full min-w-max border-separate border-spacing-0 text-sm [&_tbody_tr+tr_td]:border-t [&_th]:border-b [&_th]:bg-card [&_th]:font-medium">
               <thead>
                 <tr className="text-left text-xs text-muted-foreground">
                   <th className="sticky top-0 left-0 z-20 hidden w-12 min-w-12 px-3 py-3 sm:table-cell">STT</th>
@@ -138,7 +137,7 @@ export default async function MonthOverview({ params }: { params: Promise<{ slug
                   <th className="sticky top-0 z-10 hidden px-3 py-3 sm:table-cell">Giới tính</th>
                   {attendanceDays.map((d) => (
                     <th key={d.sessionId} className="sticky top-0 z-10 px-3 py-3 text-center whitespace-nowrap">
-                      <span className="text-sm text-foreground">{weekdayDate(d.playDate)}</span>
+                      <span className="text-sm font-medium text-foreground">{weekdayDate(d.playDate)}</span>
                       {d.timeLabel ? <span className="block text-xs font-normal">{d.timeLabel}</span> : null}
                       {d.courtName ? <span className="mx-auto block w-max max-w-40 text-xs font-normal wrap-anywhere whitespace-normal">{d.courtName}</span> : null}
                     </th>
@@ -163,14 +162,14 @@ export default async function MonthOverview({ params }: { params: Promise<{ slug
                   </tr>
                 ))}
                 <tr className="font-medium">
-                  <td className="sticky left-0 z-10 hidden bg-brand-soft px-3 py-3 sm:table-cell" />
-                  <td className="sticky left-0 z-10 bg-brand-soft px-3 py-3 sm:left-12"><span className="block w-max max-w-32 sm:max-w-64">Số người mỗi buổi</span></td>
-                  <td className="hidden bg-brand-soft px-3 py-3 sm:table-cell" />
+                  <td className="sticky left-0 z-10 hidden bg-tile px-3 py-3 sm:table-cell" />
+                  <td className="sticky left-0 z-10 bg-tile px-3 py-3 sm:left-12"><span className="block w-max max-w-32 sm:max-w-64">Số người mỗi buổi</span></td>
+                  <td className="hidden bg-tile px-3 py-3 sm:table-cell" />
                   {attendanceDays.map((d) => (
-                    <td key={d.sessionId} className="bg-brand-soft px-3 py-3 text-center">{d.attendeeCount}</td>
+                    <td key={d.sessionId} className="bg-tile px-3 py-3 text-center">{d.attendeeCount}</td>
                   ))}
-                  <td className="bg-brand-soft px-3 py-3 text-center">{totalSessionsJoined}</td>
-                  <td className="bg-brand-soft px-3 py-3 text-right"><MoneyAmount amount={totalOwed} /></td>
+                  <td className="bg-tile px-3 py-3 text-center">{totalSessionsJoined}</td>
+                  <td className="bg-tile px-3 py-3 text-right"><MoneyAmount amount={totalOwed} /></td>
                 </tr>
               </tbody>
             </table>

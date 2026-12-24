@@ -23,14 +23,14 @@ export function keepValuesAfterSubmit(event: FormEvent<HTMLFormElement>) {
 export function FormMessage({ error, success }: { error?: string; success?: string }) {
   if (error) {
     return (
-      <p role="alert" className="rounded-2xl bg-negative-soft px-4 py-3 text-sm text-destructive">
+      <p role="alert" className="rounded-xl bg-negative-soft px-4 py-3 text-sm text-destructive">
         {error}
       </p>
     );
   }
   if (success) {
     return (
-      <p role="status" className="rounded-2xl bg-positive-soft px-4 py-3 text-sm text-positive">
+      <p role="status" className="rounded-xl bg-positive-soft px-4 py-3 text-sm text-positive">
         {success}
       </p>
     );

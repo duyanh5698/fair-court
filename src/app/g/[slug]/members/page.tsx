@@ -1,11 +1,14 @@
 import Link from "next/link";
+import { Eye } from "lucide-react";
 
 import { Card, SectionTitle } from "@/components/fc/card";
 import { FcForm, TextField } from "@/components/fc/form";
 import { GenderPicker } from "@/components/fc/gender-picker";
+import { Notice } from "@/components/fc/notice";
 import { Row, RowList } from "@/components/fc/row-list";
 import { MemberEditDialog } from "@/features/fc/member-edit-dialog";
 import { MemberAvatar } from "@/components/member-avatar";
+import { Button } from "@/components/ui/button";
 import { BANKS } from "@/lib/banks";
 import { GENDER_LABEL } from "@/lib/fc-format";
 import { addMember } from "@/server/actions/group";
@@ -26,7 +29,7 @@ export default async function MembersPage({ params }: { params: Promise<{ slug: 
 
   return (
     <div className="grid grid-cols-1 gap-6">
-      <PageHeader title="Thành viên" description={`${active.length} người đang chơi${retired.length ? ` · ${retired.length} đã nghỉ` : ""}`} />
+      <PageHeader title="Thành viên" description={`${active.length} người đang chơi${retired.length ? `, ${retired.length} đã nghỉ` : ""}`} />
 
       {viewer.hostPass ? (
         <Card>
@@ -42,12 +45,16 @@ export default async function MembersPage({ params }: { params: Promise<{ slug: 
           </FcForm>
         </Card>
       ) : (
-        <p className="rounded-3xl bg-card px-6 py-5 text-sm shadow-card">
-          Chỉ host mới thêm được thành viên mới.{" "}
-          <Link href={`/g/${slug}/host`} className="rounded-sm font-medium text-primary underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
-            Vào chế độ host
-          </Link>
-        </p>
+        <Notice
+          icon={Eye}
+          action={
+            <Button asChild variant="secondary" size="sm">
+              <Link href={`/g/${slug}/host`}>Vào chế độ host</Link>
+            </Button>
+          }
+        >
+          <p>Chỉ host mới thêm được thành viên mới.</p>
+        </Notice>
       )}
 
       <Card>
@@ -58,12 +65,12 @@ export default async function MembersPage({ params }: { params: Promise<{ slug: 
             <Row key={m.id}>
                 <MemberAvatar name={m.name} />
                 <div className="min-w-0 flex-1">
-                  <p className="truncate">{m.name}</p>
-                  <p className="text-xs text-muted-foreground">
+                  <p className={m.active ? "truncate font-medium" : "truncate font-medium text-muted-foreground"}>{m.name}</p>
+                  <p className="text-sm text-muted-foreground">
                     {GENDER_LABEL[m.gender]}
-                    {!m.active ? " · đã nghỉ" : ""}
-                    {m.bankCode && m.bankAccount ? " · có tài khoản nhận tiền" : ""}
-                    {qrFor(m.id, "host")?.hasImage ? " · có QR nhận phí" : ""}
+                    {!m.active ? ", đã nghỉ" : ""}
+                    {m.bankCode && m.bankAccount ? ", có tài khoản nhận tiền" : ""}
+                    {qrFor(m.id, "host")?.hasImage ? ", có QR nhận phí" : ""}
                   </p>
                 </div>
                 <MemberEditDialog

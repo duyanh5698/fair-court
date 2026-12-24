@@ -54,7 +54,7 @@ export function DatePicker({ defaultValue, onChange, ...field }: PickerProps & {
         selected={selected}
         defaultMonth={selected}
         onSelect={(date) => date && pick(toIso(date))}
-        className={cn("p-3 [--cell-radius:9999px] [&_td_button]:rounded-full [@media(max-height:640px)]:p-2", pickerCells)}
+        className={cn("p-3 [--cell-radius:10px] [&_td_button]:rounded-[10px] [@media(max-height:640px)]:p-2", pickerCells)}
         classNames={{
           caption_label: "text-base font-medium capitalize",
           // Today in the accent colour rather than on a grey cell

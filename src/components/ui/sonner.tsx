@@ -38,7 +38,7 @@ const Toaster = ({ ...props }: ToasterProps) => {
           "--normal-bg": "var(--popover)",
           "--normal-text": "var(--popover-foreground)",
           "--normal-border": "var(--border)",
-          "--border-radius": "24px",
+          "--border-radius": "16px",
           // Rich colors from the app palette, so light and dark themes both follow the tokens
           "--success-bg": "var(--popover)",
           "--success-border": "transparent",

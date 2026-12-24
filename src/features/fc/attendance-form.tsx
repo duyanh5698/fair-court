@@ -37,7 +37,7 @@ export function AttendanceForm({ ym, action, members, attendeeIds }: Props) {
         className={cn(
           "flex flex-wrap items-center gap-3",
           // Above the phone's bottom navigation while there is something to save
-          dirty && "sticky bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-30 rounded-full bg-popover p-1.5 shadow-float lg:static lg:bg-transparent lg:p-0 lg:shadow-none",
+          dirty && "sticky bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-30 rounded-2xl bg-popover p-1.5 shadow-float lg:static lg:bg-transparent lg:p-0 lg:shadow-none",
         )}
       >
         <SubmitButton disabled={!dirty}>Lưu điểm danh</SubmitButton>

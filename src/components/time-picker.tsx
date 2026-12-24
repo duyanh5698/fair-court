@@ -44,7 +44,7 @@ function Cells({ label, options, value, disabled, onPick }: CellsProps) {
             tabIndex={i === tabStop ? 0 : -1}
             onFocus={() => setFocused(i)}
             onClick={() => onPick(option)}
-            className="size-(--cell-size) rounded-full border-0 leading-none font-normal tabular aria-pressed:bg-primary aria-pressed:text-primary-foreground aria-pressed:hover:bg-primary aria-pressed:hover:text-primary-foreground"
+            className="size-(--cell-size) rounded-[10px] border-0 leading-none font-normal tabular aria-pressed:bg-primary aria-pressed:text-primary-foreground aria-pressed:hover:bg-primary aria-pressed:hover:text-primary-foreground"
           >
             {option}
           </Button>

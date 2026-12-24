@@ -1,23 +1,23 @@
 import Link from "next/link";
-import { Eye } from "lucide-react";
+import { Eye, Lock } from "lucide-react";
 
+import { Notice } from "@/components/fc/notice";
 import { Button } from "@/components/ui/button";
 
 /** Shown in place of a form that only hosts can use. Says what to do, never redirects. */
 export function HostNotice({ slug, what, closed }: { slug: string; what: string; closed?: boolean }) {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 rounded-3xl bg-card px-5 py-4 shadow-card sm:pl-7">
-      <div className="flex items-start gap-3">
-        <Eye className="mt-0.5 size-5 shrink-0 text-muted-foreground" aria-hidden />
-        <p className="text-sm">
-          {closed ? "Tháng đã khoá nên không sửa được. Host có thể mở lại ở Quản lý nhóm." : `Bạn đang chỉ xem. ${what} chỉ host mới làm được.`}
-        </p>
-      </div>
-      {closed ? null : (
-        <Button asChild>
-          <Link href={`/g/${slug}/host`}>Vào chế độ host</Link>
-        </Button>
-      )}
-    </div>
+    <Notice
+      icon={closed ? Lock : Eye}
+      action={
+        closed ? null : (
+          <Button asChild variant="secondary" size="sm">
+            <Link href={`/g/${slug}/host`}>Vào chế độ host</Link>
+          </Button>
+        )
+      }
+    >
+      <p>{closed ? "Tháng đã khoá nên không sửa được. Host có thể mở lại ở Quản lý nhóm." : `Bạn đang chỉ xem. ${what} chỉ host mới làm được.`}</p>
+    </Notice>
   );
 }

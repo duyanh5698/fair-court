@@ -36,7 +36,7 @@ function PopoverContent({
         exit={{ opacity: 0, scale: 0.92 }}
         transition={{ type: "spring", stiffness: 420, damping: 30 }}
         className={cn(
-          "z-50 flex w-72 origin-(--radix-popover-content-transform-origin) flex-col gap-2.5 rounded-3xl bg-popover p-3 text-sm text-popover-foreground shadow-float outline-hidden",
+          "z-50 flex w-72 origin-(--radix-popover-content-transform-origin) flex-col gap-2.5 rounded-2xl bg-popover p-3 text-sm text-popover-foreground shadow-float outline-hidden",
           className
         )}
         {...props}

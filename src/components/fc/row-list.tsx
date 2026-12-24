@@ -6,5 +6,5 @@ export function RowList({ className, ...props }: React.ComponentProps<"ul">) {
 }
 
 export function Row({ className, ...props }: React.ComponentProps<"li">) {
-  return <li className={cn("flex min-h-14 items-center gap-3 py-3", className)} {...props} />;
+  return <li className={cn("flex min-h-14 items-center gap-3 py-3 first:pt-0 last:pb-0", className)} {...props} />;
 }

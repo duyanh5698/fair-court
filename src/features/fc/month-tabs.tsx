@@ -14,7 +14,7 @@ import { monthNav } from "./nav";
 const SLIDE: Transition = { type: "spring", stiffness: 350, damping: 35 };
 
 /**
- * The pill under the open tab. Every page of the month, and its loading screen, draws its own tab bar,
+ * The white key under the open tab. Every page of the month, and its loading screen, draws its own tab bar,
  * so the pill's place is kept out here: the next bar goes on from where the last one was.
  */
 const pill = { x: motionValue(0), width: motionValue(0), href: null as string | null, left: 0, size: 0 };
@@ -70,10 +70,10 @@ export function MonthTabs() {
   }, [activeHref, reduceMotion]);
 
   return (
-    <nav aria-label="Các trang của tháng" className="overflow-x-auto rounded-full">
-      <ul ref={list} className="relative flex w-max min-w-max gap-1 rounded-full bg-card p-1">
-        <motion.li aria-hidden role="presentation" style={{ x: pill.x, width: pill.width }} className="absolute inset-y-1 left-0 rounded-full bg-brand-soft" />
-        {items.map(({ label, href, icon: Icon }) => {
+    <nav aria-label="Các trang của tháng" className="-m-px overflow-x-auto rounded-xl p-px">
+      <ul ref={list} className="relative flex w-max min-w-max gap-1 rounded-xl bg-muted p-1">
+        <motion.li aria-hidden role="presentation" style={{ x: pill.x, width: pill.width }} className="absolute inset-y-1 left-0 rounded-lg bg-thumb shadow-thumb" />
+        {items.map(({ label, href }) => {
           const active = href === activeHref;
           return (
             <li key={href}>
@@ -81,13 +81,12 @@ export function MonthTabs() {
                 href={href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "relative inline-flex min-h-11 items-center gap-2 rounded-full px-3 text-sm font-medium transition-colors duration-300 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset sm:px-4",
-                  active ? "text-primary" : "text-muted-foreground hover:text-foreground",
-                  // Until the pill has been measured
-                  active && !hydrated && "bg-brand-soft",
+                  "relative inline-flex min-h-10 items-center rounded-lg px-3.5 text-sm font-medium transition-colors duration-300 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset pointer-coarse:min-h-11 sm:px-4",
+                  active ? "text-foreground" : "text-muted-foreground hover:text-foreground",
+                  // Until the key has been measured
+                  active && !hydrated && "bg-thumb shadow-thumb",
                 )}
               >
-                <Icon className="hidden size-4 sm:block" aria-hidden />
                 {label}
               </Link>
             </li>

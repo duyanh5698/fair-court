@@ -5,8 +5,12 @@ import { Check } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { GENDER_LABEL } from "@/lib/fc-format";
+import { cn } from "@/lib/utils";
 
 export type PickableMember = { id: string; name: string; gender: string };
+
+/** The square a tick goes in, on every list where people are ticked off */
+export const tickBox = "flex size-5.5 shrink-0 items-center justify-center rounded-md";
 
 /** Tick people: a live count, select all, and one checkbox per member, sent as m_<memberId>. */
 export function MemberPicker({ members, chosen, onChange }: { members: PickableMember[]; chosen: ReadonlySet<string>; onChange: (next: ReadonlySet<string>) => void }) {
@@ -33,16 +37,16 @@ export function MemberPicker({ members, chosen, onChange }: { members: PickableM
       <ul className="grid gap-2 sm:grid-cols-2">
         {members.map((m) => (
           <li key={m.id} className="min-w-0">
-            <label className="relative flex min-h-13 cursor-pointer items-center gap-3 rounded-full bg-field pr-5 pl-3.5 transition-colors hover:bg-[color-mix(in_oklab,var(--field),var(--foreground)_4%)] has-checked:bg-brand-soft has-focus-visible:ring-2 has-focus-visible:ring-ring">
+            <label className="relative flex min-h-12 cursor-pointer items-center gap-3 rounded-xl bg-field pr-3.5 pl-3 transition-colors hover:bg-[color-mix(in_oklab,var(--field),var(--foreground)_4%)] has-checked:bg-brand-soft has-focus-visible:ring-2 has-focus-visible:ring-ring">
               <input type="checkbox" name={`m_${m.id}`} value="1" checked={chosen.has(m.id)} onChange={() => toggle(m.id)} className="peer sr-only" />
               <span
                 aria-hidden
-                className="flex size-6 shrink-0 items-center justify-center rounded-full text-transparent ring-1 ring-foreground/50 transition-colors ring-inset peer-checked:bg-primary peer-checked:text-primary-foreground peer-checked:ring-0"
+                className={cn(tickBox, "bg-card text-transparent ring-1 ring-foreground/50 transition-colors ring-inset peer-checked:bg-primary peer-checked:text-primary-foreground peer-checked:ring-0 dark:bg-transparent")}
               >
-                <Check className="size-4" strokeWidth={2.5} />
+                <Check className="size-4" strokeWidth={3} />
               </span>
               <span className="min-w-0 truncate">{m.name}</span>
-              <span className="ml-auto text-xs text-muted-foreground">{GENDER_LABEL[m.gender]}</span>
+              <span className="ml-auto text-sm text-muted-foreground">{GENDER_LABEL[m.gender]}</span>
             </label>
           </li>
         ))}

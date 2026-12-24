@@ -1,9 +1,9 @@
 import Link from "next/link";
-import { ArrowRight, Eye, ShieldCheck } from "lucide-react";
+import { ChevronRight, Eye, ShieldCheck } from "lucide-react";
 
 import { MonthStatusBadge } from "@/components/fc/badge";
 import { Card, SectionTitle } from "@/components/fc/card";
-import { Effect } from "@/components/animate-ui/primitives/effects/effect";
+import { Notice } from "@/components/fc/notice";
 import { MoneyAmount } from "@/components/money-amount";
 import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
@@ -29,71 +29,71 @@ export default async function GroupHome({ params }: { params: Promise<{ slug: st
   const rows = await Promise.all(months.map(async (m) => ({ m, ledger: (await loadMonth(group, m)).ledger })));
 
   return (
-    <div className="grid grid-cols-1 gap-8">
+    <div className="grid grid-cols-1 gap-6">
       <PageHeader title={group.name} />
 
       {viewer.hostPass ? (
-        <div className="flex items-center gap-3 rounded-full bg-brand-soft px-6 py-3.5 text-accent-foreground max-sm:rounded-3xl">
-          <ShieldCheck className="size-5 shrink-0" aria-hidden />
-          <p className="text-sm">
-            {viewer.admin ? "Bạn là admin: có thể làm mọi thứ." : "Bạn đang ở chế độ host: có thể ghi và sửa mọi thứ trên máy này."}
-          </p>
-        </div>
+        <Notice tone="brand" icon={ShieldCheck}>
+          <p>{viewer.admin ? "Bạn là admin: có thể làm mọi thứ." : "Bạn đang ở chế độ host: có thể ghi và sửa mọi thứ trên máy này."}</p>
+        </Notice>
       ) : (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-3xl bg-card px-5 py-4 shadow-card sm:pl-7">
-          <div className="flex items-center gap-3">
-            <Eye className="size-5 shrink-0 text-muted-foreground" aria-hidden />
-            <p className="text-sm">Bạn đang chỉ xem. Host mới được ghi buổi và khoản chi.</p>
-          </div>
-          <Button asChild size="touch">
-            <Link href={`/g/${slug}/host`}>
-              Vào chế độ host
-              <ArrowRight aria-hidden />
-            </Link>
-          </Button>
-        </div>
+        <Notice
+          icon={Eye}
+          action={
+            <Button asChild size="sm">
+              <Link href={`/g/${slug}/host`}>Vào chế độ host</Link>
+            </Button>
+          }
+        >
+          <p>Bạn đang chỉ xem. Host mới được ghi buổi và khoản chi.</p>
+        </Notice>
       )}
 
-      <section className="space-y-4">
+      <section>
         <SectionTitle aside={rows.length > 0 ? createMonth : null}>Các tháng</SectionTitle>
         {rows.length === 0 ? (
           viewer.hostPass ? (
             <Card>
-              <p className="text-xl tracking-tight">Chưa có tháng nào</p>
+              <p className="fc-title text-lg">Chưa có tháng nào</p>
               <p className="mt-1 mb-5 text-sm text-muted-foreground">Tạo tháng đầu tiên để bắt đầu ghi buổi chơi và khoản chi.</p>
               {createMonth}
             </Card>
           ) : (
             <Card>
-              <p className="text-xl tracking-tight">Chưa có tháng nào</p>
+              <p className="fc-title text-lg">Chưa có tháng nào</p>
               <p className="mt-1 text-sm text-muted-foreground">Host sẽ tạo tháng đầu tiên. Khi đó các tháng sẽ hiện ở đây.</p>
             </Card>
           )
         ) : (
-          <ul className="grid grid-cols-1 gap-4 @2xl:grid-cols-2">
-            {rows.map(({ m, ledger }, index) => (
-              <li key={m.id}>
-                <Effect inView slide={{ offset: 24 }} delay={(index % 2) * 90} className="h-full">
+          <Card className="overflow-hidden p-0 sm:p-0">
+            <ul className="grid grid-cols-1 divide-y">
+              {rows.map(({ m, ledger }) => (
+                <li key={m.id}>
                   <Link
                     href={`/g/${slug}/m/${ymLabel(m.year, m.month)}`}
-                    className="flex h-full flex-col gap-4 rounded-3xl bg-card p-5 shadow-card transition-colors hover:bg-tile focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:p-7"
+                    className="group flex flex-wrap items-center gap-x-6 gap-y-3 px-5 py-5 transition-colors hover:bg-tile focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset sm:px-6"
                   >
-                    <div className="flex items-center justify-between gap-3">
-                      <p className="text-xl tracking-tight">{monthTitle(m.year, m.month)}</p>
-                      <MonthStatusBadge status={m.status} />
+                    <div className="min-w-0 flex-1 basis-56">
+                      <p className="flex flex-wrap items-center gap-x-4 gap-y-1">
+                        <span className="fc-title text-xl">{monthTitle(m.year, m.month)}</span>
+                        <MonthStatusBadge status={m.status} />
+                      </p>
+                      <p className="mt-1 text-sm text-muted-foreground">
+                        {ledger.totals.sessionsWithPlayers} buổi, {ledger.totals.lessons} lượt chơi, tổng chi <MoneyAmount amount={ledger.totals.totalCost} />
+                      </p>
                     </div>
-                    <p className="text-sm text-muted-foreground">
-                      {ledger.totals.sessionsWithPlayers} buổi · {ledger.totals.lessons} lượt chơi · tổng chi <MoneyAmount amount={ledger.totals.totalCost} />
-                    </p>
-                    <div className="mt-auto flex items-end justify-between gap-3 pt-6">
-                      <span className="text-sm text-muted-foreground">Thu − Chi</span>
-                      <MoneyAmount amount={ledger.totals.net} signed className="text-3xl tracking-[-0.03em]" />
+                    <div className="flex items-center gap-3 max-sm:w-full">
+                      <p className="flex flex-1 items-baseline justify-between gap-3 leading-tight sm:block sm:text-right">
+                        <span className="block text-sm text-muted-foreground">Thu − Chi</span>
+                        <MoneyAmount amount={ledger.totals.net} signed className="fc-numeral text-2xl" />
+                      </p>
+                      <ChevronRight className="size-5 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 max-sm:hidden" aria-hidden />
                     </div>
                   </Link>
-                </Effect>
-              </li>
-            ))}
-          </ul>
+                </li>
+              ))}
+            </ul>
+          </Card>
         )}
       </section>
     </div>

@@ -45,10 +45,10 @@ export function GroupManage({
           {months.map((m) => (
             <li key={m.id} className="py-3 first:pt-0 last:pb-0">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <Link href={`/g/${slug}/m/${m.year}-${String(m.month).padStart(2, "0")}`} className="inline-flex min-h-11 items-center rounded-sm underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
+                <Link href={`/g/${slug}/m/${m.year}-${String(m.month).padStart(2, "0")}`} className="fc-title inline-flex min-h-11 items-center rounded-sm text-lg underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
                   {monthTitle(m.year, m.month)}
                 </Link>
-                <div className="flex items-center gap-3">
+                <div className="flex items-center gap-4">
                   <MonthStatusBadge status={m.status} />
                   <FcForm action={setMonthLock} noSubmit>
                     <input type="hidden" name="monthId" value={m.id} />
@@ -57,8 +57,8 @@ export function GroupManage({
                   </FcForm>
                 </div>
               </div>
-              <p className="mt-1 text-xs text-muted-foreground max-sm:mt-3">
-                Giá sân mặc định {formatVND(m.courtFeeDefault)} · {SHORTFALL_LABEL[m.shortfallMode]}
+              <p className="mt-1 text-sm text-muted-foreground max-sm:mt-3">
+                Giá sân mặc định {formatVND(m.courtFeeDefault)}. {SHORTFALL_LABEL[m.shortfallMode]}.
               </p>
               <details>
                 <summary className="min-h-11 w-fit cursor-pointer content-center rounded-sm text-sm font-medium underline-offset-4 marker:text-primary hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">Sửa giá sân mặc định</summary>

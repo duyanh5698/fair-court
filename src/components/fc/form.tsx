@@ -65,7 +65,7 @@ export function FcForm({ id, action, className, children, submitLabel = "Lưu", 
         className={cn("grid grid-cols-1 gap-3", className)}
       >
         {state?.error ? (
-          <p role="alert" className="rounded-2xl bg-negative-soft px-4 py-3 text-sm text-destructive">
+          <p role="alert" className="rounded-xl bg-negative-soft px-4 py-3 text-sm text-destructive">
             {state.error}
           </p>
         ) : null}
@@ -90,7 +90,7 @@ export function FormActions({ sticky = false, children }: { sticky?: boolean; ch
         inPopup && "max-sm:*:flex-1",
         sticky &&
           inPopup &&
-          "pointer-events-none sticky -bottom-5 z-20 -mx-5 -mb-5 bg-linear-to-t from-popup from-75% to-transparent px-5 pt-8 pb-5 *:pointer-events-auto sm:-bottom-7 sm:-mx-7 sm:-mb-7 sm:px-7 sm:pb-7",
+          "pointer-events-none sticky -bottom-5 z-20 -mx-5 -mb-5 bg-linear-to-t from-popup from-75% to-transparent px-5 pt-8 pb-5 *:pointer-events-auto sm:-bottom-6 sm:-mx-6 sm:-mb-6 sm:px-6 sm:pb-6",
       )}
     >
       {children}
@@ -102,8 +102,8 @@ export function useFieldErrors() {
   return useContext(ErrorsContext);
 }
 
-/** Look of a control inside <Field>: one soft tile with the label at its top and the value below. */
-export const fieldControl = "h-15 rounded-2xl px-4 pt-6 pb-2 text-base";
+/** Look of a control inside <Field>: one washed box with the label at its top and the value below. */
+export const fieldControl = "h-15 rounded-xl px-3.5 pt-6 pb-2 text-base";
 
 /** One tile holding the label and its control, hint or error below. `id` is the control's id; it defaults to the field name. */
 export function Field({ id, name, label, hint, children }: { id?: string; name: string; label: string; hint?: string; children: ReactNode }) {
@@ -113,7 +113,7 @@ export function Field({ id, name, label, hint, children }: { id?: string; name: 
     <div className="grid grid-cols-1 content-start gap-1.5">
       <div className="relative">
         {/* Taps fall through to the control, which fills the whole tile */}
-        <label htmlFor={controlId} className="pointer-events-none absolute inset-x-4 top-2.5 z-10 truncate text-xs text-muted-foreground">
+        <label htmlFor={controlId} className="pointer-events-none absolute inset-x-3.5 top-2.5 z-10 truncate text-xs font-medium text-muted-foreground">
           {label}
         </label>
         {children}
@@ -191,7 +191,7 @@ export function FixedField({ name, value }: { name: string; value: string }) {
     <>
       <input type="hidden" name={name} value={value} />
       {error ? (
-        <p role="alert" tabIndex={-1} data-invalid="true" className="rounded-2xl bg-negative-soft px-4 py-3 text-sm text-destructive outline-none">
+        <p role="alert" tabIndex={-1} data-invalid="true" className="rounded-xl bg-negative-soft px-4 py-3 text-sm text-destructive outline-none">
           {error}
         </p>
       ) : null}

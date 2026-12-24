@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { Layers, House, type LucideIcon } from "lucide-react";
 
 import { Highlight, HighlightItem } from "@/components/animate-ui/primitives/effects/highlight";
+import { sideHighlight } from "@/lib/side";
 import { cn } from "@/lib/utils";
 
 const ITEMS: { id: string; label: string; icon: LucideIcon }[] = [
@@ -55,9 +56,9 @@ export function HomeNav({ sections }: { sections: string[] }) {
   }
 
   return (
-    <nav aria-label="Trang chủ" className="mt-10 shrink-0">
-      <Highlight controlledItems value={active} click={false} className="inset-0 rounded-full bg-tile shadow-card">
-        <ul className="space-y-1.5">
+    <nav aria-label="Trang chủ" className="mt-8 shrink-0">
+      <Highlight controlledItems value={active} click={false} className={sideHighlight}>
+        <ul className="space-y-0.5">
           {items.map(({ id, label, icon: Icon }) => {
             const current = active === id;
             return (
@@ -67,11 +68,11 @@ export function HomeNav({ sections }: { sections: string[] }) {
                   onClick={(event) => go(event, id)}
                   aria-current={current ? "location" : undefined}
                   className={cn(
-                    "flex min-h-12 items-center gap-3 rounded-full px-4 transition-colors duration-300 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
-                    current ? "font-medium" : "bg-card/70 text-muted-foreground hover:bg-card hover:text-foreground",
+                    "flex min-h-11 items-center gap-3 rounded-xl px-3 transition-colors duration-300 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
+                    current ? "font-medium" : "text-muted-foreground hover:bg-foreground/5 hover:text-foreground",
                   )}
                 >
-                  <Icon className={cn("size-5 shrink-0", current && "text-primary")} aria-hidden />
+                  <Icon className={cn("size-4.5 shrink-0", current && "text-primary")} aria-hidden />
                   {label}
                 </a>
               </HighlightItem>

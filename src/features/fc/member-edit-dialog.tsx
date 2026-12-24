@@ -1,5 +1,3 @@
-import { UserRound } from "lucide-react";
-
 import { FcForm, SelectField, TextField } from "@/components/fc/form";
 import { GenderPicker } from "@/components/fc/gender-picker";
 import { PopupDialog } from "@/components/fc/popup-dialog";
@@ -27,7 +25,6 @@ export function MemberEditDialog({ slug, member, qr, bankOptions }: Props) {
   return (
     <PopupDialog
       title={`Sửa ${member.name}`}
-      icon={<UserRound />}
       description="Thông tin, tài khoản nhận tiền và mã QR của thành viên."
       trigger={
         <Button size="sm" variant="outline" aria-label={`Sửa ${member.name}`}>
@@ -37,7 +34,7 @@ export function MemberEditDialog({ slug, member, qr, bankOptions }: Props) {
     >
       <div className="grid grid-cols-1 gap-8">
         <section className="grid grid-cols-1 gap-3">
-          <h3 className="px-1 text-sm font-medium">Thông tin</h3>
+          <h3 className="fc-title">Thông tin</h3>
           <FcForm action={updateMember} submitLabel="Lưu thông tin" keepValues>
             <input type="hidden" name="slug" value={slug} />
             <input type="hidden" name="memberId" value={member.id} />
@@ -48,7 +45,7 @@ export function MemberEditDialog({ slug, member, qr, bankOptions }: Props) {
         </section>
 
         <section className="grid grid-cols-1 gap-3">
-          <h3 className="px-1 text-sm font-medium">Tài khoản nhận tiền (VietQR)</h3>
+          <h3 className="fc-title">Tài khoản nhận tiền (VietQR)</h3>
           <FcForm action={saveBankAccount.bind(null, slug)} submitLabel="Lưu tài khoản" keepValues>
             <input type="hidden" name="memberId" value={member.id} />
             <SelectField name="bankCode" label="Ngân hàng" options={bankOptions} defaultValue={member.bankCode ?? ""} placeholder="Chọn ngân hàng" />
@@ -58,7 +55,7 @@ export function MemberEditDialog({ slug, member, qr, bankOptions }: Props) {
         </section>
 
         <section className="grid grid-cols-1 gap-3">
-          <h3 className="px-1 text-sm font-medium">Mã QR</h3>
+          <h3 className="fc-title">Mã QR</h3>
           <QrUploader title="QR nhận phí (host)" memberId={member.id} kind="host" action={uploadQr.bind(null, slug)} removeAction={removeQr.bind(null, slug, member.id, "host")} hasImage={qr.host} />
           <QrUploader title="QR hoàn trả (người đã ứng tiền)" memberId={member.id} kind="payer" action={uploadQr.bind(null, slug)} removeAction={removeQr.bind(null, slug, member.id, "payer")} hasImage={qr.payer} />
         </section>

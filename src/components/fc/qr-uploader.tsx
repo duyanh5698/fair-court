@@ -42,11 +42,11 @@ export function QrUploader({ title, memberId, kind, action, removeAction, hasIma
   }
 
   return (
-    <div className="grid grid-cols-1 gap-3 rounded-3xl bg-tile p-5 [--field:var(--muted)]">
+    <div className="grid grid-cols-1 gap-3 rounded-2xl bg-tile p-4">
       <p className="font-medium">{title}</p>
-      <p className="text-xs text-muted-foreground">{hasImage ? "Đã có ảnh QR. Tải ảnh mới để thay." : "Chưa có ảnh QR."}</p>
+      <p className="-mt-2 text-sm text-muted-foreground">{hasImage ? "Đã có ảnh QR. Tải ảnh mới để thay." : "Chưa có ảnh QR."}</p>
       <div className="flex min-w-0 flex-wrap items-center gap-3">
-        <label className={buttonVariants({ variant: "secondary", className: "relative cursor-pointer has-focus-visible:ring-2 has-focus-visible:ring-ring" })}>
+        <label className={buttonVariants({ variant: "outline", className: "relative cursor-pointer has-focus-visible:ring-2 has-focus-visible:ring-ring" })}>
           <ImageUp aria-hidden />
           Chọn ảnh
           <input type="file" accept="image/png,image/jpeg,image/webp" onChange={(e) => onPick(e.target.files?.[0])} aria-label={`Chọn ảnh ${title}`} className="sr-only" />

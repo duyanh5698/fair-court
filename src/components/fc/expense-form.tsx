@@ -28,7 +28,7 @@ export function ExpenseForm({ slug, ym, members, sessions, defaults, canDelete }
   const memberOptions = members.filter((m) => m.active || m.id === defaults.payerMemberId).map((m) => ({ value: m.id, label: m.name }));
   const sessionOptions = sessions
     ?.filter((s) => s.status !== "cancelled" || s.id === defaults.sessionId)
-    .map((s) => ({ value: s.id, label: s.courtName ? `${sessionWhen(s)} · ${s.courtName}` : sessionWhen(s) }));
+    .map((s) => ({ value: s.id, label: s.courtName ? `${sessionWhen(s)}, ${s.courtName}` : sessionWhen(s) }));
   return (
     <div className="grid grid-cols-1 gap-6">
       <FcForm action={saveExpense.bind(null, slug, ym)} closePopup submitLabel={defaults.id ? "Lưu khoản chi" : "Thêm khoản chi"} pendingLabel="Đang lưu…">

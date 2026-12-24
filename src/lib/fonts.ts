@@ -1,15 +1,16 @@
-import { Google_Sans_Flex } from "next/font/google";
+import { Bricolage_Grotesque } from "next/font/google";
 
-/** The one typeface: round terminals (ROND), full Vietnamese marks and digits of one width for money columns */
-export const bodyFont = Google_Sans_Flex({
+/**
+ * The one typeface. Its width axis sets the voices (see fc-display, fc-title, fc-numeral in globals.css):
+ * narrow and heavy for titles and amounts, full width for reading. Full Vietnamese marks, digits of one width.
+ */
+export const bodyFont = Bricolage_Grotesque({
   subsets: ["latin", "vietnamese"],
-  axes: ["ROND"],
+  axes: ["opsz", "wdth"],
   display: "swap",
-  // Next has no size data for this font, so name the fallback here
-  adjustFontFallback: false,
   fallback: ["system-ui", "sans-serif"],
   variable: "--font-sans",
 });
 
-/** Class for a page title (h1): large and light, never bold */
-export const pageTitle = "text-3xl leading-tight font-normal tracking-[-0.03em] wrap-anywhere text-balance sm:text-4xl";
+/** Class for a page title (h1). The line height leaves room for stacked Vietnamese marks. */
+export const pageTitle = "fc-display text-[1.75rem] leading-[1.18] wrap-anywhere text-balance sm:text-[2.25rem]";

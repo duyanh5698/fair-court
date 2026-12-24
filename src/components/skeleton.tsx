@@ -2,7 +2,7 @@ import { cn } from "@/lib/utils";
 
 /** Grey block standing in for content that is still loading */
 export function Skeleton({ className }: { className?: string }) {
-  return <div className={cn("animate-pulse rounded-full bg-foreground/6", className)} />;
+  return <div className={cn("animate-pulse rounded-lg bg-foreground/7", className)} />;
 }
 
 /** Wrapper that tells screen readers the page is loading */
@@ -23,11 +23,11 @@ export function HeaderSkeleton({ context = false, action = false, tabs }: { cont
         {/* As tall as the lines of PageHeader, so nothing below moves when the page arrives */}
         <div className="min-w-0 flex-1 space-y-1">
           {context ? <div className="flex h-5 items-center"><Skeleton className="h-3.5 w-28" /></div> : null}
-          <div className="flex h-[2.34375rem] items-center sm:h-[2.8125rem]"><Skeleton className="h-8 w-56 max-w-full" /></div>
+          <div className="flex h-[2.065rem] items-center sm:h-[2.655rem]"><Skeleton className="h-8 w-56 max-w-full" /></div>
         </div>
         {action ? <Skeleton className="h-11 w-32" /> : null}
       </div>
-      {tabs ? <div className="pt-5">{tabs}</div> : null}
+      {tabs ? <div className="pt-4">{tabs}</div> : null}
     </div>
   );
 }
@@ -35,7 +35,7 @@ export function HeaderSkeleton({ context = false, action = false, tabs }: { cont
 /** The same white surface the real content sits on */
 export function CardSkeleton({ title = false, className, children }: { title?: boolean; className?: string; children: React.ReactNode }) {
   return (
-    <div className={cn("rounded-3xl bg-card p-5 shadow-card sm:p-7", className)}>
+    <div className={cn("rounded-3xl bg-card p-5 shadow-card sm:p-6", className)}>
       {title ? <Skeleton className="mb-5 h-6 w-44 max-w-full" /> : null}
       {children}
     </div>
