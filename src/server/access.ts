@@ -38,14 +38,20 @@ export async function requireHostAccess(slug: string) {
   return access;
 }
 
-/** Action guard: throws a readable message (shown as a toast) when the caller is not a host. */
-export async function requireGroupWrite(slug: string) {
+/** Action guard for editing a member: the group code is enough, so people can fill in their own details. */
+export async function requireMemberEdit(slug: string) {
   const group = await findGroupBySlug(slug);
   if (!group) throw new Error("Không tìm thấy nhóm.");
   const viewer = await getViewer(group);
   if (!viewer.groupPass) throw new Error("Hãy nhập mã nhóm trước.");
-  if (!viewer.hostPass) throw new Error("Chỉ host mới làm được việc này. Vào chế độ host bằng mã host.");
   return { group, members: await listMembers(group.id), viewer };
+}
+
+/** Action guard: throws a readable message (shown as a toast) when the caller is not a host. */
+export async function requireGroupWrite(slug: string) {
+  const access = await requireMemberEdit(slug);
+  if (!access.viewer.hostPass) throw new Error("Chỉ host mới làm được việc này. Vào chế độ host bằng mã host.");
+  return access;
 }
 
 /** For group-level admin actions (create month, pins, import): host or admin of that group. */

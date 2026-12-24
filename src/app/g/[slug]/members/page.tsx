@@ -43,7 +43,7 @@ export default async function MembersPage({ params }: { params: Promise<{ slug: 
         </Card>
       ) : (
         <p className="rounded-3xl bg-card px-6 py-5 text-sm shadow-card">
-          Chỉ host mới thêm hoặc sửa thành viên.{" "}
+          Chỉ host mới thêm được thành viên mới.{" "}
           <Link href={`/g/${slug}/host`} className="rounded-sm font-medium text-primary underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
             Vào chế độ host
           </Link>
@@ -66,14 +66,12 @@ export default async function MembersPage({ params }: { params: Promise<{ slug: 
                     {qrFor(m.id, "host")?.hasImage ? " · có QR nhận phí" : ""}
                   </p>
                 </div>
-                {viewer.hostPass ? (
-                  <MemberEditDialog
-                    slug={slug}
-                    member={{ id: m.id, name: m.name, gender: m.gender, active: m.active, bankCode: m.bankCode, bankAccount: m.bankAccount, bankHolder: m.bankHolder }}
-                    qr={{ host: !!qrFor(m.id, "host")?.hasImage, payer: !!qrFor(m.id, "payer")?.hasImage }}
-                    bankOptions={bankOptions}
-                  />
-                ) : null}
+                <MemberEditDialog
+                  slug={slug}
+                  member={{ id: m.id, name: m.name, gender: m.gender, active: m.active, bankCode: m.bankCode, bankAccount: m.bankAccount, bankHolder: m.bankHolder }}
+                  qr={{ host: !!qrFor(m.id, "host")?.hasImage, payer: !!qrFor(m.id, "payer")?.hasImage }}
+                  bankOptions={bankOptions}
+                />
             </Row>
           ))}
         </RowList>

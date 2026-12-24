@@ -6,7 +6,7 @@ import { redirect } from "next/navigation";
 import { getDb, schema } from "@/db";
 import { grantGroupPass, grantHostPass, openAttempt, revokeHostPass, TOO_MANY_ATTEMPTS, verifyPinHash } from "@/server/auth";
 import { findGroupBySlug } from "@/server/data";
-import { requireGroupWrite } from "@/server/access";
+import { requireGroupWrite, requireMemberEdit, type Viewer } from "@/server/access";
 import { logActivity } from "@/server/log";
 import { flash } from "@/server/flash";
 import { parseImageUpload } from "@/server/images";
@@ -16,6 +16,8 @@ import { BANKS } from "@/lib/banks";
 
 const GENDERS = ["nam", "nu"] as const;
 const QR_MAX_BYTES = 580 * 1024;
+
+const actorName = (viewer: Viewer) => (viewer.admin ? "Admin" : viewer.hostPass ? "Host" : "Người xem");
 
 /** Group code: the page for everyone who can read the group. */
 export async function enterGroup(slug: string, _: ActionState, formData: FormData): Promise<ActionState> {
@@ -54,7 +56,7 @@ export async function leaveHostMode(slug: string) {
   const group = await findGroupBySlug(slug);
   if (!group) return;
   await revokeHostPass(group.id);
-  await flash("Đã thoát chế độ host. Bạn chỉ xem được.");
+  await flash("Đã thoát chế độ host.");
   redirect(`/g/${slug}`);
 }
 
@@ -78,14 +80,15 @@ export async function addMember(_: ActionState, formData: FormData): Promise<Act
   }
   const db = await getDb();
   await db.insert(schema.members).values({ groupId: group.id, name, gender });
-  await logActivity(group.id, viewer.admin ? "Admin" : "Host", "member.add", name);
+  await logActivity(group.id, actorName(viewer), "member.add", name);
   return { success: `Đã thêm ${name}.` };
 }
 
+/** Anyone with the group code edits a member: name, gender, still playing or not. */
 export async function updateMember(_: ActionState, formData: FormData): Promise<ActionState> {
-  let access: Awaited<ReturnType<typeof requireGroupWrite>>;
+  let access: Awaited<ReturnType<typeof requireMemberEdit>>;
   try {
-    access = await requireGroupWrite(formStr(formData, "slug"));
+    access = await requireMemberEdit(formStr(formData, "slug"));
   } catch (error) {
     return { error: error instanceof Error ? error.message : "Không lưu được." };
   }
@@ -103,15 +106,15 @@ export async function updateMember(_: ActionState, formData: FormData): Promise<
   const active = formStr(formData, "active") !== "0";
   const db = await getDb();
   await db.update(schema.members).set({ name, gender, active }).where(eq(schema.members.id, memberId));
-  await logActivity(group.id, viewer.admin ? "Admin" : "Host", "member.update", name);
+  await logActivity(group.id, actorName(viewer), "member.update", member.name === name ? name : `${member.name} → ${name}`);
   return { success: "Đã lưu thành viên." };
 }
 
-/** Host saves a member's bank account (for VietQR). */
+/** Anyone with the group code saves a member's bank account (for VietQR). */
 export async function saveBankAccount(slug: string, _: ActionState, formData: FormData): Promise<ActionState> {
-  let access: Awaited<ReturnType<typeof requireGroupWrite>>;
+  let access: Awaited<ReturnType<typeof requireMemberEdit>>;
   try {
-    access = await requireGroupWrite(slug);
+    access = await requireMemberEdit(slug);
   } catch (error) {
     return { error: error instanceof Error ? error.message : "Không lưu được." };
   }
@@ -130,19 +133,19 @@ export async function saveBankAccount(slug: string, _: ActionState, formData: Fo
   const db = await getDb();
   if (!bankAccount) {
     await db.update(schema.members).set({ bankCode: null, bankAccount: null, bankHolder: null }).where(eq(schema.members.id, memberId));
-    await logActivity(group.id, viewer.admin ? "Admin" : "Host", "member.bank", member.name);
+    await logActivity(group.id, actorName(viewer), "member.bank", member.name);
     return { success: `Đã xoá tài khoản của ${member.name}.` };
   }
   await db.update(schema.members).set({ bankCode, bankAccount, bankHolder }).where(eq(schema.members.id, memberId));
-  await logActivity(group.id, viewer.admin ? "Admin" : "Host", "member.bank", member.name);
+  await logActivity(group.id, actorName(viewer), "member.bank", member.name);
   return { success: `Đã lưu tài khoản của ${member.name}.` };
 }
 
-/** Host uploads a QR for a member: "host" (receives fees) or "payer" (receives refunds). */
+/** Anyone with the group code uploads a QR for a member: "host" (receives fees) or "payer" (receives refunds). */
 export async function uploadQr(slug: string, _: ActionState, formData: FormData): Promise<ActionState> {
-  let access: Awaited<ReturnType<typeof requireGroupWrite>>;
+  let access: Awaited<ReturnType<typeof requireMemberEdit>>;
   try {
-    access = await requireGroupWrite(slug);
+    access = await requireMemberEdit(slug);
   } catch (error) {
     return { error: error instanceof Error ? error.message : "Không lưu được QR." };
   }
@@ -162,24 +165,25 @@ export async function uploadQr(slug: string, _: ActionState, formData: FormData)
   } else {
     await db.insert(schema.memberQrCodes).values({ memberId, kind, image: dataUrl, version: 1 });
   }
-  await logActivity(group.id, viewer.admin ? "Admin" : "Host", "qr.upload", `${kind} · ${member.name}`);
+  await logActivity(group.id, actorName(viewer), "qr.upload", `${kind} · ${member.name}`);
   return { success: "Đã lưu mã QR." };
 }
 
 export async function removeQr(slug: string, memberId: string, kind: "host" | "payer"): Promise<ActionState> {
-  let access: Awaited<ReturnType<typeof requireGroupWrite>>;
+  let access: Awaited<ReturnType<typeof requireMemberEdit>>;
   try {
-    access = await requireGroupWrite(slug);
+    access = await requireMemberEdit(slug);
   } catch (error) {
     return { error: error instanceof Error ? error.message : "Không xoá được QR." };
   }
   const { group, members, viewer } = access;
-  if (!members.some((m) => m.id === memberId)) return { error: "Không tìm thấy thành viên." };
+  const member = members.find((m) => m.id === memberId);
+  if (!member) return { error: "Không tìm thấy thành viên." };
   const db = await getDb();
   const rows = await db.select().from(schema.memberQrCodes).where(eq(schema.memberQrCodes.memberId, memberId));
   for (const r of rows.filter((x) => x.kind === kind)) {
     await db.update(schema.memberQrCodes).set({ image: null, version: r.version + 1 }).where(eq(schema.memberQrCodes.id, r.id));
   }
-  await logActivity(group.id, viewer.admin ? "Admin" : "Host", "qr.remove", kind);
+  await logActivity(group.id, actorName(viewer), "qr.remove", `${kind} · ${member.name}`);
   return { success: "Đã xoá mã QR." };
 }

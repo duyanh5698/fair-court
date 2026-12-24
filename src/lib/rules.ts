@@ -2,7 +2,7 @@
  * Permission rules (pure, no I/O, unit tested).
  *
  * Two levels only:
- * - everyone with the group code can read everything;
+ * - everyone with the group code can read everything, and edit the members already in the group;
  * - a host (host code on this device, or admin) can change everything.
  */
 

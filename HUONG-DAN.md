@@ -8,8 +8,8 @@ Fair Court giúp nhóm cầu lông biết **mỗi buổi tốn bao nhiêu tiền
 
 | Quyền | Ai có | Làm được gì |
 |---|---|---|
-| **Xem** | Ai có **mã nhóm** (6 số) | Xem các tháng, buổi chơi, tiền từng buổi, chi phí, thành viên, nhật ký. Không sửa gì. |
-| **Host** | Người được giao **mã host** (6 số), và admin | Làm mọi thứ: tạo tháng, thêm buổi, điểm danh, thêm chi phí, thêm và sửa thành viên, tải QR và tài khoản. |
+| **Xem** | Ai có **mã nhóm** (6 số) | Xem các tháng, buổi chơi, tiền từng buổi, chi phí, thành viên, nhật ký. Sửa được thông tin, tài khoản và QR của thành viên, ngoài ra không sửa gì. |
+| **Host** | Người được giao **mã host** (6 số), và admin | Làm mọi thứ: tạo tháng, thêm buổi, điểm danh, thêm chi phí, thêm và sửa thành viên. |
 
 - Mã nhóm và mã host là hai mã khác nhau. Mã host chỉ đưa cho người phụ trách.
 - Chế độ host chỉ có trên **máy đã nhập mã host**. Máy khác phải nhập lại.
@@ -134,12 +134,12 @@ Mỗi dòng là một buổi. Nếu cột **Thu được** thấp hơn **Tổng 
 
 ## 8. Thành viên, tài khoản và QR
 
-Trang **Thành viên** ai cũng xem được. Host bấm **Sửa** ở từng dòng để:
+Ở trang **Thành viên**, ai có mã nhóm cũng bấm **Sửa** ở dòng của mình được, không cần chế độ host, để:
 - Đổi tên, giới tính, hoặc đánh dấu **đã nghỉ** (người đã nghỉ không hiện ở buổi mới, nhưng vẫn còn trong các buổi họ đã chơi).
 - Điền **tài khoản ngân hàng** để mọi người chuyển tiền bằng mã VietQR.
 - Tải **QR nhận phí** và **QR hoàn trả**. Ảnh được thu nhỏ tự động trên máy.
 
-Host thêm thành viên mới bằng form ở đầu trang: nhập họ tên, chọn giới tính, bấm **Thêm vào nhóm**.
+Chỉ host thêm được thành viên mới, bằng form ở đầu trang: nhập họ tên, chọn giới tính, bấm **Thêm vào nhóm**.
 
 | Loại QR | Ai thấy |
 |---|---|
