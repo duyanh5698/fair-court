@@ -4,13 +4,14 @@ import { eq } from "drizzle-orm";
 import { redirect } from "next/navigation";
 
 import { getDb, schema } from "@/db";
-import { grantGroupPass, grantHostPass, hashPin, checkAdminCredentials, endAdminSession, openAttempt, requireAdmin, startAdminSession, TOO_MANY_ATTEMPTS } from "@/server/auth";
+import { grantGroupPass, grantHostPass, hashPin, checkAdminCredentials, endAdminSession, isAdmin, openAttempt, requireAdmin, startAdminSession, TOO_MANY_ATTEMPTS } from "@/server/auth";
 import { requireManagerOfGroup } from "@/server/access";
 import { findGroupBySlug, findMonth } from "@/server/data";
 import { logActivity } from "@/server/log";
 import { flash } from "@/server/flash";
 import type { ActionState } from "@/lib/action-state";
 import { formInt, formMoney, formStr, isPin, ymLabel } from "@/lib/form";
+import { sameName } from "@/lib/same-name";
 import { slugify } from "@/lib/slug";
 
 const actorName = (viewer: { admin: boolean }) => (viewer.admin ? "Admin" : "Host");
@@ -61,6 +62,35 @@ export async function createGroup(_: ActionState, formData: FormData): Promise<A
   if (group) await logActivity(group.id, "Admin", "group.create", name);
   await flash("Đã tạo nhóm.");
   redirect("/admin");
+}
+
+const ADMIN_ONLY = "Chỉ admin làm được việc này. Hãy đăng nhập admin lại.";
+
+/** Admin takes a group off the home page, or puts it back. Nothing else about the group changes. */
+export async function setGroupHidden(_: ActionState, formData: FormData): Promise<ActionState> {
+  if (!(await isAdmin())) return { error: ADMIN_ONLY };
+  const group = await findGroupBySlug(formStr(formData, "slug"));
+  if (!group) return { error: "Không tìm thấy nhóm." };
+  const hidden = formStr(formData, "hidden") === "1";
+  const db = await getDb();
+  await db.update(schema.groups).set({ hidden }).where(eq(schema.groups.id, group.id));
+  await logActivity(group.id, "Admin", hidden ? "group.hide" : "group.show");
+  return { success: hidden ? `Đã ẩn ${group.name}.` : `Đã hiện lại ${group.name}.` };
+}
+
+/** Admin deletes a group and everything in it, for good. The name has to be typed: there is no way back. */
+export async function deleteGroup(_: ActionState, formData: FormData): Promise<ActionState> {
+  if (!(await isAdmin())) return { error: ADMIN_ONLY };
+  const group = await findGroupBySlug(formStr(formData, "slug"));
+  if (!group) return { error: "Không tìm thấy nhóm. Có thể nhóm đã được xoá." };
+  if (!sameName(formStr(formData, "confirmName"), group.name)) return { fieldErrors: { confirmName: "Tên chưa khớp với tên nhóm." } };
+  const db = await getDb();
+  await db.transaction(async (tx) => {
+    // Months first: an expense holds on to the member who paid it, so members cannot go before the expenses
+    await tx.delete(schema.months).where(eq(schema.months.groupId, group.id));
+    await tx.delete(schema.groups).where(eq(schema.groups.id, group.id));
+  });
+  return { success: `Đã xoá nhóm ${group.name}.` };
 }
 
 export async function updateGroupPins(_: ActionState, formData: FormData): Promise<ActionState> {

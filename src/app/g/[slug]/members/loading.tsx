@@ -5,7 +5,7 @@ export default function Loading() {
     <LoadingPage>
       <HeaderSkeleton />
       <CardSkeleton title>
-        <RowsSkeleton rows={8} avatar />
+        <RowsSkeleton rows={12} avatar className="@5xl:grid-cols-2 @5xl:gap-x-10 @[88rem]:grid-cols-3" />
       </CardSkeleton>
     </LoadingPage>
   );

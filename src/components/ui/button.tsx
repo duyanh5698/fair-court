@@ -22,6 +22,9 @@ const buttonVariants = cva(
           "hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground disabled:opacity-50 dark:hover:bg-muted/50",
         destructive:
           "border-destructive/50 bg-card text-destructive hover:bg-negative-soft focus-visible:ring-destructive disabled:border-border disabled:bg-transparent disabled:text-muted-foreground",
+        // The step that deletes for good: filled, so it is not taken for the outlined buttons around it
+        danger:
+          "bg-destructive text-white hover:bg-[color-mix(in_oklab,var(--destructive)_88%,black)] focus-visible:ring-destructive disabled:bg-foreground/8 disabled:text-muted-foreground dark:text-background dark:disabled:text-muted-foreground",
         link: "text-primary underline-offset-4 hover:underline disabled:opacity-50",
       },
       size: {

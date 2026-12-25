@@ -39,7 +39,7 @@ export function ExpenseForm({ slug, ym, members, sessions, defaults, canDelete }
             <FixedField name="purchasedOn" value={defaults.purchasedOn} />
           </>
         )}
-        <div className="grid gap-x-4 gap-y-5 sm:grid-cols-2">
+        <div className="grid gap-x-4 gap-y-5 sm:grid-cols-2 @[80rem]:grid-cols-3">
           <TextField required name="title" label="Khoản chi" defaultValue={defaults.title} placeholder="Ví dụ: Cầu Yonex" />
           <SelectField name="category" label="Loại" defaultValue={defaults.category} options={Object.entries(CATEGORY_LABEL).map(([value, label]) => ({ value, label }))} />
           <TextField required name="unitPrice" label="Đơn giá" defaultValue={defaults.unitPrice ? String(defaults.unitPrice) : ""} placeholder="Ví dụ: 210k" />

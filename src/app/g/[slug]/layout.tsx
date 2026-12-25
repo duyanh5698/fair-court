@@ -26,7 +26,7 @@ export default async function GroupLayout({ children, params }: { children: Reac
       <AppSidebar slug={slug} groupName={group.name} viewer={shell} />
       <div className="flex min-w-0 flex-1 flex-col">
         <AppTopBar slug={slug} groupName={group.name} viewer={shell} />
-        <main className="@container relative w-full max-w-[1280px] min-w-0 flex-1 px-4 pt-2 pb-36 md:px-8 md:pt-4 lg:pt-7 lg:pb-16">
+        <main className="@container relative mx-auto w-full max-w-[144rem] min-w-0 flex-1 px-4 pt-2 pb-36 md:px-8 md:pt-4 lg:pt-7 lg:pb-16">
           <HeaderTools className="right-8" />
           {children}
         </main>

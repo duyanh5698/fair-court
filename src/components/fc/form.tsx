@@ -11,7 +11,7 @@ import { TimePicker } from "@/components/time-picker";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { ActionState } from "@/lib/action-state";
-import { fieldLabel } from "@/lib/field";
+import { fieldLabel, switchOff, switchOn, switchTrack } from "@/lib/field";
 import { cn } from "@/lib/utils";
 
 type Errors = Record<string, string>;
@@ -219,7 +219,7 @@ export function SwitchField({ name, label, on, off, defaultOn }: { name: string;
         <input id={id} type="checkbox" role="switch" checked={checked} onChange={(e) => setChecked(e.target.checked)} className="peer sr-only" />
         <span
           aria-hidden
-          className="relative h-7 w-13 rounded-full bg-foreground/45 transition-colors after:absolute after:top-1 after:left-1 after:size-5 after:rounded-full after:bg-field after:transition-transform peer-checked:bg-primary peer-checked:after:translate-x-6 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ring"
+          className={cn(switchTrack, checked ? switchOn : switchOff, "peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ring")}
         />
         <span aria-hidden>{checked ? on : off}</span>
       </label>

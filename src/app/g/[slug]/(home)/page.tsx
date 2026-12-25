@@ -4,7 +4,7 @@ import { ArrowRight, CalendarDays, Eye, ShieldCheck } from "lucide-react";
 import { MonthStatusBadge, Status } from "@/components/fc/badge";
 import { Card, SectionTitle } from "@/components/fc/card";
 import { Notice } from "@/components/fc/notice";
-import { StatCard, SubStat } from "@/components/fc/stat-card";
+import { cardGrid, StatCard, SubStat } from "@/components/fc/stat-card";
 import { MoneyAmount } from "@/components/money-amount";
 import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
@@ -77,7 +77,7 @@ export default async function GroupHome({ params }: { params: Promise<{ slug: st
             </Card>
           )
         ) : (
-          <ul className="grid grid-cols-1 gap-4 @2xl:grid-cols-2 @5xl:grid-cols-3">
+          <ul className={cardGrid}>
             {rows.map(({ m, ledger }) => {
               const locked = m.status === "settled";
               return (

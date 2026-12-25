@@ -32,8 +32,8 @@ export default async function LogPage({ params }: { params: Promise<{ slug: stri
         ) : (
           <RowList>
             {rows.map((r) => (
-              <Row key={r.id} className="min-h-0 flex-col items-start gap-1.5 py-3.5">
-                <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
+              <Row key={r.id} className="min-h-0 flex-col items-start gap-1.5 py-3.5 @5xl:flex-row @5xl:items-center @5xl:gap-6">
+                <span className="flex flex-wrap items-center gap-x-3 gap-y-1 @5xl:w-72 @5xl:shrink-0">
                   <Status tone="brand" className="max-w-full wrap-anywhere">{r.actorName}</Status>
                   <span className="text-sm text-muted-foreground">{dateTimeLabel(r.createdAt)}</span>
                 </span>

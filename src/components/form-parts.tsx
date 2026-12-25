@@ -40,10 +40,10 @@ export function FormMessage({ error, success }: { error?: string; success?: stri
 
 type SubmitButtonProps = React.ComponentProps<typeof Button> & { pendingLabel?: string };
 
-export function SubmitButton({ children, pendingLabel, size = "touch", ...props }: SubmitButtonProps) {
+export function SubmitButton({ children, pendingLabel, size = "touch", disabled, ...props }: SubmitButtonProps) {
   const { pending } = useFormStatus();
   return (
-    <Button type="submit" size={size} disabled={pending || props.disabled} aria-busy={pending} {...props}>
+    <Button type="submit" size={size} disabled={pending || disabled} aria-busy={pending} {...props}>
       {pending ? (pendingLabel ?? "Đang lưu…") : children}
     </Button>
   );

@@ -29,6 +29,13 @@
       "when": 1798082990967,
       "tag": "0003_payment_due",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1798172931854,
+      "tag": "0004_group_hidden",
+      "breakpoints": true
     }
   ]
 }

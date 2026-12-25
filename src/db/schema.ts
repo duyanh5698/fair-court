@@ -23,6 +23,8 @@ export const groups = pgTable("groups", {
   accent: text("accent").notNull().default("green"),
   pinHash: text("pin_hash").notNull(),
   hostPinHash: text("host_pin_hash").notNull(),
+  /** Set by the admin: not listed on the home page. The group itself stays open to people with its link and code. */
+  hidden: boolean("hidden").notNull().default(false),
   createdAt: createdAt(),
 });
 

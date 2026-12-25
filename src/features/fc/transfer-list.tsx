@@ -47,7 +47,7 @@ export function TransferList({ hostName, transfers, ...row }: Props) {
                 {left ? `, còn ${formatVND(left)}` : ""}
               </p>
             </div>
-            <ul className="grid gap-2 sm:grid-cols-2">
+            <ul className="grid gap-2 sm:grid-cols-2 @[80rem]:grid-cols-3">
               {lines.map((t) => (
                 <li key={t.memberId} className="min-w-0">
                   <TransferRow {...row} transfer={t} verb={verb} />

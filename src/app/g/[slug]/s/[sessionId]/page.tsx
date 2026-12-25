@@ -156,7 +156,7 @@ export default async function SessionDetail({ params }: { params: Promise<{ slug
 
       {!canWrite ? <HostNotice slug={slug} what="Điểm danh và ghi chi" closed={ctx.month.status !== "open"} /> : null}
 
-      <div className="grid grid-cols-1 gap-6 @4xl:grid-cols-[1.6fr_1fr]">
+      <div className="grid grid-cols-1 gap-6 @4xl:grid-cols-[1.6fr_1fr] @[80rem]:grid-cols-[minmax(0,1fr)_28rem]">
         <div className="grid min-w-0 grid-cols-1 content-start gap-6">
           <Card>
             <SectionTitle icon={Users}>Ai có mặt</SectionTitle>

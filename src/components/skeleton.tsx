@@ -65,9 +65,9 @@ export function StatSkeleton() {
 }
 
 /** Rows of a list: two lines of text on the left, one short value on the right; `avatar` for people. */
-export function RowsSkeleton({ rows = 6, avatar = false }: { rows?: number; avatar?: boolean }) {
+export function RowsSkeleton({ rows = 6, avatar = false, className }: { rows?: number; avatar?: boolean; className?: string }) {
   return (
-    <div className="grid grid-cols-1">
+    <div className={cn("grid grid-cols-1", className)}>
       {Array.from({ length: rows }, (_, i) => (
         <div key={i} className="flex min-h-16 items-center gap-3 py-3">
           {avatar ? <Skeleton className="size-10 shrink-0 rounded-full" /> : null}

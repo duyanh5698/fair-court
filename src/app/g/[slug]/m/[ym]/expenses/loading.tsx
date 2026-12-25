@@ -6,7 +6,7 @@ export default function Loading() {
     <LoadingPage>
       <HeaderSkeleton tabs={<MonthTabs />} />
       <CardSkeleton title>
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 @[80rem]:grid-cols-3">
           {[0, 1, 2, 3, 4, 5].map((i) => (
             <div key={i} className="grid gap-2">
               <Skeleton className="h-18 rounded-lg" />

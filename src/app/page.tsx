@@ -1,7 +1,8 @@
 import Link from "next/link";
-import { Layers, Plus, ShieldCheck } from "lucide-react";
+import { Layers, ShieldCheck } from "lucide-react";
 
 import { Card, SectionTitle } from "@/components/fc/card";
+import { cardGrid } from "@/components/fc/stat-card";
 import { PageHeader } from "@/components/page-header";
 import { SiteFrame, barIcon, siteMain } from "@/components/site-frame";
 import { HomeNav } from "@/features/home/home-nav";
@@ -15,26 +16,20 @@ export const metadata = { title: "Fair Court" };
 
 export default async function HomePage() {
   const admin = await isAdmin();
-  const groups = await listGroups();
+  const all = await listGroups();
+  const shown = all.filter((group) => !group.hidden);
+  // The admin's totals are over every group, hidden ones too
+  const groups = admin ? all : shown;
   const summaries = await summarizeGroups(groups, (group) => admin || hasGroupPass(group.id, group.pinHash));
   const list = groups.map((g) => summaries.get(g.id)!);
+  const cards = shown.map((g) => summaries.get(g.id)!);
   const recordedTotal = list.reduce((sum, s) => sum + (s.totalCost ?? 0), 0);
   const adminHref = admin ? "/admin" : "/admin/login";
   const adminLabel = admin ? "Quản trị" : "Đăng nhập admin";
 
   return (
     <SiteFrame
-      nav={
-        <>
-          <HomeNav sections={["groups"]} />
-          {admin ? (
-            <Link href="/admin" className={`${sideItem} mt-1`}>
-              <Plus aria-hidden />
-              Tạo nhóm mới
-            </Link>
-          ) : null}
-        </>
-      }
+      nav={<HomeNav />}
       foot={
         <Link href={adminHref} className={sideItem}>
           <ShieldCheck aria-hidden />
@@ -50,17 +45,17 @@ export default async function HomePage() {
       <main className={`${siteMain} space-y-7`}>
         <PageHeader title="Chia tiền chơi chung, rõ ràng từng buổi" description="Chọn nhóm của bạn để xem các buổi chơi, tiền từng buổi và chi phí chung." />
 
-        {groups.length === 0 ? (
+        {cards.length === 0 ? (
           <Card>
             <p className="text-muted-foreground">Chưa có nhóm nào. Admin cần tạo nhóm trước.</p>
           </Card>
         ) : (
-          <section id="groups" aria-labelledby="groups-heading" className="scroll-mt-6">
-            <SectionTitle icon={Layers} aside={<p className="text-sm text-muted-foreground">{groups.length} nhóm</p>}>
+          <section aria-labelledby="groups-heading">
+            <SectionTitle icon={Layers} aside={<p className="text-sm text-muted-foreground">{cards.length} nhóm</p>}>
               <span id="groups-heading">Các nhóm</span>
             </SectionTitle>
-            <ul className="grid grid-cols-1 gap-4 @2xl:grid-cols-2 @5xl:grid-cols-3">
-              {list.map((summary) => (
+            <ul className={cardGrid}>
+              {cards.map((summary) => (
                 <li key={summary.group.id}>
                   <GroupCard summary={summary} />
                 </li>

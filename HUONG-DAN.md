@@ -157,7 +157,7 @@ Host bấm **Quản lý nhóm** ở thanh bên. Tại đây host làm được:
 - **Khoá** và **mở khoá** tháng. Tháng đã khoá không sửa buổi, điểm danh hay chi phí được.
 - **Đổi mã nhóm và mã host**.
 
-Chỉ admin mới tạo nhóm mới và xoá được nhóm.
+Chỉ admin mới tạo nhóm mới, ẩn và xoá được nhóm (xem mục 11).
 
 ---
 
@@ -172,6 +172,9 @@ Trang **Nhật ký** ghi lại 200 thao tác gần nhất: ai làm gì, lúc nà
 1. Vào `/admin/login` và đăng nhập.
 2. Ở trang **Quản trị**, bấm **Tạo nhóm mới**: tên nhóm, mã nhóm, mã host.
 3. Admin làm được mọi việc như host ở mọi nhóm, không cần nhập mã host.
+4. Ẩn hoặc xoá nhóm: bấm **Quản lý** ở thẻ nhóm, kéo xuống mục **Ẩn hoặc xoá nhóm**.
+   - **Ẩn nhóm**: gạt công tắc từ **Hiện** sang **Ẩn**, lưu ngay. Nhóm không còn trên trang chủ, dữ liệu giữ nguyên. Ai có đường dẫn và mã nhóm vẫn vào được. Trang **Quản trị** vẫn hiện nhóm với nhãn **Đã ẩn**; gạt lại về **Hiện** để đưa về trang chủ.
+   - **Xoá nhóm** (nút đỏ): gõ lại đúng tên nhóm rồi bấm **Xoá hẳn nhóm**. Mọi thành viên, tháng, buổi chơi, khoản chi, ảnh QR và nhật ký của nhóm mất hẳn, không khôi phục được.
 
 Xuất Excel một tháng: đường dẫn `/g/<tên-nhóm>/m/<năm-tháng>/export`, ví dụ `/g/cau-long-thu-2-4-6/m/2026-07/export`. File gồm bảng tháng theo mẫu gốc (có công thức) và sheet "Theo ngày".
 

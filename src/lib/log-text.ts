@@ -3,6 +3,8 @@ import { formatVND } from "./money.ts";
 const ACTION_LABEL: Record<string, string> = {
   "group.create": "đã tạo nhóm",
   "group.pin": "đã đổi mã",
+  "group.hide": "đã ẩn nhóm khỏi trang chủ",
+  "group.show": "đã hiện lại nhóm ở trang chủ",
   "month.create": "đã tạo tháng",
   "month.lock": "đã khoá tháng",
   "month.unlock": "đã mở khoá tháng",

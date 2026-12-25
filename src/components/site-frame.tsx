@@ -34,7 +34,7 @@ export function SiteFrame({ nav, foot, bar, children }: Props) {
         <p className="mt-auto px-6 pt-8 text-xs text-muted-foreground">© Fair Court</p>
       </aside>
 
-      <div className="relative flex min-w-0 flex-1 flex-col">
+      <div className="relative mx-auto flex max-w-[144rem] min-w-0 flex-1 flex-col">
         <header className="flex h-16 shrink-0 items-center justify-between gap-4 px-4 md:px-8 lg:hidden">
           <Link href="/" className="rounded-lg focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
             <Wordmark />
@@ -57,4 +57,4 @@ export const barIcon =
   "inline-flex size-11 items-center justify-center rounded-full text-muted-foreground transition-colors hover:text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none";
 
 /** Where a page of this frame puts its content */
-export const siteMain = "@container w-full max-w-[1280px] min-w-0 flex-1 px-4 pt-2 pb-10 md:px-8 md:pt-4 lg:pt-7 lg:pb-16";
+export const siteMain = "@container w-full min-w-0 flex-1 px-4 pt-2 pb-10 md:px-8 md:pt-4 lg:pt-7 lg:pb-16";

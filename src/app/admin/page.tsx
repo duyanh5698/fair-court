@@ -4,6 +4,7 @@ import { ArrowRight, ChevronLeft, Layers, LogOut, Plus, Settings } from "lucide-
 
 import { Status } from "@/components/fc/badge";
 import { Card, SectionTitle } from "@/components/fc/card";
+import { cardGrid } from "@/components/fc/stat-card";
 import { FcForm, FormActions, TextField } from "@/components/fc/form";
 import { SubmitButton } from "@/components/form-parts";
 import { PopupDialog } from "@/components/fc/popup-dialog";
@@ -11,6 +12,7 @@ import { PageHeader } from "@/components/page-header";
 import { SiteFrame, barIcon, siteMain } from "@/components/site-frame";
 import { Button } from "@/components/ui/button";
 import { GroupManage } from "@/features/fc/group-manage";
+import { GroupRemoval } from "@/features/admin/group-removal";
 import { GroupCard } from "@/features/home/group-card";
 import { LedgerSummary } from "@/features/home/ledger-summary";
 import { sideItem } from "@/lib/side";
@@ -22,7 +24,9 @@ export const metadata = { title: "Quản trị" };
 
 export default async function AdminHome() {
   if (!(await isAdmin())) redirect("/admin/login");
-  const groups = await listGroups();
+  // Hidden groups go last
+  const groups = (await listGroups()).sort((a, b) => Number(a.hidden) - Number(b.hidden));
+  const hiddenCount = groups.filter((g) => g.hidden).length;
   const summaries = await summarizeGroups(groups, () => true);
   const rows = await Promise.all(
     groups.map(async (g) => ({
@@ -87,7 +91,7 @@ export default async function AdminHome() {
       }
     >
       <main className={`${siteMain} space-y-7`}>
-        <PageHeader title="Quản trị" tag={<Status tone="brand">Admin</Status>} description="Tạo nhóm, khoá tháng và đổi mã của mọi nhóm." actions={createGroupDialog} />
+        <PageHeader title="Quản trị" tag={<Status tone="brand">Admin</Status>} description="Tạo nhóm, khoá tháng, đổi mã, ẩn và xoá nhóm." actions={createGroupDialog} />
 
         {groups.length === 0 ? (
           <Card>
@@ -95,10 +99,10 @@ export default async function AdminHome() {
           </Card>
         ) : (
           <section aria-labelledby="groups-heading">
-            <SectionTitle icon={Layers} aside={<p className="text-sm text-muted-foreground">{groups.length} nhóm</p>}>
+            <SectionTitle icon={Layers} aside={<p className="text-sm text-muted-foreground">{groups.length} nhóm{hiddenCount ? `, ${hiddenCount} đang ẩn` : ""}</p>}>
               <span id="groups-heading">Các nhóm</span>
             </SectionTitle>
-            <ul className="grid grid-cols-1 gap-4 @2xl:grid-cols-2 @5xl:grid-cols-3">
+            <ul className={cardGrid}>
               {rows.map(({ summary, members, months }) => (
                 <li key={summary.group.id}>
                   <GroupCard
@@ -107,7 +111,7 @@ export default async function AdminHome() {
                       <>
                         <PopupDialog
                           title={summary.group.name}
-                          description="Các tháng, khoá tháng, giá sân mặc định và mã của nhóm."
+                          description="Các tháng, khoá tháng, giá sân mặc định, mã của nhóm, ẩn và xoá nhóm."
                           className="sm:w-[min(94vw,760px)]"
                           trigger={
                             <Button variant="outline" size="sm">
@@ -116,7 +120,10 @@ export default async function AdminHome() {
                             </Button>
                           }
                         >
-                          <GroupManage bare slug={summary.group.slug} members={members} months={months} />
+                          <div className="grid grid-cols-1 gap-8">
+                            <GroupManage bare slug={summary.group.slug} members={members} months={months} />
+                            <GroupRemoval slug={summary.group.slug} name={summary.group.name} hidden={summary.group.hidden} memberCount={members.length} monthCount={months.length} />
+                          </div>
                         </PopupDialog>
                         <Button asChild size="sm">
                           <Link href={`/g/${summary.group.slug}`}>

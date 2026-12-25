@@ -39,7 +39,7 @@ export function MemberPicker({ members, chosen, onChange }: { members: PickableM
           {all ? "Bỏ chọn tất cả" : "Chọn tất cả"}
         </Button>
       </div>
-      <ul className="grid gap-2 sm:grid-cols-2">
+      <ul className="grid gap-2 sm:grid-cols-2 @[80rem]:grid-cols-3">
         {members.map((m) => (
           <li key={m.id} className="min-w-0">
             <label className={cn(tickTile, "relative flex min-h-12 cursor-pointer items-center gap-3 pr-3.5 pl-3 transition-colors hover:border-foreground/45 has-checked:border-primary/70 has-checked:bg-brand-soft has-focus-visible:ring-2 has-focus-visible:ring-ring")}>

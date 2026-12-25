@@ -29,6 +29,9 @@ const arrows = {
   negative: "text-negative",
 };
 
+/** Cards side by side, as many as fit at a readable width; fewer cards grow to fill the row */
+export const cardGrid = "grid grid-cols-[repeat(auto-fit,minmax(min(100%,22rem),1fr))] gap-4";
+
 type Props = {
   tone?: keyof typeof cards;
   icon: LucideIcon;
@@ -48,11 +51,11 @@ type Props = {
   className?: string;
 };
 
-/** One figure that matters, on a card of its own: an icon disc, what it is, the figure, and smaller facts under a rule. */
+/** One figure that matters, on a card of its own: an icon disc, what it is, the figure, and smaller facts under a rule (beside it on a wide card). */
 export function StatCard({ tone = "neutral", icon: Icon, label, tag, value, unit, alert, children, href, className }: Props) {
   const body = (
-    <>
-      {alert ? <AlertDot className="absolute top-3 right-3 size-7" /> : null}
+    <div className="@3xl/stat:flex @3xl/stat:items-center @3xl/stat:gap-8">
+      {alert ? <AlertDot className="absolute top-3 right-3 size-7 @3xl/stat:-top-2 @3xl/stat:-right-2" /> : null}
       <div className="flex items-center gap-4">
         <span className={cn("flex size-14 shrink-0 items-center justify-center rounded-full", discs[tone])}>
           <Icon className="size-6.5" aria-hidden />
@@ -69,14 +72,14 @@ export function StatCard({ tone = "neutral", icon: Icon, label, tag, value, unit
         </div>
       </div>
       {children || href ? (
-        <div className="mt-4 flex items-end justify-between gap-3 border-t border-foreground/10 pt-3">
-          <div className="flex min-w-0 flex-wrap items-center gap-x-6 gap-y-2">{children}</div>
+        <div className="mt-4 flex items-end justify-between gap-3 border-t border-foreground/10 pt-3 @3xl/stat:mt-0 @3xl/stat:flex-1 @3xl/stat:items-center @3xl/stat:border-t-0 @3xl/stat:border-l @3xl/stat:py-1 @3xl/stat:pl-8">
+          <div className="flex min-w-0 flex-wrap items-center gap-x-6 gap-y-2 @3xl/stat:gap-x-12">{children}</div>
           {href ? <MoveRight className={cn("size-7 shrink-0 transition-transform group-hover/stat:translate-x-1", arrows[tone])} strokeWidth={1.6} aria-hidden /> : null}
         </div>
       ) : null}
-    </>
+    </div>
   );
-  const box = cn("relative block rounded-3xl p-5 shadow-card", cards[tone], className);
+  const box = cn("@container/stat relative block rounded-3xl p-5 shadow-card", cards[tone], className);
   return href ? (
     <Link href={href} className={cn(box, "group/stat transition-shadow hover:shadow-float focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none")}>
       {body}
@@ -91,7 +94,7 @@ export function SubStat({ label, children }: { label: React.ReactNode; children:
   return (
     <p className="min-w-0">
       <span className="block text-xs text-muted-foreground">{label}</span>
-      <span className="block font-bold tabular">{children}</span>
+      <span className="block font-bold tabular @3xl/stat:text-lg">{children}</span>
     </p>
   );
 }
